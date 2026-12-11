@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="{{ lang_locale }}" dir="{{ lang_dir }}">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+
+    {# dark mode: apply the saved choice (or the device setting) before the page paints #}
+    <script>
+      (function () {
+        // v1.59.0 renamed the prefix rl1- to sw1-: carry this browser's saved choices over once
+        try {
+          [localStorage, sessionStorage].forEach(function (st) {
+            for (var i = st.length - 1; i >= 0; i--) {
+              var k = st.key(i);
+              if (k && k.indexOf('rl1-') === 0) {
+                var n = 'sw1-' + k.slice(4);
+                if (st.getItem(n) === null) { st.setItem(n, st.getItem(k)); }
+                st.removeItem(k);
+              }
+            }
+          });
+          var m = document.cookie.match(/(?:^|; )rl1-lang=([^;]*)/);
+          if (m) {
+            if (!/(?:^|; )sw1-lang=/.test(document.cookie)) {
+              document.cookie = 'sw1-lang=' + m[1] + '; path=/; max-age=31536000; samesite=lax';
+            }
+            document.cookie = 'rl1-lang=; path=/; max-age=0';
+          }
+        } catch (e) {}
+        var theme = null;
+        try { theme = localStorage.getItem('sw1-theme'); } catch (e) {}
+        if (!theme) {
+          theme = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+        }
+        document.documentElement.setAttribute('data-theme', theme);
+      })();
+    </script>
+
+    <link rel="stylesheet" type="text/css" href="{{ asset('/assets/css/header.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ asset('/assets/css/footer.css') }}">
+
+    {% block stylesheets %}
+    {% endblock %}
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/css/bootstrap.min.css"
+                           integrity="sha384-B0vP5xmATw1+K9KRQjQERJvTumQW0nPEzvF6L/Z6nronJ3oUOFUFpCjEUQouq2+l" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.7.0/css/all.css"
+                           integrity="sha384-lZN37f5QGtY3VHgisS14W3ExzMWZxybE1SJSEsQp9S+oqd12jhcu+A56Ebc1zFSJ" crossorigin="anonymous">
+
+    <link rel="stylesheet" type="text/css" href="{{ asset('/assets/css/site.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ asset('/assets/css/dark.css') }}">
+
+    <title>Raspberry-SatWX · {{ constant('Config\\Config::STATION_TITLE') }}</title>
+
+    <link rel="shortcut icon" href="/assets/web_img/favicon.ico" type="image/x-icon"/>
+    {# the phone app (v2.17.0): manifest, icons, the bar colour; notify.js registers /sw.js #}
+    <link rel="manifest" href="/home/manifest">
+    <link rel="apple-touch-icon" href="/assets/web_img/apple-touch-icon.png">
+    <meta name="theme-color" content="#343a40">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Downlink">
+  </head>
+  <body>
+    <header class="mb-3">
+      <div class="navbar navbar-expand navbar-dark bg-dark">
+        <ul class="navbar-nav mr-auto">
+          <li class="nav-item {% if page == 'home' %} active {% endif %}">
+            <a class="nav-link" href="/home" title="{{ lang['nav_home']|default('Home') }}" aria-label="{{ lang['nav_home']|default('Home') }}"><i class="fas fa-home nav-ic" aria-hidden="true"></i><span class="nav-long">{{ lang['nav_home']|default('Home') }}</span></a>
+          </li>
+          <li class="nav-item {% if page == 'passes' %} active {% endif %}">
+            <a class="nav-link" href="/passes" title="{{ lang['passes'] }}" aria-label="{{ lang['passes'] }}"><i class="fas fa-calendar-alt nav-ic" aria-hidden="true"></i><span class="nav-long">{{ lang['passes'] }}</span></a>
+          </li>
+          {# order (v1.30.3): what's next, the results, the satellites, then the station log #}
+          <li class="nav-item {% if page == 'captures' or page == 'capture'  %} active {% endif %}">
+            <a class="nav-link" href="/captures?page_no=1" title="{{ lang['captures'] }}" aria-label="{{ lang['captures'] }}"><i class="fas fa-images nav-ic" aria-hidden="true"></i><span class="nav-long">{{ lang['captures'] }}</span></a>
+          </li>
+          {% if constant('Config\\Config::ENABLE_DAILY_MAP') is defined and constant('Config\\Config::ENABLE_DAILY_MAP') == 'true' %}
+          <li class="nav-item {% if page == 'daily' %} active {% endif %}">
+            <a class="nav-link" href="/daily" title="{{ lang['daily_map']|default('Daily map') }}" aria-label="{{ lang['daily_map']|default('Daily map') }}"><i class="fas fa-globe-europe nav-ic" aria-hidden="true"></i><span class="nav-long">{{ lang['daily_map']|default('Daily map') }}</span></a>
+          </li>
+          {% endif %}
+          <li class="nav-item {% if page == 'satellite' %} active {% endif %}">
+            <a class="nav-link" href="/satellite" title="{{ lang['nav_satellites']|default('Satellites') }}" aria-label="{{ lang['nav_satellites']|default('Satellites') }}"><i class="fas fa-satellite nav-ic" aria-hidden="true"></i><span class="nav-long">{{ lang['nav_satellites']|default('Satellites') }}</span></a>
+          </li>
+          <li class="nav-item {% if page == 'about' %} active {% endif %}">
+            <a class="nav-link" href="/about" title="{{ lang['nav_about']|default('About') }}" aria-label="{{ lang['nav_about']|default('About') }}"><i class="fas fa-info-circle nav-ic" aria-hidden="true"></i><span class="nav-long">{{ lang['nav_about']|default('About') }}</span></a>
+          </li>
+        </ul>
+        {# live clocks: UTC and the station's local time (Config::TIMEZONE) #}
+        <span class="navbar-text clocks" id="clocks" data-tz="{{ constant('Config\\Config::TIMEZONE') }}">
+          <span class="clock" title="UTC"><span class="clock-label">UTC</span><span class="clock-time" id="clock-utc">{{ 'now'|date('H:i', 'UTC') }}<span class="clock-sec">{{ 'now'|date(':s', 'UTC') }}</span></span></span>
+          <span class="clock" title="{{ lang['local_time']|default('Local') }}"><span class="clock-label">{{ lang['local_time']|default('Local') }}</span><span class="clock-time" id="clock-local">{{ 'now'|date('H:i') }}<span class="clock-sec">{{ 'now'|date(':s') }}</span></span></span>
+        </span>
+        {# language menu: picking one sets a cookie the server reads (Lib\\Lang), then the page
+           reloads in that language #}
+        <div class="dropdown lang-menu">
+          <button type="button" id="lang-btn" class="btn btn-sm btn-outline-light dropdown-toggle"
+                  data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"
+                  title="{{ lang['language']|default('Language') }}" aria-label="{{ lang['language']|default('Language') }}">
+            {% if lang_switch[lang_code] is defined %}
+              <img class="flag" src="/assets/img/flags/{{ lang_switch[lang_code][1] }}.svg" alt="" width="20" height="15">
+              <span class="lang-name">{{ lang_switch[lang_code][0] }}</span>
+            {% else %}
+              <i class="fas fa-globe" aria-hidden="true"></i>
+            {% endif %}
+          </button>
+          <div class="dropdown-menu dropdown-menu-right" aria-labelledby="lang-btn">
+            {% for code, l in lang_switch %}
+              <button type="button" class="dropdown-item{% if code == lang_code %} active{% endif %}" data-lang="{{ code }}"
+                      {% if code == lang_code %}aria-current="true"{% endif %}>
+                <img class="flag" src="/assets/img/flags/{{ l[1] }}.svg" alt="" width="20" height="15">
+                <span>{{ l[0] }}</span>
+              </button>
+              {% if code == 'gr' and not loop.last %}<div class="dropdown-divider"></div>{% endif %}
+            {% endfor %}
+          </div>
+        </div>
+        <button type="button" id="theme-toggle" class="btn btn-sm btn-outline-light mr-3"
+                aria-label="{{ lang['theme_toggle']|default('Light / dark mode') }}" title="{{ lang['theme_toggle']|default('Light / dark mode') }}">
+          <i class="fas fa-moon" aria-hidden="true"></i>
+        </button>
+      </div>
+      {# the site's two halves (Lib\Cat): weather satellites or amateur ones; the pages that show
+         satellites follow the choice, which is kept in the sw1-cat cookie #}
+      {% if cat_on and page in ['passes', 'captures', 'daily', 'satellite', 'about'] %}
+      <nav class="cat-bar" aria-label="{{ lang['cat_bar']|default('Satellites shown') }}">
+        <a class="cat-tab cat-weather{% if cat == 'weather' %} is-on{% endif %}" href="{{ cat_url('weather') }}"{% if cat == 'weather' %} aria-current="true"{% endif %}>
+          <i class="fas fa-cloud-sun" aria-hidden="true"></i><span>{{ lang['cat_weather']|default('Weather') }}</span><small>METEOR-M2{% if constant('Config\\Config::GEO_SAT') is defined and constant('Config\\Config::GEO_SAT') %} · {{ constant('Config\\Config::GEO_SAT') }}{% endif %}</small>
+        </a>
+        <a class="cat-tab cat-amateur{% if cat == 'amateur' %} is-on{% endif %}" href="{{ cat_url('amateur') }}"{% if cat == 'amateur' %} aria-current="true"{% endif %}>
+          <i class="fas fa-satellite" aria-hidden="true"></i><span>{{ lang['cat_amateur']|default('Amateur') }}</span><small>{{ lang['cat_amateur_sub']|default('ISS and amateur satellites') }}</small>
+        </a>
+      </nav>
+      {% endif %}
+    </header>
+    {% block full_width %}
+    {% endblock %}
+
+    <div class="container">
+      {% block pre_body %}
+      {% endblock %}
+
+      {% block body %}
+      {% endblock %}
+    </div>
+
+    {% block footer %}
+    <footer class="footer text-center">
+      <div class="container">
+        {% include 'logo.html' %}
+        <div class="footer-credit">
+          {{ lang['based_on']|default('Based on') }}
+          <a href="https://github.com/jekhokie/raspberry-noaa-v2" rel="noopener">raspberry-noaa-v2</a>
+          <span class="footer-version">· <a href="{{ satwx_repo }}" rel="noopener" target="_blank" title="{{ lang['about_repo_title']|default('Source code on GitHub') }}"><i class="fab fa-github"></i> Raspberry-SatWX{% if satwx_version %} v{{ satwx_version }}{% endif %}</a></span>
+          {% if satwx_update and satwx_update.status == 'update' %}<a class="footer-update" href="/about#station"><i class="fas fa-arrow-circle-up"></i> {{ (lang['upd_footer']|default('v{v} available'))|replace({'{v}': satwx_update.latest}) }}</a>{% endif %}
+        </div>
+      </div>
+    </footer>
+    {% endblock %}
+
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"
+            integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-Piv4xVNRyMGpqkS2by6br4gNJ7DXjqk09RmUpJ8jgGtD7zP9yug3goQfGII0yAns" crossorigin="anonymous"></script>
+
+    <script>
+      (function () {
+        var btn = document.getElementById('theme-toggle');
+        var root = document.documentElement;
+        function sync() {
+          var dark = root.getAttribute('data-theme') === 'dark';
+          btn.querySelector('i').className = dark ? 'fas fa-sun' : 'fas fa-moon';
+          btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+        }
+        btn.addEventListener('click', function () {
+          var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+          root.setAttribute('data-theme', next);
+          try { localStorage.setItem('sw1-theme', next); } catch (e) {}
+          sync();
+        });
+        sync();
+      })();
+    </script>
+
+    <script>
+      // the page's strings for scripts: tr('key', 'English default')
+      window.SW1_LANG = {{ lang|json_encode|raw }};
+      window.SW1_LOCALE = '{{ lang_locale }}';
+      window.tr = function (key, def) { return (window.SW1_LANG && window.SW1_LANG[key]) || def; };
+      (function () {
+        Array.prototype.forEach.call(document.querySelectorAll('.lang-menu [data-lang]'), function (b) {
+          b.addEventListener('click', function () {
+            document.cookie = 'sw1-lang=' + this.getAttribute('data-lang') + '; path=/; max-age=31536000; samesite=lax';
+            location.reload();
+          });
+        });
+        // clocks tick on the second
+        var box = document.getElementById('clocks'), tz = box.getAttribute('data-tz');
+        var fmt = function (zone) {
+          try { return new Intl.DateTimeFormat('en-GB', { timeZone: zone, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }); }
+          catch (e) { return null; }
+        };
+        var fu = fmt('UTC'), fl = fmt(tz), utc = document.getElementById('clock-utc'), loc = document.getElementById('clock-local');
+        // hh:mm, then the seconds in their own span (hidden on narrow phones)
+        function show(el, f, d) {
+          var s = f.format(d);
+          el.textContent = s.slice(0, 5);
+          var sec = document.createElement('span');
+          sec.className = 'clock-sec';
+          sec.textContent = s.slice(5);
+          el.appendChild(sec);
+        }
+        function tick() {
+          var d = new Date();
+          if (fu) { show(utc, fu, d); }
+          if (fl) { show(loc, fl, d); }
+          setTimeout(tick, 1000 - d.getMilliseconds() + 5);
+        }
+        tick();
+      })();
+    </script>
+    <script src="{{ asset('/assets/js/fullscreen.js') }}"></script>
+    <script src="{{ asset('/assets/js/notify.js') }}"></script>
+    {% block js_includes %}
+    {% endblock %}
+  </body>
+</html>

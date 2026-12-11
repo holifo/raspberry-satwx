@@ -1,0 +1,142 @@
+---
+- name: nginx, PHP and composer
+  become: yes
+  apt:
+    state: present
+    name:
+      - nginx
+      - composer
+      - php{{ php_version }}-fpm
+      - php{{ php_version }}-intl
+      - php{{ php_version }}-mbstring
+      - php{{ php_version }}-sqlite3
+
+- name: User in the www-data group
+  become: yes
+  user:
+    name: "{{ target_user }}"
+    groups: www-data
+    append: yes
+
+- name: Web panel folders
+  become: yes
+  file:
+    path: "{{ item }}"
+    state: directory
+    owner: "{{ target_user }}"
+    group: www-data
+    mode: 0775
+  loop:
+    - "{{ web_home }}"
+    - "{{ web_home }}/Config"
+    - "{{ web_home }}/public"
+
+- name: System time zone
+  command: timedatectl show --property=Timezone --value
+  register: system_timezone
+  changed_when: false
+
+- name: Web panel settings (Config.php)
+  become: yes
+  template:
+    src: Config.php.j2
+    dest: "{{ web_home }}/Config/Config.php"
+    owner: "{{ target_user }}"
+    group: www-data
+    mode: 0644
+
+- name: Permissions for the web panel (home, /srv, database)
+  become: yes
+  file:
+    path: "{{ item.path }}"
+    owner: "{{ item.owner | default(omit) }}"
+    group: "{{ item.group }}"
+    mode: "{{ item.mode }}"
+  loop:
+    - { path: "/home/{{ target_user }}", owner: "{{ target_user }}", group: "{{ target_user }}", mode: "0755" }
+    - { path: /srv, owner: "{{ target_user }}", group: www-data, mode: "0755" }
+    - { path: "{{ output_root }}", owner: "{{ target_user }}", group: www-data, mode: "0755" }
+    - { path: "{{ satwx_home }}/db", group: www-data, mode: "0770" }
+    - { path: "{{ satwx_home }}/db/panel.db", group: www-data, mode: "0770" }
+  loop_control:
+    label: "{{ item.path }}"
+
+# only as the station user (was "(ALL)", i.e. as root too, before v2.17.0)
+- name: www-data may remove scheduled passes (atrm)
+  become: yes
+  copy:
+    content: "www-data ALL=({{ target_user }}) NOPASSWD: /usr/bin/atrm\n"
+    dest: /etc/sudoers.d/020_sw1-www-data-atrm
+    owner: root
+    group: root
+    mode: 0440
+    validate: visudo -cf %s
+
+- name: www-data may switch Meteor on or off (switch.sh --web)
+  become: yes
+  template:
+    src: 030_sw1-www-data.j2
+    dest: /etc/sudoers.d/030_sw1-www-data
+    owner: root
+    group: root
+    mode: 0440
+    validate: visudo -cf %s
+
+- import_tasks: tls.yml
+- import_tasks: cloudflare.yml
+
+# v2.19.1: both sites on one port makes nginx refuse to start ("no ssl_certificate … in default")
+- name: Web ports differ
+  assert:
+    that: not (enable_non_tls | bool and tls_serve | bool) or (web_port | int) != (web_tls_port | int)
+    fail_msg: "web_port and web_tls_port are both {{ web_port }}: run the install again, answer n to 'Keep these settings?' and give the web panel port 80 (HTTPS stays on {{ web_tls_port }})"
+    quiet: yes
+
+# nginx sites of their own name, so Raspberry-Downlink's (default / default-tls) can stay beside
+# them on other ports: plain HTTP (satwx) and/or TLS (satwx-tls), as enable_non_tls / tls_serve say
+- name: nginx's sample site
+  become: yes
+  shell: |
+    f=/etc/nginx/sites-available/default
+    [ -L /etc/nginx/sites-enabled/default ] || exit 0
+    grep -qE 'Raspberry-(LRPT|Downlink) web panel|/var/www/wx-new' "$f" 2>/dev/null && exit 0
+    grep -q 'listen {{ web_port }} default_server' "$f" 2>/dev/null || exit 0
+    rm -f /etc/nginx/sites-enabled/default && echo off
+  register: nginx_sample
+  changed_when: "'off' in nginx_sample.stdout"
+  notify: restart nginx
+
+- name: nginx sites
+  become: yes
+  template:
+    src: "{{ item.src }}"
+    dest: /etc/nginx/sites-available/{{ item.site }}
+    owner: root
+    group: root
+    mode: 0644
+  loop:
+    - { site: satwx, src: "nginx_default.j2", enabled: "{{ enable_non_tls | bool }}" }
+    - { site: satwx-tls, src: "nginx_tls_default.j2", enabled: "{{ tls_serve | bool }}" }
+  loop_control:
+    label: "{{ item.site }}"
+  when: item.enabled | bool
+  notify: restart nginx
+
+- name: nginx sites enabled
+  become: yes
+  file:
+    src: "{{ ('/etc/nginx/sites-available/' ~ item.site) if item.enabled | bool else omit }}"
+    path: /etc/nginx/sites-enabled/{{ item.site }}
+    state: "{{ 'link' if item.enabled | bool else 'absent' }}"
+  loop:
+    - { site: satwx, enabled: "{{ enable_non_tls | bool }}" }
+    - { site: satwx-tls, enabled: "{{ tls_serve | bool }}" }
+  loop_control:
+    label: "{{ item.site }} {{ 'on' if item.enabled | bool else 'off' }}"
+  notify: restart nginx
+
+- name: nginx running
+  become: yes
+  service:
+    name: nginx
+    state: started

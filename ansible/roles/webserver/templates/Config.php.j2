@@ -1,0 +1,100 @@
+<?php
+
+namespace Config;
+
+class Config {
+  # how many captures to show per page (pagination)
+  const CAPTURES_PER_PAGE = 18;
+
+  # base directory for sqlite database
+  const DB_FILE = '{{ db_file }}';
+
+  # see files in App/Lang directory for available translations
+  const LANG = '{{ lang_setting }}';
+
+  # configure the date output format for the pass list - note that this must follow
+  # a format that conforms to https://www.php.net/manual/en/datetime.format.php
+  const PASSES_DATE_FORMAT = '{{ web_passes_date_format|string|replace('\\', '\\\\')|replace("'", "\\'") }}';
+
+  # configure time output format on captures web page - note this must follow
+  # a format that conforms to https://www.php.net/manual/en/datetime.format.php
+  const DATETIME_FORMAT = '{{ web_datetime_format|string|replace('\\', '\\\\')|replace("'", "\\'") }}';
+  const DATE_FORMAT = '{{ web_passes_date_format|string|replace('\\', '\\\\')|replace("'", "\\'") }}';
+
+  # the station's Linux user: it owns the 'at' capture jobs, so the web panel runs
+  # atrm as this user (sudoers rule 020_sw1-www-data-atrm) to unschedule a pass
+  const STATION_USER = '{{ target_user }}';
+
+  # use https://www.php.net/manual/en/timezones.php
+  const TIMEZONE = '{{ system_timezone.stdout }}';
+
+  # location of images
+  const IMAGE_PATH = '{{ images_output }}';
+
+  # location of thumbnails
+  const THUMB_PATH = '{{ images_output }}/thumb';
+
+  # decoded frames (.cadu) kept for offline re-processing, served at /recordings/
+  const RECORDING_PATH = '{{ audio_output }}/meteor';
+  # the ISS's and amateur satellites' .wav recordings, one folder per satellite, at /recordings/amateur/
+  const AMATEUR_RECORDING_PATH = '{{ audio_output }}/amateur';
+  # Home tab: show NOAA SWPC's Kp index (scripts/space_weather.sh fetches it hourly)
+  const SPACE_WEATHER = {{ 'true' if space_weather|default(false) else 'false' }};
+  # Admin > Analytics: count public page views in the database (Lib\Analytics)
+  const PAGE_ANALYTICS = {{ 'true' if page_analytics|default(false) else 'false' }};
+  # the Live log without signing in to Admin (Lib\Security::logOpen)
+  const LIVE_LOG_PUBLIC = {{ 'true' if live_log_public|default(false) else 'false' }};
+  # Cloudflare Tunnel (cloudflare_tunnel): off, quick or named, and the named tunnel's hostname
+  const CLOUDFLARE_TUNNEL = '{{ cloudflare_tunnel|default('off') }}';
+  const CLOUDFLARE_HOSTNAME = '{{ cloudflare_hostname|default('')|replace('\\', '\\\\')|replace("'", "\\'") }}';
+  # amateur satellites belong to Raspberry-Downlink: off here (the shared web code checks these)
+  const ISS_SSTV = false;
+  const ISS_APRS = false;
+  const ISS_APRS_FREQ = '437.825';
+  const HAM_SATS = '';
+  # geostationary dish (geo_sat, scripts/receive_geo.sh): the satellite received, '' = off
+  const GEO_SAT = '{{ geo_sat|default('')|string|upper|replace('\\', '\\\\')|replace("'", "\\'") }}';
+  const GEO_MODE = '{{ geo_mode|default('lrit') }}';
+  # Meteor captures on (either satellite scheduled); the web switch turns both on or off
+  const METEOR_ON = {{ 'true' if (meteor_m2_3_schedule or meteor_m2_4_schedule) else 'false' }};
+  # the web switches run SATWX_HOME/scripts/switch.sh --web meteor on|off
+  const SATWX_HOME = '{{ satwx_home }}';
+  const RECEIVER_TYPE = '{{ receiver_type }}';
+  # receiver_type rtltcp: the rtl_tcp server, host:port
+  const RTLTCP_ADDRESS = '{{ rtltcp_address|default('127.0.0.1:1234')|string|replace('\\', '\\\\')|replace("'", "\\'") }}';
+  const ISS_SSTV_FREQ = '437.550';
+
+
+  # whether to enable image video
+  const ENABLE_ANIMATION = '{{ enable_animation|lower }}';
+
+  # Daily map page (scripts/daily_map.sh writes IMAGE_PATH/daily)
+  const ENABLE_DAILY_MAP = '{{ daily_map|lower }}';
+
+  # Passes page: station bar title, day/night threshold (sun elevation) and the
+  # satellites' minimum elevation, as used by the scheduler
+  const STATION_TITLE = '{{ station_title|string|replace('\\', '\\\\')|replace("'", "\\'") }}';
+  const SUN_MIN_ELEV = '{{ meteor_m2_3_sun_min_elevation }}';
+  const SAT_MIN_ELEV = '{{ meteor_m2_3_sat_min_elevation }}';
+
+  # lat and lon coordinates of base station
+  const BASE_STATION_LAT = '{{ latitude }}';
+  const BASE_STATION_LON = '{{ longitude }}';
+
+  # how many captures to list on admin page for management
+  const ADMIN_CAPTURES_PER_PAGE = 100;
+
+  # which enhancements to display for day/night
+  const METEOR_DAY_ENHANCEMENTS = '{{ meteor_daytime_enhancements|string|replace('\\', '\\\\')|replace("'", "\\'") }}';
+  const METEOR_NIGHT_ENHANCEMENTS = '{{ meteor_nighttime_enhancements|string|replace('\\', '\\\\')|replace("'", "\\'") }}';
+
+  # the station log (/var/log/raspberry-satwx/output.log), shown live on the Live log page
+  const LOG_FILE = '{{ log_file }}';
+
+  # admin endpoint auth
+  const LOCK_ADMIN = '{{ lock_admin_page|lower }}';
+  const ADMIN_USER = '{{ admin_username|string|replace('\\', '\\\\')|replace("'", "\\'") }}';
+  const ADMIN_PASS = '{{ admin_password|string|replace('\\', '\\\\')|replace("'", "\\'") }}';
+}
+
+?>

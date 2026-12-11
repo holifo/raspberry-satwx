@@ -1,0 +1,7 @@
+---
+- name: install Raspberry-SatWX web panel
+  hosts: webserver
+  connection: local
+  gather_facts: no
+  roles:
+    - role: webserver

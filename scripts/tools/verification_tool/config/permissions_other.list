@@ -1,0 +1,9 @@
+file 644 root root /usr/share/satdump/satdump_cfg.json
+file 644 root root /etc/logrotate.d/raspberry-satwx
+file 644 root root /etc/ntpsec/ntp.conf
+directory 755 $USER www-data /srv
+directory 775 $USER www-data /srv/satwx/images
+directory 775 $USER www-data /srv/satwx/images/thumb
+directory 775 $USER $USER /srv/satwx/audio
+directory 775 $USER $USER /srv/satwx/audio/meteor
+directory 775 $USER $USER /srv/satwx/audio/amateur

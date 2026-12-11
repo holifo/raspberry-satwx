@@ -1,0 +1,245 @@
+/* Passes page. Shared colours and components are in site.css; dark values in dark.css */
+
+/* ---- station bar ---- */
+.station-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 2px 2px 12px; }
+.station-name { font-size: 1.15rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.station-name strong { font-weight: 600; }
+.station-sub { color: var(--pl-dim); margin-left: 6px; font-size: 0.95rem; }
+.station-state { display: flex; align-items: center; gap: 7px; color: var(--pl-dim); font-size: 0.85rem; white-space: nowrap; }
+.state-dot { width: 8px; height: 8px; border-radius: 50%; background: #2fb36d; display: inline-block; }
+.station-state.rec { color: var(--rec); }
+.station-state.rec .state-dot { background: var(--rec); animation: rec-pulse 1.2s ease-in-out infinite; }
+
+/* ---- next pass / recording card ---- */
+.next-card { border: 1px solid var(--pl-line); border-left: 4px solid var(--m23); border-radius: 0;
+  background: var(--pl-card); padding: 12px 16px; margin-top: 14px; }
+.next-card.sat-m24 { border-left-color: var(--m24); }
+.next-card.rec { border-left-color: var(--rec); }
+.next-top { display: flex; justify-content: space-between; color: var(--pl-dim); font-size: 0.85rem; }
+.next-card.rec .next-label { color: var(--rec); font-weight: 600; }
+.next-count { font-size: 1.6rem; font-weight: 600; line-height: 1.25; margin: 2px 0 4px;
+  font-variant-numeric: tabular-nums; }
+.next-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.next-dim { color: var(--pl-dim); }
+.next-bar { height: 6px; border-radius: 3px; background: var(--pl-track); margin-top: 10px; overflow: hidden; display: none; }
+.next-card.rec .next-bar { display: block; }
+.next-bar-fill { height: 100%; width: 0; background: var(--rec); transition: width 0.9s linear; }
+
+
+/* ---- pass list ---- */
+.pass-list { margin-top: 14px; }
+.times-note { color: var(--pl-dim); font-size: 0.8rem; padding: 2px 4px 0; text-align: right; }
+.no-passes { text-align: center; color: var(--pl-dim); font-style: italic; padding: 24px 0; }
+.earlier-toggle { margin-left: auto; border: 0; background: none; color: var(--pl-dim); font-size: 0.85rem;
+  padding: 0 2px; cursor: pointer; }
+.earlier-toggle:hover { color: inherit; }
+.pass-day.folded .pass-row.past:not(.live) { display: none; }
+/* collapsible days: today open, the others closed (passes.js) */
+.pass-day .day-head { cursor: pointer; user-select: none; align-items: center; }
+.pass-day .day-head:hover .day-name { text-decoration: underline; text-underline-offset: 3px; }
+.day-chev { width: 12px; font-size: 0.75rem; color: var(--pl-dim); transition: transform 0.15s ease; }
+.pass-day.collapsed .day-chev { transform: rotate(-90deg); }
+.pass-day.collapsed .pass-row { display: none; }
+.pass-day.collapsed .earlier-toggle { display: none; }
+.day-sum { color: var(--pl-dim); font-size: 0.82rem; display: none; }
+.pass-day.collapsed .day-sum { display: inline; }
+.day-sum .sat-dot { margin: 0 2px 0 6px; }
+
+.pass-row { display: grid; align-items: center; gap: 10px; padding: 8px 6px;
+  grid-template-columns: 24px 104px minmax(0, 1fr) 190px 22px 104px;
+  border-bottom: 1px solid var(--pl-line); cursor: pointer; white-space: nowrap; }
+.pass-row:hover { background: var(--pl-hover); }
+.pass-row:focus { outline: none; }
+.pass-row:focus-visible { box-shadow: inset 0 0 0 2px #4a90e2; }
+.pass-row.selected { background: var(--pl-hover); box-shadow: inset 3px 0 0 var(--m23); }
+.pass-row.sat-m24.selected { box-shadow: inset 3px 0 0 var(--m24); }
+.pass-row.live { background: rgba(229, 72, 77, 0.07); }
+.pass-row.past, .pass-row.skipped { color: var(--pl-faint); }
+.pass-row.past .elev-bar span, .pass-row.skipped .elev-bar span { opacity: 0.45; }
+.pass-row.skipped .t-main { text-decoration: line-through; }
+
+.c-status { text-align: center; }
+.st-done { color: #2fb36d; }
+.st-done:hover { color: #23955a; }
+.st-fail { color: #d9534f; }
+.st-fail:hover { color: #b52b27; }
+.st-dark { color: #7b8aa8; }
+.st-conflict { color: #e0892b; }
+.st-skip { color: var(--pl-faint); }
+.st-live.missed { color: #d9534f; opacity: 0.7; }
+.st-live.rec { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--rec);
+  animation: rec-pulse 1.2s ease-in-out infinite; }
+
+.c-sat { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* the other amateur satellites have long names (SAKHACUBE, QMR-KWT-2): smaller, so they fit their column */
+@media (max-width: 991px) {
+  .c-sat.long { font-size: 0.8em; letter-spacing: -0.01em; white-space: normal; overflow-wrap: anywhere; line-height: 1.15; }
+}
+.pass-row.past .sat-dot, .pass-row.skipped .sat-dot { opacity: 0.5; }
+
+.c-time { display: flex; flex-direction: column; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.t-main { font-weight: 600; }
+.t-end { font-weight: 400; color: var(--pl-dim); }
+.t-dur { font-size: 0.78rem; color: var(--pl-faint); }
+
+
+.c-dn { text-align: center; color: var(--pl-dim); }
+.c-dn .fa-sun { color: #e0a412; }
+.pass-row.past .c-dn .fa-sun { color: inherit; }
+.c-dir { color: var(--pl-dim); }
+.dir-from { font-size: 0.85rem; margin-left: 6px; }
+
+.pass-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; color: var(--pl-dim); font-size: 0.8rem;
+  padding: 12px 4px 4px; }
+.pass-legend .elev-bar.mini { width: 26px; flex: none; margin-right: 6px; vertical-align: 1px; }
+.legend-tip { margin-left: auto; }
+
+@keyframes rec-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+/* ---- phones ---- */
+@media (max-width: 575.98px) {
+  .station-name { font-size: 1rem; }
+  .next-count { font-size: 1.35rem; }
+  .pass-row { grid-template-columns: 18px 76px minmax(0, 1fr) 72px 16px 14px; gap: 7px; padding: 8px 2px;
+    font-size: 0.9rem; }
+  .sat-prefix, .dir-from { display: none; }
+  .sat-dot { margin-right: 5px; width: 8px; height: 8px; }
+  .elev-val { width: 26px; }
+  .legend-tip { margin-left: 0; }
+}
+@media (min-width: 576px) { .sat-prefix { display: none; } }
+@media (min-width: 992px) {
+  .sat-prefix { display: inline; }
+  .pass-row { grid-template-columns: 24px 140px minmax(0, 1fr) 220px 22px 104px; }
+}
+
+/* ---- live decode panel (assets/js/live.js): dark in both themes, like the map and the graphs ---- */
+.live-card { margin: 0 0 16px; border-radius: 12px; background: #0f1828; color: #dbe5ef; padding: 12px 14px 14px;
+  border: 1px solid #1f2d42; }
+.live-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 10px; }
+.live-dot { width: 10px; height: 10px; border-radius: 50%; background: #6b7785; }
+.live-card.is-live .live-dot { background: var(--rec); animation: live-pulse 1.2s ease-in-out infinite; }
+.live-title { font-weight: 700; }
+.live-state { color: #9fb3c8; font-size: .88rem; }
+.live-left { margin-inline-start: auto; font-variant-numeric: tabular-nums; color: #9fb3c8; font-size: .88rem; }
+.live-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.live-box { background: #0b1220; border: 1px solid #1f2d42; border-radius: 10px; padding: 8px 10px 10px; min-width: 0; }
+.live-cap { display: flex; justify-content: space-between; gap: 8px; font-size: .74rem; font-weight: 600;
+  text-transform: uppercase; letter-spacing: .04em; color: #9fb3c8; margin-bottom: 6px; }
+.live-dim { font-weight: 400; text-transform: none; letter-spacing: 0; color: #6f8399; }
+.live-box canvas { display: block; width: 100%; border-radius: 6px; }
+#live-fft { height: 130px; }
+#live-wf { height: 130px; margin-top: 4px; }
+#live-iq { aspect-ratio: 1; height: auto; max-width: 260px; margin: 0 auto; }
+#live-hist { height: 56px; }
+.live-note { font-size: .74rem; color: #6f8399; margin-top: 6px; text-align: center; }
+.live-big { font-size: 1.9rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.live-bar { height: 6px; border-radius: 3px; background: #1f2d42; margin: 6px 0 10px; overflow: hidden; }
+.live-bar span { display: block; height: 100%; width: 0; background: #d9464b; transition: width .4s; }
+.live-bar span.fair { background: #f2b33d; }
+.live-bar span.good { background: #5fd38a; }
+.live-dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 10px; margin: 0 0 10px; font-size: .86rem; }
+.live-dl dt { color: #9fb3c8; font-weight: 400; }
+.live-dl dd { margin: 0; text-align: end; font-variant-numeric: tabular-nums; }
+.live-dl dd.good { color: #5fd38a; }
+.live-lamp { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #3a4a5e; margin-inline-end: 6px; }
+.live-lamp.on { background: #5fd38a; box-shadow: 0 0 6px #5fd38a; }
+/* the live map beside the live picture (v1.50.0): side by side, the map alone takes the row */
+.live-split { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 12px; min-width: 0; }
+.live-map { display: flex; flex-direction: column; }
+.live-map-frame { display: block; width: 100%; height: 360px; flex: 1 1 auto; min-height: 260px; border: 0;
+  border-radius: 6px; background: #0a1220; }
+.live-pic { text-align: center; display: flex; flex-direction: column; }
+.live-pic[hidden], .live-pic img[hidden], .live-pic-wait[hidden], .il-aprs[hidden] { display: none; }
+.live-pic img { display: block; max-width: 100%; max-height: 360px; margin: 0 auto; border-radius: 6px; background: #000; }
+.live-pic-wait { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; min-height: 200px;
+  padding: 12px; border-radius: 6px; background: #0a1220; border: 1px dashed #26364d; color: #6f8399; font-size: .86rem; }
+@keyframes live-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+@media (max-width: 991.98px) {
+  .live-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .live-spec { grid-column: 1 / -1; }
+  .live-split { order: 1; }               /* narrow screens: map and picture right after the spectrum */
+  .live-const, .live-stats { order: 2; }
+  .il-sstv { order: 3; }
+}
+@media (max-width: 575.98px) {
+  .live-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+.next-card.sat-iss { border-left-color: var(--iss); }
+.pass-row.sat-iss.selected { box-shadow: inset 3px 0 0 var(--iss); }
+.next-card.sat-ham { border-left-color: var(--ham); }
+.pass-row.sat-ham.selected { box-shadow: inset 3px 0 0 var(--ham); }
+.iss-live.is-ham { border-left-color: #f472b6; }
+
+/* why a pass gave nothing (v1.40.0) and the station warning after several such passes */
+.t-fail { font-size: 0.74rem; color: #c0392b; opacity: 0.85; }
+.t-fail .fa-times { font-size: 0.68rem; }
+.t-fail.t-dark { color: #6b7a96; }
+/* what the pass records (v2.13.0): frequency + mode, RTL-SDR */
+.t-plan { display: flex; flex-wrap: wrap; gap: 0 .6em; font-size: 0.74rem; color: var(--pl-faint); line-height: 1.35; }
+.t-plan i { font-size: 0.66rem; opacity: .75; }
+.t-plan .tp-m { opacity: .85; }
+.t-plan .tp-s.shared i { color: #d08a1e; opacity: 1; }
+.c-time { min-width: 0; }
+.t-plan > span { min-width: 0; overflow-wrap: anywhere; }
+/* phones: the frequency, receiver and gain only; the mode is in the pass details */
+@media (max-width: 575.98px) { .t-plan .tp-m { display: none; } }
+.health-warn { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 12px; padding: 10px 14px;
+  border: 1px solid #e8b4ae; border-radius: 10px; background: #fdecea; color: #7a1f16; }
+.health-warn .fa-exclamation-triangle { margin-top: 3px; color: #c0392b; }
+.health-warn strong { display: block; }
+.health-why, .health-hint { display: block; font-size: 0.85rem; }
+.health-hint { opacity: 0.85; margin-top: 2px; }
+
+/* ISS live panel (v1.43.0): the ISS on its own RTL-SDR, from /passes/isslive */
+.iss-live { border-left: 4px solid #a78bfa; }
+.il-mode { font-size: .78rem; padding: 1px 8px; border-radius: 999px; background: rgba(167,139,250,.18); color: #cdbdff; }
+#il-wide { height: 110px; }
+#il-wide-wf, #il-zoom-wf { height: 170px; margin-top: 4px; background: #0b1220; }
+#il-audio { background: #0b1220; }
+#il-zoom { height: 110px; }
+#il-hist { height: 56px; }
+#il-audio { height: 200px; }
+.il-sstv { grid-column: 1 / -1; }
+.il-aprs { display: flex; flex-direction: column; }
+.il-aprs .il-list { max-height: 360px; flex: 1 1 auto; align-content: start; }
+.il-key { display: inline-block; width: 14px; border-top: 2px dashed #a78bfa; vertical-align: middle; }
+.il-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 6px 12px; max-height: 260px; overflow-y: auto; font-size: .86rem; }
+.il-list li { display: flex; gap: 8px; align-items: baseline; min-width: 0; }
+.il-list .il-call { font-weight: 700; color: #cdbdff; font-family: ui-monospace, monospace; white-space: nowrap; flex-shrink: 0; }
+.il-list .il-meta { color: #9fb3c8; font-size: .78rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.il-list .il-new { animation: il-flash 2s ease-out; }
+.il-none { color: #6f8399; }
+@keyframes il-flash { from { background: rgba(167,139,250,.35); } to { background: transparent; } }
+
+@media (max-width: 575.98px) {
+  .live-map-frame { height: 280px; min-height: 220px; }
+}
+
+/* the live panel of an rtl_fm recording (a 2 m satellite on the Meteors' dongle, sdr_2m): no spectra */
+.iss-live.il-lite .live-spec, .iss-live.il-lite .il-zoombox, .iss-live.il-lite .live-stats,
+.iss-live.il-lite .il-sstv { display: none; }
+.iss-live .il-lite-note { grid-column: 1 / -1; margin: 0; }
+
+/* the ISS's 2 m voice band beside its 70 cm pass (v2.6.0, iss_voice.sh's whole-band recording) */
+.il-2m { grid-column: 1 / -1; border-color: #2c3f5c; }
+.il-2m[hidden], .il-bandtag[hidden] { display: none; }
+.il-2m-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.il-2m .live-note { margin-top: 6px; }
+#il2-wide, #il2-zoom { height: 90px; }
+#il2-wide-wf, #il2-zoom-wf { height: 130px; margin-top: 4px; background: #0b1220; }
+#il2-hist { height: 56px; margin-top: 6px; }
+.il-bandtag { display: inline-block; margin-left: 4px; padding: 0 6px; border-radius: 999px; font-size: .68rem;
+  letter-spacing: 0; background: rgba(167,139,250,.18); color: #cdbdff; }
+.il-bandtag.is-2m { background: rgba(95,211,138,.16); color: #9ee6b8; }
+@media (max-width: 991.98px) {
+  .il-2m-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .il-2m-grid > div:first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 575.98px) {
+  .il-2m-grid { grid-template-columns: minmax(0, 1fr); }
+}
