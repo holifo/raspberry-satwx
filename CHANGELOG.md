@@ -2,6 +2,13 @@
 
 All notable changes to Raspberry-SatWX. Releases are `## Raspberry-SatWX vX (date)`.
 
+## Raspberry-SatWX v1.2.0 (2026-12-12)
+
+- **Admin > Settings lists the RTL-SDRs by serial number.** "METEOR-M2 3 SDR", "METEOR-M2 4 SDR"
+  and "LRIT dongle" are drop-downs of the RTL-SDRs on the Pi (on USB now, or in the last
+  schedule's list), each shown as serial · model · role; the dish's has Automatic too. Picking a
+  Meteor dongle by serial turns "Use device strings" on. Leaving a drop-down alone saves nothing.
+
 ## Raspberry-SatWX v1.1.0 (2026-12-12)
 
 A clean-up after the split: what Raspberry-SatWX still carried of the amateur satellites is gone,

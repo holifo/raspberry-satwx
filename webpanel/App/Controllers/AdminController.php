@@ -152,6 +152,49 @@ class AdminController extends \Lib\Controller {
   }
 
   # the form's text for a value, as the page shows and posts it
+  # The dongle settings as drop-downs of the RTL-SDRs by serial (Lib\Dongles): the Meteors'
+  # dongle (by index while "Use device strings" is off) and the dish's (empty = automatic).
+  # The option for the dongle the setting names now keeps the setting's own text, so leaving it
+  # alone saves nothing. Another receiver type, or no RTL-SDR known, keeps the plain text box.
+  private function dongleChoices(&$sections) {
+    $list = \Lib\Dongles::all();
+    if (!$list) { return; }
+    $lang = \Lib\Lang::strings();
+    $v = array();
+    foreach ($sections as $sec) {
+      foreach ($sec['settings'] as $row) { $v[$row['key']] = $row['value'] ?? null; }
+    }
+    foreach ($sections as &$sec) {
+      foreach ($sec['settings'] as &$row) {
+        if (!empty($row['locked']) || !array_key_exists('text', $row)) { continue; }
+        $k = $row['key'];
+        if (($k === 'meteor_m2_3_sdr_device_id' || $k === 'meteor_m2_4_sdr_device_id')
+            && ($v['receiver_type'] ?? 'rtlsdr') === 'rtlsdr') {
+          $row['choices'] = $this->dongleOptions($row['text'], $list, $lang, null, empty($v['use_device_string']));
+        } elseif ($k === 'geo_sdr_device' && ($v['geo_receiver'] ?? 'rtlsdr') === 'rtlsdr') {
+          $row['choices'] = $this->dongleOptions($row['text'], $list, $lang,
+                              $lang['set_dongle_auto'] ?? 'Automatic: the first one the Meteor dongle and Raspberry-Downlink don\'t use', false);
+        }
+      }
+    }
+    unset($sec, $row);
+  }
+
+  private function dongleOptions($cur, $list, $lang, $auto, $index) {
+    $cur = (string) $cur;
+    $now = \Lib\Dongles::find($cur, $index);
+    $opts = array();
+    if ($auto !== null) { $opts[] = array('value' => '', 'label' => $auto); }
+    foreach ($list as $d) {
+      $mine = $now && $now['serial'] === $d['serial'];
+      $opts[] = array('value' => $mine ? $cur : $d['serial'], 'label' => \Lib\Dongles::label($d, $lang));
+    }
+    if ($cur !== '' && !$now) {
+      $opts[] = array('value' => $cur, 'label' => $cur . ' (' . ($lang['set_dongle_unknown'] ?? 'no RTL-SDR with this serial') . ')');
+    }
+    return $opts;
+  }
+
   private static function settingText($v) {
     if (is_bool($v)) { return $v ? 'true' : 'false'; }
     if ($v === null) { return ''; }
@@ -186,6 +229,17 @@ class AdminController extends \Lib\Controller {
           $same = (is_int($cur) || is_float($cur)) ? (is_numeric($new) && (float)$new == (float)$cur)
                                                    : $new === self::settingText($cur);
           if (!$same) { $changes[$key] = $new; }
+        }
+      }
+      # a Meteor dongle picked by its serial needs "Use device strings" on
+      $uds = null;
+      foreach ($sections as $sec) {
+        foreach ($sec['settings'] as $row) { if ($row['key'] === 'use_device_string') { $uds = $row['value']; } }
+      }
+      foreach (array('meteor_m2_3_sdr_device_id', 'meteor_m2_4_sdr_device_id') as $k) {
+        if (isset($changes[$k]) && $uds === false && !isset($changes['use_device_string'])) {
+          $d = \Lib\Dongles::find($changes[$k]);
+          if ($d && $d['serial'] === $changes[$k]) { $changes['use_device_string'] = 'true'; }
         }
       }
       if (!$this->postOk()) {
@@ -225,6 +279,7 @@ class AdminController extends \Lib\Controller {
         }
       }
       unset($sec, $row);
+      $this->dongleChoices($sections);
     }
     $args = array_merge($args, array('sections' => $sections,
                                      'result' => $result,

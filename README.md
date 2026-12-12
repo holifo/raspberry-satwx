@@ -92,6 +92,14 @@ elevation), a sky track and an elevation/azimuth graph.
 ## What is new
 
 <details open>
+<summary><b>1.2: dongles by serial number</b></summary>
+
+- Admin > Settings picks the Meteor dongle and the dish's dongle from a list of the Pi's RTL-SDRs
+  by serial number.
+
+</details>
+
+<details>
 <summary><b>1.1: weather satellites only</b></summary>
 
 - The amateur leftovers of the split are gone: no Weather / Amateur bar, no ISS or APRS on the map,
