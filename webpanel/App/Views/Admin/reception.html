@@ -6,7 +6,7 @@
 
 {% block body %}
   {% include('Admin/nav.html') %}
-  {% set sat_colours = {'METEOR-M2 3': 'm23', 'METEOR-M2 4': 'm24', 'ISS': 'iss'} %}
+  {% set sat_colours = {'METEOR-M2 3': 'm23', 'METEOR-M2 4': 'm24'} %}
   {% set datetime_format = constant('Config\\Config::DATETIME_FORMAT') %}
 
   {# Admin > Reception (v2.17.0): what the station's own passes say about its receiver
@@ -57,7 +57,7 @@
         <line x1="0" x2="600" y1="{{ 110 - (ppm.suggest - lo) / span * 100 }}" y2="{{ 110 - (ppm.suggest - lo) / span * 100 }}" class="rx-mid"/>
         {% for r in rows %}
           {% set x = rows|length > 1 ? 10 + loop.index0 / (rows|length - 1) * 580 : 300 %}
-          <circle cx="{{ x }}" cy="{{ 110 - (r.ppm_right - lo) / span * 100 }}" r="4" class="rx-dot {{ sat_colours[r.sat_name]|default('ham') }}"><title>{{ r.sat_name }} {{ r.pass_start|date(datetime_format) }}: {{ r.freq_offset }} Hz → {{ r.ppm_right }} ppm</title></circle>
+          <circle cx="{{ x }}" cy="{{ 110 - (r.ppm_right - lo) / span * 100 }}" r="4" class="rx-dot {{ sat_colours[r.sat_name]|default('m23') }}"><title>{{ r.sat_name }} {{ r.pass_start|date(datetime_format) }}: {{ r.freq_offset }} Hz → {{ r.ppm_right }} ppm</title></circle>
         {% endfor %}
       </svg></div>
       <div class="rx-axis">{{ lang['rx_ppm_axis']|default('The right PPM measured on each pass, oldest left; the dashed line is the suggestion.') }}</div>
@@ -72,7 +72,7 @@
     <h2>{{ lang['rx_gain_title']|default('Gain') }} <small>{{ (lang['rx_days']|default('last {d} days'))|replace({'{d}': gains.days}) }}</small></h2>
     {% if gains.weather %}
       {% for s in gains.weather %}
-        <h3 class="rx-sat"><span class="sat-dot {{ sat_colours[s.sat]|default('ham') }}" aria-hidden="true"></span>{{ s.sat }}</h3>
+        <h3 class="rx-sat"><span class="sat-dot {{ sat_colours[s.sat]|default('m23') }}" aria-hidden="true"></span>{{ s.sat }}</h3>
         <table class="rx-table">
           <thead><tr><th>{{ lang['rx_gain_db']|default('Gain (dB)') }}</th><th>{{ lang['rx_passes']|default('Passes') }}</th><th>{{ lang['quality']|default('Quality') }}</th><th>{{ lang['rx_snr']|default('SNR while locked') }}</th></tr></thead>
           <tbody>
@@ -93,17 +93,6 @@
       {% endfor %}
     {% else %}
       <p class="rx-advice">{{ lang['rx_gain_wait']|default('No Meteor passes above 25° with a measured quality yet.') }}</p>
-    {% endif %}
-    {% if gains.amateur %}
-      <h3 class="rx-sat">{{ lang['cat_amateur']|default('Amateur satellites') }}</h3>
-      <table class="rx-table">
-        <thead><tr><th>{{ lang['rx_sat']|default('Satellite') }}</th><th>{{ lang['rx_gain_db']|default('Gain (dB)') }}</th><th>{{ lang['rx_passes']|default('Passes') }}</th><th>{{ lang['rx_decoded']|default('Something decoded') }}</th></tr></thead>
-        <tbody>
-        {% for s in gains.amateur %}{% for g in s.gains %}
-          <tr><td>{{ loop.first ? s.sat : '' }}</td><td>{{ g.gain }}</td><td>{{ g.n }}</td><td>{{ g.ok }} ({{ (100 * g.ok / g.n)|round }} %)</td></tr>
-        {% endfor %}{% endfor %}
-        </tbody>
-      </table>
     {% endif %}
     <p class="rx-note">{{ lang['rx_gain_note']|default('Weather: the median quality (share of the pass above the minimum elevation with the decoder locked) and SNR per gain, from passes above 25° only, so low passes don\'t hide the difference. A gain needs 3 passes to be called best. Fixed gain is right for the Meteors: automatic gain hunts on the signal\'s own level.') }}</p>
   </section>

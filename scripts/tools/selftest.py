@@ -17,8 +17,8 @@ comes within OVERLOAD_DBFS of full scale (strong signals would then mix and spre
 floor never rises that far (no LNA, a weak antenna) gets the highest gain that doesn't overload.
 The result (with a ready sdr_gains line) is the sweep part of the same selftest.json.
 
-Per dongle (its role from rtlsdr_list.py roles, tuned to its band: Meteor 137.5 MHz, ISS/70 cm
-436.5 MHz, at its gain): samples received against expected (a dongle that drops samples or sends
+Per dongle (its role from rtlsdr_list.py roles, tuned to its band: Meteor 137.5 MHz, the dish
+1691 MHz, at its gain): samples received against expected (a dongle that drops samples or sends
 none), the noise floor (dBFS), clipping (samples at the ends of the 8-bit range: the gain is too
 high or a strong signal is near) and the strongest signals in the 2.4 MHz seen. The result goes to
 $STATUS_DIR/selftest.json. A test is refused while that dongle records, a band scan runs, or a pass
@@ -37,7 +37,7 @@ RATE = 2400000
 SECONDS = 10
 STATUS = os.path.join(os.environ.get('IMAGE_OUTPUT', '/srv/satwx/images'), 'live')
 OUT = os.path.join(STATUS, 'selftest.json')
-TUNE = {'iss': 436.5e6, 'geo': 1691.0e6}
+TUNE = {'geo': 1691.0e6}
 # R820T steps. Not 0: rtl_sdr -g 0 means automatic gain, which made v2.23.0-v2.23.2's first step
 # (the noise baseline) far too loud, so every rise came out low and the suggestions too high
 GAINS = [0.9, 7.7, 14.4, 20.7, 25.4, 29.7, 33.8, 37.2, 40.2, 42.1, 44.5, 48.0, 49.6]
@@ -218,14 +218,14 @@ def sweep_one(dev):
 
 
 def sweep_line(devs):
-    """The sdr_gains line for the sweep's suggestions: roles (meteor, amateur, lrit)
+    """The sdr_gains line for the sweep's suggestions: roles (meteor, lrit)
     for the station's dongles, the serial for the others."""
     parts = []
     for d in devs:
         if d.get('result') != 'ok':
             continue
         role = d['role'].split('+')[0]
-        key = {'meteor': 'meteor', 'iss': 'amateur', 'geo': 'lrit'}.get(role) or d.get('serial') or str(d['index'])
+        key = {'meteor': 'meteor', 'geo': 'lrit'}.get(role) or d.get('serial') or str(d['index'])
         g = d['best']
         parts.append('%s=%s' % (key, 'max' if g >= 49.6 else ('%g' % g)))
     return ' '.join(parts)

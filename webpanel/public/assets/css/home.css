@@ -8,8 +8,6 @@
 .hm-note > a { flex: none; color: var(--pl-dim); white-space: nowrap; }
 .hm-note.is-danger { border-color: #f1b3b3; background: #fdeeee; color: #8a1f1f; }
 .hm-note.is-danger > i { color: var(--rec); }
-.hm-note.is-event { border-color: #d5c9f5; background: var(--iss-bg); color: var(--iss-text); }
-.hm-note.is-event > i { color: var(--iss); }
 
 .hm-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
 .hm-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
@@ -24,9 +22,9 @@
 .hm-empty { color: var(--pl-dim); margin: 0; }
 
 /* satellite dots */
-.hm-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 7px; flex: none; background: var(--ham); }
+.hm-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 7px; flex: none; background: var(--m23); }
 .hm-dot.c-m23 { background: var(--m23); } .hm-dot.c-m24 { background: var(--m24); }
-.hm-dot.c-iss { background: var(--iss); } .hm-dot.c-ham { background: var(--ham); } .hm-dot.c-geo { background: var(--geo); }
+  .hm-dot.c-geo { background: var(--geo); }
 
 /* status line */
 .hm-status { display: flex; align-items: center; gap: 12px; }
@@ -107,12 +105,10 @@
 .hm-note-s { color: var(--pl-dim); font-size: .8rem; margin: 10px 0 0; }
 
 html[data-theme="dark"] .hm-note.is-danger { background: #2a1214; border-color: #5c2328; color: #ffb4b4; }
-html[data-theme="dark"] .hm-note.is-event { background: #1d1736; border-color: #3c2f73; color: #c9b8ff; }
-html[data-theme="dark"] .hm-note.is-event > i { color: #a78bfa; }
+
 html[data-theme="dark"] .hm-status.is-warn { border-color: #6b5112; }
 html[data-theme="dark"] .hm-status.is-bad { border-color: #5c2328; }
-html[data-theme="dark"] .hm-dot.c-iss { background: #a78bfa; }
-html[data-theme="dark"] .hm-dot.c-ham { background: #f472b6; }
+
 html[data-theme="dark"] .hm a.hm-pic { color: #fff; }
 html[data-theme="dark"] .hm a.hm-next, html[data-theme="dark"] .hm .hm-list a, html[data-theme="dark"] .hm .hm-best a,
 html[data-theme="dark"] .hm a.hm-pill { color: inherit; }

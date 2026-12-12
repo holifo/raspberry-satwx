@@ -1,6 +1,5 @@
 // Captures and Daily map pages: days fold open and shut (the newest is open), and on Captures
-// filter chips show only the cards with that tag (data-tags: satellite, day/night, sstv, aprs,
-// voice, empty); the passes that gave nothing sit in a folded <details> per day, which the
+// filter chips show only the cards with that tag (data-tags: satellite, day/night, empty); the passes that gave nothing sit in a folded <details> per day, which the
 // "empty" filter opens. Open days and the filter are kept for this browser tab
 // (sessionStorage), so they survive paging and going back from a capture. Without JavaScript
 // every day stays open and the tools stay hidden.
@@ -11,7 +10,7 @@
   var days = Array.prototype.slice.call(root.querySelectorAll('.cap-day'));
   var tools = document.getElementById('cap-tools');
   var foldAll = document.getElementById('cap-fold-all');
-  var KEY_DAYS = root.dataset.store || 'sw1-cap-days', KEY_FILTER = 'sw1-cap-filter-' + (root.dataset.cat || 'weather');
+  var KEY_DAYS = root.dataset.store || 'sw1-cap-days', KEY_FILTER = 'sw1-cap-filter-weather';
 
   function load(key, fallback) {
     try { var v = JSON.parse(sessionStorage.getItem(key)); return v === null ? fallback : v; } catch (e) { return fallback; }

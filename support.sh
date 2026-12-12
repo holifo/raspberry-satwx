@@ -44,7 +44,7 @@ done < <(atq)
 AT_COMMANDS=()
 for job in "${atq_jobs[@]}"; do
   job_id=$(echo "${job}" | awk '{print $1}')
-  cmd=$(at -c $job_id | grep -oE "receive_(meteor|iss)\.sh.*")
+  cmd=$(at -c $job_id | grep -oE "receive_meteor\.sh.*")
   AT_COMMANDS+=("[${job}] -> ${cmd}")
 done
 
@@ -61,7 +61,7 @@ echo "---------------------------------------------"
 echo "Satellite SDR Settings:"
 while IFS= read -r res; do
   echo "  $res"
-done < <(grep -hE '^(meteor_m2_|iss_sdr|use_device_string|sdr_2m|receiver_type)' config/settings.yml config/settings.local.yml 2>/dev/null)
+done < <(grep -hE '^(meteor_m2_|use_device_string|receiver_type|rtltcp_address|sdr_gains|geo_)' config/settings.yml config/settings.local.yml 2>/dev/null)
 
 echo "---------------------------------------------"
 echo "USB Device Map:"

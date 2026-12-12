@@ -142,10 +142,7 @@ if [ -f "${TLE_OUTPUT}" ] && [ -d "${WEB_HOME}/App/Static" ]; then
   cp "${TLE_OUTPUT}" "${WEB_HOME}/App/Static/meteor.tle" 2>> $SATWX_LOG ||
     log "Could not copy TLE file for the web panel map" "WARN"
 fi
-rm -f "${STATUS_DIR}/ham-sats.json" "${STATUS_DIR}/iss-sdr.json"
-
-# the RTL-SDRs and what each records, for the web panel's Live log (sdr_roles, common.sh), and
-# the ISS's dongle for the Passes pages. Written before the "all passes already scheduled" exit
+# the RTL-SDRs and what each records, for the web panel's Live log (sdr_roles, common.sh). Written before the "all passes already scheduled" exit
 # below, so a re-install or a dongle swap updates them too.
 sdr_roles > "${STATUS_DIR}/sdr.json.tmp" 2>/dev/null && mv "${STATUS_DIR}/sdr.json.tmp" "${STATUS_DIR}/sdr.json"
 # this project's dongles for Raspberry-Downlink on the same Pi (shared_claims, common.sh)
@@ -204,7 +201,7 @@ fi
 
 # for each pass's plan (pass_plan.py, called by schedule_captures.sh): the RTL-SDR it records on
 read -r meteor_idx m_mode <<< "$(meteor_sdr_index)"
-export PLAN_SDR="${meteor_idx:--}" PLAN_SHARED=false
+export PLAN_SDR="${meteor_idx:--}"
 
 # create schedules to call respective receive scripts
 log "Scheduling new capture jobs..." "INFO"
@@ -222,7 +219,7 @@ echo "$sched_sig" > "$SCHED_SIG_FILE" 2>/dev/null
 # Check if the variable is set and true
 if [ "$SELECT_BEST_OVERLAPPING_PASSES" == true ]; then
     log "Program automatically selected the best pass!" "INFO"
-    $SATWX_HOME/scripts/select_best_overlapping_passes.py $DB_FILE true false ""
+    $SATWX_HOME/scripts/select_best_overlapping_passes.py $DB_FILE
 else
     log "You should manually remove overlapping passes." "INFO"
 fi

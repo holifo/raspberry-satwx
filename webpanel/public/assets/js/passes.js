@@ -133,11 +133,11 @@
     var rowsOfDay = day.querySelectorAll('.pass-row:not(.skipped)'), best = 0, per = {};
     Array.prototype.forEach.call(rowsOfDay, function (r) {
       best = Math.max(best, parseInt(r.dataset.elev, 10) || 0);
-      var c = /sat-(m2[34]|iss|ham)\b/.exec(r.className); c = c ? c[1] : 'ham';
+      var c = /sat-(m2[34])\b/.exec(r.className); c = c ? c[1] : 'm23';
       per[c] = (per[c] || 0) + 1;
     });
     var html = rowsOfDay.length + ' ' + tr('passes_lower', 'passes');
-    ['m23', 'm24', 'iss', 'ham'].filter(function (c) { return per[c]; }).forEach(function (c) { html += '<span class="sat-dot sat-' + c + '"></span>' + per[c]; });
+    ['m23', 'm24'].filter(function (c) { return per[c]; }).forEach(function (c) { html += '<span class="sat-dot sat-' + c + '"></span>' + per[c]; });
     if (best) { html += ' · ' + tr('best', 'best') + ' ' + best + '°'; }
     day.querySelector('.day-sum').innerHTML = html;
   });
@@ -160,9 +160,7 @@
         r.status.className = 'st-live' + (isLive ? ' rec' : (isPast && !r.captured ? ' fas fa-times missed' : ''));
         r.status.title = isLive ? T.recording : (isPast && !r.captured ? (r.el.dataset.fail || T.missed) : '');
       }
-      // two passes at once (the ISS on its own RTL-SDR): the card shows the Meteor one, like the
-      // Live decode panel below it
-      if (isLive && (!live || (!/^METEOR/.test(live.sat) && /^METEOR/.test(r.sat)))) { live = r; }
+      if (isLive && !live) { live = r; }
       if (!r.skipped && now < r.start && !next) { next = r; }
     });
 
@@ -175,8 +173,8 @@
     }
     if (!show) { card.hidden = true; return; }
     card.hidden = false;
-    var nc = /sat-(m2[34]|iss|ham)\b/.exec(show.el.className);
-    card.className = 'next-card sat-' + (nc ? nc[1] : 'ham') + (live ? ' rec' : '');
+    var nc = /sat-(m2[34])\b/.exec(show.el.className);
+    card.className = 'next-card sat-' + (nc ? nc[1] : 'm23') + (live ? ' rec' : '');
     el('next-label').textContent = live ? T.recording : T.next;
     el('next-count').textContent = live ? duration(show.end - now, true) + ' ' + T.left
                                         : tr('in_time', 'in') + ' ' + duration(show.start - now, false);
@@ -193,8 +191,7 @@
   // ---- show a pass on the map: the Satellites tab draws its track --------------------------
   var mapUrl = list.dataset.map;
   function open(r) {
-    // a finished pass with a capture opens that capture; the rest open the Satellites tab,
-    // which shows every satellite the station records, the other amateur ones too
+    // a finished pass with a capture opens that capture; the rest open the Satellites tab
     if (r.captured && r.end <= Date.now()) {
       window.location.href = r.el.dataset.capture;
       return;

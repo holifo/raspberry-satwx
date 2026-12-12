@@ -23,34 +23,27 @@
     deny all;
   }
 
-  # the pages link pictures by their path on disk (Config::IMAGE_PATH, /srv/satwx/images/…) as well as by
+  # the pages link pictures by their path on disk (Config::IMAGE_PATH, {{ images_output }}/…) as well as by
   # /images/…; the old "~ /images/(.*)" rule served both, these prefixes do it without matching
   # /images/ anywhere else in an address
   location ^~ /images/ {
-    alias /srv/satwx/images/;
+    alias {{ images_output }}/;
   }
 
-  location ^~ /srv/satwx/images/ {
-    alias /srv/satwx/images/;
+  location ^~ {{ images_output }}/ {
+    alias {{ images_output }}/;
   }
 
   location ^~ /videos/ {
-    alias /srv/satwx/videos/;
+    alias {{ videos_output }}/;
   }
 
-  location ^~ /srv/satwx/videos/ {
-    alias /srv/satwx/videos/;
-  }
-
-  location ^~ /recordings/amateur/ {
-    alias /srv/satwx/audio/amateur/;
-    default_type application/octet-stream;
-    add_header Content-Disposition "attachment";
-    add_header X-Content-Type-Options nosniff always;
+  location ^~ {{ videos_output }}/ {
+    alias {{ videos_output }}/;
   }
 
   location ^~ /recordings/ {
-    alias /srv/satwx/audio/meteor/;
+    alias {{ audio_output }}/meteor/;
     default_type application/octet-stream;
     add_header Content-Disposition "attachment";
     add_header X-Content-Type-Options nosniff always;

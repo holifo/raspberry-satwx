@@ -50,7 +50,6 @@
   .prog-track { fill: #22324a; }
   .prog-text { font-size: 11px; fill: #dbe4ee; font-variant-numeric: tabular-nums; }
   .prog-text .dim { fill: #8fa3b8; }
-  .sat-label.ham { font-size: 10.5px; font-weight: 500; }
   .sat-label { font-size: 12px; font-weight: 600; paint-order: stroke; stroke: #0a1220;
     stroke-width: 3px; stroke-linejoin: round; }
   .station { fill: #fff; stroke: #0a1220; stroke-width: 1.5; }
@@ -81,23 +80,6 @@
   #zoom button:hover { background: #16263b; }
   #zoom button:disabled { color: #4a5a6e; cursor: default; background: transparent; }
   #zoom button svg { width: 16px; height: 16px; vertical-align: middle; }
-  /* ISS APRS (iss_aprs): stations heard through the ISS on the pass being recorded */
-  .aprs-dot { fill: #a78bfa; stroke: #0a1220; stroke-width: 1.5; }
-  .aprs-dot.direct { fill: #8fa3b8; }
-  .aprs-label { font-size: 10.5px; font-weight: 600; fill: #e3dcff; paint-order: stroke; stroke: #0a1220;
-    stroke-width: 3px; stroke-linejoin: round; }
-  .aprs-link { stroke: #a78bfa; stroke-opacity: 0.35; stroke-width: 1; stroke-dasharray: 2 3; }
-  #aprs { position: absolute; left: 8px; bottom: 6px; background: rgba(10,18,32,0.86);
-    border: 1px solid #4b3d80; border-radius: 8px; padding: 5px 9px; max-width: min(320px, 70vw);
-    font-size: 12px; display: none; }
-  #aprs b { color: #c4b5fd; }
-  #aprs .calls { color: #8fa3b8; font-size: 11px; margin-top: 2px; overflow: hidden;
-    text-overflow: ellipsis; white-space: nowrap; }
-  .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #5fd38a; margin-right: 4px; }
-  /* ?live=<satellite>: the small map in the Passes page's live panels, one satellite, its pass
-     fitted to the frame, no controls */
-  body.live-mode #legend, body.live-mode #zoom, body.live-mode #status { display: none; }
-  body.live-mode #aprs { font-size: 11px; }
 </style>
 </head>
 <body>
@@ -121,7 +103,6 @@
       <path class="fs-close" d="M9 3v4h4M9 7l5-5M7 13V9H3M7 9l-5 5" style="display:none"/></svg>
   </button>
 </div>
-<div id="aprs" aria-live="polite"></div>
 <div id="status">Loading map…</div>
 
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
@@ -144,43 +125,8 @@
   var LIVE = (new URLSearchParams(window.location.search).get('live') || '').trim();
   var SATS = [
     { name: 'METEOR-M2 3', short: 'M2 3', id: 57166, color: '#f2b33d' },
-    { name: 'METEOR-M2 4', short: 'M2 4', id: 59051, color: '#4fd1c5' },
-    // the ISS for its SSTV pictures (iss_sstv); optional: the map works without its orbit
-    { name: 'ISS', short: 'ISS', id: 25544, color: '#a78bfa', alt: 420, optional: true }
-  ].filter(function (s) { return !s.optional || window.SW1_ISS !== false; });
-  // the other amateur satellites the station records (ham_sats, window.SW1_HAM from
-  // SatelliteController): pink like on the Passes page, a smaller marker, and their footprint and
-  // track only while above the horizon or when one of their passes is shown, so the Meteors and
-  // the ISS stay readable. Their orbits are in the station's TLE file (schedule.sh).
-  var HAM = window.SW1_HAM || {};
-  Object.keys(HAM).forEach(function (name) {
-    // tle: the number in the TLE file (a six-digit NORAD is renamed there for predict)
-    var norad = +(HAM[name] && (HAM[name].tle || HAM[name].norad)) || 0;
-    if (!norad) {
-      var tl0 = String(window.SW1_TLE || '').split(/\r?\n/).map(function (l) { return l.trim(); }), i0 = tl0.indexOf(name);
-      if (i0 >= 0 && /^1 /.test(tl0[i0 + 1] || '')) { norad = parseInt(tl0[i0 + 1].substr(2, 5), 10); }
-    }
-    if (norad && !SATS.some(function (s) { return s.id === norad; })) {
-      SATS.push({ name: name, short: name, id: norad, real: +(HAM[name] && HAM[name].norad) || norad,
-                  color: '#f472b6', alt: 500, optional: true, ham: true });
-    }
-  });
-  if (LIVE && !SATS.some(function (s) { return s.name === LIVE; })) {
-    // another amateur satellite (ham_sats): its orbit is in the station's TLE file under its
-    // catalogue name (schedule.sh); pink, like on the Passes page
-    var tl = String(window.SW1_TLE || '').split(/\r?\n/).map(function (l) { return l.trim(); });
-    var at = tl.indexOf(LIVE);
-    if (at >= 0 && /^1 /.test(tl[at + 1] || '')) {
-      SATS.push({ name: LIVE, short: LIVE, id: parseInt(tl[at + 1].substr(2, 5), 10), color: '#f472b6', alt: 500 });
-    }
-  }
-  // ?cat=weather|amateur (the Satellites tab, Lib\Cat): only the Meteors, or only the ISS and
-  // the other amateur satellites. Opened on its own the map shows them all.
-  var CAT = (new URLSearchParams(window.location.search).get('cat') || '').trim();
-  if (!LIVE && (CAT === 'weather' || CAT === 'amateur')) {
-    var half = SATS.filter(function (s) { return /^METEOR/.test(s.name) === (CAT === 'weather'); });
-    if (half.length) { SATS = half; }
-  }
+    { name: 'METEOR-M2 4', short: 'M2 4', id: 59051, color: '#4fd1c5' }
+  ];
   if (LIVE) {
     var one = SATS.filter(function (s) { return s.name === LIVE; });
     if (one.length) { SATS = one; } else { LIVE = ''; }
@@ -189,7 +135,7 @@
   // the geostationary dish's satellite (geo_sat, window.SW1_GEO from SatelliteController): it
   // stays over one point of the equator, so it is drawn there with the area it can see; a
   // weather satellite like the Meteors
-  var GEO = (!LIVE && CAT !== 'amateur' && window.SW1_GEO && isFinite(+window.SW1_GEO.lon)) ? window.SW1_GEO : null;
+  var GEO = (!LIVE && window.SW1_GEO && isFinite(+window.SW1_GEO.lon)) ? window.SW1_GEO : null;
   var OBS = Object.assign({ lat: 0, lon: 0, min_el: 15 }, window.SW1_OBSERVER || {});
   // a pass runs from horizon to horizon (0°), like predict's AOS/LOS that the station schedules and
   // records; it counts when its highest point reaches the station's minimum elevation (min_el)
@@ -229,11 +175,7 @@
     var ok = true;
     SATS.forEach(function (s) {
       s.satrec = parseTle(text, s.id);
-      if (!s.satrec && !s.optional) { ok = false; }
-      if (s.satrec && s.ham) {                       // its height from the orbit, for the footprint
-        var n = s.satrec.no / 60;                    // rad/s
-        s.alt = Math.max(200, Math.pow(398600.4418 / (n * n), 1 / 3) - 6378.137);
-      }
+      if (!s.satrec) { ok = false; }
     });
     return ok;
   }
@@ -345,7 +287,7 @@
       cospar = (y < 57 ? 2000 + y : 1900 + y) + '-' + cospar.substr(2);
     }
     return {
-      norad: s.real || s.id, cospar: cospar,
+      norad: s.id, cospar: cospar,
       epoch: Date.UTC(yr, 0, 1) + (r.epochdays - 1) * 86400000,
       revAtEpoch: parseInt(l2.substr(63, 5), 10) || 0,
       period: period, incl: r.inclo / rad, ecc: r.ecco,
@@ -383,7 +325,7 @@
     }
     var o = c.orbit;
     return {
-      name: s.name, short: s.short, color: s.color, ham: !!s.ham,
+      name: s.name, short: s.short, color: s.color,
       lat: satellite.degreesLat(gd.latitude), lon: satellite.degreesLong(gd.longitude),
       alt: gd.height, speed: speed,
       az: look.azimuth / rad, el: el, range: look.rangeSat,
@@ -425,6 +367,7 @@
     return [lon, dec / rad];
   }
 
+  function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
   function hhmm(d) {
     return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
   }
@@ -452,7 +395,6 @@
     layers.foot = layers.zoom.append('g');
     layers.marks = svg.append('g');
     layers.hlMarks = layers.marks.append('g');
-    layers.aprs = layers.marks.append('g');
     layers.sats = layers.marks.append('g');
 
     layers.stationRing = layers.marks.append('circle').attr('class', 'station-ring pulse').attr('r', 5);
@@ -461,10 +403,10 @@
 
     SATS.forEach(function (s) {
       s.footEl = layers.foot.append('path').attr('class', 'foot').attr('fill', s.color).attr('stroke', s.color);
-      s.ringEl = layers.sats.append('circle').attr('class', 'pulse').attr('r', s.ham ? 4 : 6)
+      s.ringEl = layers.sats.append('circle').attr('class', 'pulse').attr('r', 6)
         .attr('fill', 'none').attr('stroke', s.color).attr('stroke-width', 2);
-      s.dotEl = layers.sats.append('circle').attr('class', 'sat-core').attr('r', s.ham ? 4 : 6).attr('fill', s.color);
-      s.labelEl = layers.sats.append('text').attr('class', 'sat-label' + (s.ham ? ' ham' : '')).attr('fill', s.color).text(s.short);
+      s.dotEl = layers.sats.append('circle').attr('class', 'sat-core').attr('r', 6).attr('fill', s.color);
+      s.labelEl = layers.sats.append('text').attr('class', 'sat-label').attr('fill', s.color).text(s.short);
       // progress panel: background, title line, bar track and fill
       s.progEl = layers.sats.append('g').style('display', 'none');
       s.progEl.append('rect').attr('class', 'prog-bg').attr('width', 150).attr('height', 40).attr('rx', 7);
@@ -528,7 +470,6 @@
     var st = toScreen([OBS.lon, OBS.lat]);
     [layers.station, layers.stationRing].forEach(function (el) { el.attr('cx', st[0]).attr('cy', st[1]); });
     placeHighlightMarks();
-    drawAprs();
     document.getElementById('zoom-in').disabled = zoomT.k >= MAX_ZOOM - 0.01;
     document.getElementById('zoom-out').disabled = zoomT.k <= 1.01;
     drawSats(Date.now());
@@ -601,7 +542,7 @@
   function drawTracks(now) {
     var data = [];
     SATS.forEach(function (s) {
-      if (!s.satrec || !shown(s, now)) { return; }
+      if (!s.satrec) { return; }
       data.push({ cls: 'past', color: s.color, geo: track(s.satrec, now - PAST_MIN * 60000, now) });
       data.push({ cls: 'future', color: s.color, geo: track(s.satrec, now, now + FUTURE_MIN * 60000) });
     });
@@ -611,35 +552,10 @@
       .attr('d', function (d) { return path(d.geo); });
   }
 
-  // a ham satellite's footprint and track: while it is above the horizon, or its pass is shown
-  function shown(s, now) {
-    if (!s.ham || LIVE) { return true; }
-    if (hl && hl.sat === s.name) { return true; }
-    var p = propagate(s.satrec, new Date(now));
-    return !!p && p.el >= HORIZON;
-  }
-  // next passes, kept a few minutes (the legend asks every 5 s, for up to a dozen satellites)
-  var nextCache = {};
-  function nextCached(s, now) {
-    var c = nextCache[s.id];
-    if (c && now < c.until) { return c.np; }
-    var np = nextPass(s.satrec, now);
-    nextCache[s.id] = { np: np, until: Math.min(now + 300000, np ? Math.max(np.aos.getTime(), now + 60000) : Infinity) };
-    return np;
-  }
-
   function drawLegend(now) {
-    var html = '', hams = [], hamLive = [], hamNext = null;
+    var html = '';
     SATS.forEach(function (s) {
       if (!s.satrec) { return; }
-      if (s.ham && !LIVE) {                        // one line for all of them, below
-        hams.push(s);
-        var hp = propagate(s.satrec, new Date(now));
-        if (hp && s.pass && !s.pass.low && hp.el >= HORIZON) { hamLive.push(s.short + ' ' + Math.round(hp.el) + '°'); }
-        var hn = nextCached(s, now);
-        if (hn && hn.aos.getTime() > now && (!hamNext || hn.aos < hamNext.aos)) { hamNext = { aos: hn.aos, name: s.short, maxEl: hn.maxEl }; }
-        return;
-      }
       var p = propagate(s.satrec, new Date(now)), info;
       if (p && currentPass(s.satrec, p.el, now)) {
         info = '<span class="live">' + tr('in_range', 'In range') + ' · ' + Math.round(p.el) + '°</span>';
@@ -651,13 +567,6 @@
       html += '<div class="row"><span class="sw" style="background:' + s.color + '"></span>' +
         '<span class="name">' + s.name + '</span><span class="info">' + info + '</span></div>';
     });
-    if (hams.length) {
-      var hinfo = hamLive.length ? '<span class="live">' + tr('in_range', 'In range') + ' · ' + esc(hamLive.join(', ')) + '</span>'
-        : (hamNext ? tr('next_pass_title', 'Next pass') + ' ' + esc(hamNext.name) + ' ' + hhmm(hamNext.aos) + ' · ' +
-                     tr('max', 'max') + ' ' + Math.round(hamNext.maxEl) + '°' : '');
-      html += '<div class="row"><span class="sw" style="background:#f472b6"></span>' +
-        '<span class="name">' + esc(tr('ham_short', 'Other sats')) + ' (' + hams.length + ')</span><span class="info">' + hinfo + '</span></div>';
-    }
     if (GEO) {
       var ginfo = GEO.state === 'receiving' ? '<span class="live">' + esc(tr('geo_receiving', 'Receiving all day')) + '</span>'
         : esc(tr('geo_geostationary', 'Geostationary'));
@@ -680,9 +589,7 @@
       if (!s.satrec) { return; }
       var p = propagate(s.satrec, new Date(now));
       if (!p) { return; }
-      var foot = !s.ham || LIVE || p.el >= HORIZON || (hl && hl.sat === s.name);
-      s.footEl.attr('d', foot ? path(d3.geoCircle().center([p.lon, p.lat]).radius(rangeDeg(s.alt))()) : null);
-      if (s.ham) { s.ringEl.style('display', p.el >= HORIZON ? null : 'none'); }
+      s.footEl.attr('d', path(d3.geoCircle().center([p.lon, p.lat]).radius(RANGE_DEG)()));
       var xy = toScreen([p.lon, p.lat]);
       var show = xy && xy[0] > -30 && xy[0] < w + 30 && xy[1] > -30 && xy[1] < h + 30;
       [s.dotEl, s.ringEl].forEach(function (el) {
@@ -753,8 +660,7 @@
   }
   // a pass sent before the orbit data and the map are ready waits in pendingPass
   var mapReady = false, pendingPass = null;
-  // live mode opened from a Passes page row (another amateur satellite: the Satellites tab only
-  // knows the Meteors and the ISS): #pass=<sat>|<aos>|<los>, Unix seconds
+  // live mode opened with #pass=<sat>|<aos>|<los> (Unix seconds)
   (function () {
     var hm = /pass=([^|]+)\|(\d+)\|(\d+)/.exec(decodeURIComponent(window.location.hash || ''));
     if (LIVE && hm && hm[1] === LIVE) { pendingPass = { sat: LIVE, aos: +hm[2] * 1000, los: +hm[3] * 1000 }; }
@@ -775,7 +681,6 @@
       }
     }
     drawHighlight();
-    if (layers.tracks) { drawTracks(Date.now()); lastTrack = Date.now(); }   // a ham satellite's track shows with its pass
     fitLive(true);
   }
   // live mode before the page says which pass: the one in progress, else the next one
@@ -794,57 +699,6 @@
     if (ev.origin !== window.location.origin || !ev.data || ev.data.type !== 'sw1-pass') { return; }
     if (mapReady) { showPass(ev.data); } else { pendingPass = ev.data; }
   });
-
-  // ---- ISS APRS live (iss_aprs) ----------------------------------------------------
-  // While receive_iss.sh records an APRS pass, /passes/aprs lists the stations direwolf has
-  // decoded so far. Polled every 5 s (30 s when nothing is being recorded; not at all when the
-  // ISS is off). Stations with a position get a dot and their call sign, drawn at a fixed size.
-  var aprs = { active: false, stations: [] }, aprsBox = document.getElementById('aprs');
-  function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
-  function drawAprs() {
-    if (!layers.aprs) { return; }
-    var pts = aprs.active ? aprs.stations.filter(function (x) { return x.lat !== null && x.lon !== null; }) : [];
-    var g = layers.aprs.selectAll('g.aprs').data(pts, function (x) { return x.call; });
-    g.exit().remove();
-    var ng = g.enter().append('g').attr('class', 'aprs');
-    ng.append('circle').attr('r', 4);
-    ng.append('text').attr('class', 'aprs-label');
-    ng.append('title');
-    g = ng.merge(g);
-    g.select('circle').attr('class', function (x) { return 'aprs-dot' + (x.via_iss ? '' : ' direct'); });
-    g.select('text').text(function (x) { return x.call; });
-    g.select('title').text(function (x) {
-      return x.call + (x.comment ? ' · ' + x.comment : '') + ' · ' + x.packets + ' ' + tr('aprs_packets', 'packets');
-    });
-    // labels that would overlap one already placed are hidden (the dot's tooltip still names it)
-    var placed = [];
-    g.each(function (x) {
-      var xy = toScreen([x.lon, x.lat]) || [-99, -99];
-      var w = 7 * x.call.length + 8;
-      var clash = placed.some(function (q) { return Math.abs(q[1] - xy[1]) < 13 && xy[0] < q[0] + q[2] && q[0] < xy[0] + w; });
-      if (!clash) { placed.push([xy[0], xy[1], w]); }
-      d3.select(this).select('circle').attr('cx', xy[0]).attr('cy', xy[1]);
-      d3.select(this).select('text').attr('x', xy[0] + 6).attr('y', xy[1] + 3.5).style('display', clash ? 'none' : null);
-    });
-    if (!aprs.active) { aprsBox.style.display = 'none'; return; }
-    var n = aprs.stations.length;
-    var aprsTitle = aprs.sat && aprs.sat !== 'ISS' ? aprs.sat + ' APRS' : tr('aprs_live', 'ISS APRS live');
-    aprsBox.innerHTML = '<b>' + esc(aprsTitle) + '</b> · ' + esc(aprs.frequency || '437.825') + ' MHz · ' +
-      n + ' ' + esc(n === 1 ? tr('aprs_station', 'station') : tr('aprs_stations', 'stations')) +
-      (n ? '<div class="calls">' + aprs.stations.map(function (x) { return esc(x.call); }).join(' · ') + '</div>' : '');
-    aprsBox.style.display = 'block';
-  }
-  function pollAprs() {
-    // the ISS's APRS (iss_aprs), or the live map of another amateur satellite's APRS pass
-    var hamLive = LIVE && LIVE !== 'ISS' && !/^METEOR/.test(LIVE);
-    if (!hamLive && (window.SW1_ISS === false || !window.SW1_APRS || /^METEOR/.test(LIVE))) { return; }
-    fetch('/passes/aprs', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
-      aprs = d && d.active ? d : { active: false, stations: [] };
-      drawAprs();
-    }).catch(function () {}).then(function () {
-      setTimeout(pollAprs, document.hidden ? 30000 : (aprs.active ? 5000 : 30000));
-    });
-  }
 
   function frame() {
     var now = Date.now();
@@ -865,7 +719,6 @@
     build();
     mapReady = true;
     if (pendingPass) { showPass(pendingPass); pendingPass = null; } else if (LIVE) { livePass(); }
-    pollAprs();
     setStatus('<span class="dot"></span>' + tr('live', 'Live') + ' · ' + tr('orbit_data', 'orbit data') + ': ' + tleSource);
     requestAnimationFrame(frame);
     var resizeTimer;

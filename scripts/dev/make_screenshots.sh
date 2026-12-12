@@ -184,7 +184,7 @@ sleep 1
 mkdir -p "$OUT"
 rm -f "$OUT"/*.jpg
 say "Taking screenshots into ${OUT#$REPO/}"
-# the newest Meteor capture (the sample data's ISS captures come first)
+# the newest Meteor capture (the full disks come first)
 METEOR_ID=$(sqlite3 "$WORK/panel.db" "SELECT d.id FROM decoded_passes d LEFT JOIN predict_passes p ON p.pass_start = d.pass_start
   WHERE d.sat_type < 3 AND IFNULL(d.decoded, 1) = 1 AND p.fail_reason IS NULL ORDER BY d.pass_start DESC LIMIT 1" 2>/dev/null)
 # the live decode shot: a pass being recorded now (its row), the picture from the newest capture

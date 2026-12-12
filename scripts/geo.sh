@@ -33,7 +33,7 @@ if p["ok"] and p["why"]: print("  " + p["why"])'
     read -r idx serial state < <(geo_sdr)
     case "$state" in
       ok) echo "RTL-SDR: #$idx, serial $serial" ;;
-      taken) echo "RTL-SDR: #$idx is the Meteors' or the ISS's - the dish needs its own (geo_sdr_device)" ;;
+      taken) echo "RTL-SDR: #$idx is the Meteors' or Raspberry-Downlink's - the dish needs its own (geo_sdr_device)" ;;
       *) echo "RTL-SDR: none free (connected: $(python3 "$SATWX_HOME/scripts/tools/rtlsdr_list.py" | wc -l))" ;;
     esac
   fi

@@ -5,9 +5,6 @@
 #   /satellite         - the Satellites tab: the live map framed to fill the window, with
 #                        the coming passes beside it (tap one to draw its track)
 #   /satellite/map     - Meteor live map (App/Static/meteor-map.html), framed by /satellite
-#   /satellite/map?cat=weather|amateur
-#                      - only the Meteors, or only the ISS and the other amateur satellites
-#                        (the Satellites tab passes the half of the site shown, Lib\Cat)
 #   /satellite/map?live=<satellite>
 #                      - the same map for one satellite, framed by the Passes page's live decode
 #                        panels during a pass
@@ -30,16 +27,17 @@ class SatelliteController extends \Lib\Controller {
     $pass->getList();
     # the pass in progress and the next ones
     $now = time();
-    # only the half of the site shown (Lib\Cat): the Meteors, or the ISS and the other amateur sats
-    $weather = \Lib\Cat::current() === 'weather';
-    $coming = array_values(array_filter($pass->list, function ($p) use ($now, $weather) {
-      return $p['pass_end'] >= $now && \Lib\Cat::isWeather($p['sat_name']) === $weather;
+    # the Meteor passes only (a station that also runs Raspberry-Downlink has its amateur rows
+    # in its own database, never here)
+    $meteor = function ($p) { return strncmp((string) $p['sat_name'], 'METEOR', 6) === 0; };
+    $coming = array_values(array_filter($pass->list, function ($p) use ($now, $meteor) {
+      return $p['pass_end'] >= $now && $meteor($p);
     }));
-    # every pass of the half shown (today on) for the pass box beside the map: what it records
-    # (pass_plan.py), its times and result; the Passes page links here with #pass=…
+    # every pass (today on) for the pass box beside the map: what it records (pass_plan.py),
+    # its times and result; the Passes page links here with #pass=…
     $info = array();
     foreach ($pass->list as $p) {
-      if (\Lib\Cat::isWeather($p['sat_name']) !== $weather) { continue; }
+      if (!$meteor($p)) { continue; }
       $info[(string) $p['pass_start']] = array(
         'sat' => $p['sat_name'], 'start' => (int) $p['pass_start'], 'end' => (int) $p['pass_end'],
         'max_elev' => (int) $p['max_elev'], 'dir' => $p['direction'], 'az' => $p['pass_start_azimuth'],
@@ -47,30 +45,10 @@ class SatelliteController extends \Lib\Controller {
         'fail' => $p['fail_reason'], 'quality' => $p['quality'], 'plan' => $p['plan']);
     }
     View::renderTemplate('Satellite/index.html', array_merge($args, array(
-      'page' => 'satellite', 'passes' => array_slice($coming, 0, 12), 'ham' => self::hamSats(),
+      'page' => 'satellite', 'passes' => array_slice($coming, 0, 12),
       'pass_info' => $info,
-      # the geostationary dish's satellite (weather half): a state line above the map
-      'geo' => \Lib\Cat::current() === 'weather' ? CapturesController::geoStatus() : null)));
-  }
-
-  # The other amateur satellites the station records (ham_sats): name => {norad, sstv, sstv_mode,
-  # aprs, long, call, band}, from IMAGE_PATH/ham-sats.json (written by schedule.sh with
-  # ham_sats.py json), only those the setting still names; a name without the file's details
-  # still gets an entry, so it is on the map.
-  public static function hamSats() {
-    $setting = defined('Config\\Config::HAM_SATS') ? Config::HAM_SATS : '';
-    $names = array();
-    foreach (preg_split('/\s+/', strtoupper(trim((string) $setting))) as $w) {
-      $n = preg_replace('/@.*$/', '', $w);
-      if ($n !== '' && preg_match('/^[A-Z0-9-]+$/', $n)) { $names[$n] = true; }
-    }
-    if (!$names) { return array(); }
-    $file = @json_decode((string) @file_get_contents(Config::IMAGE_PATH . '/live/ham-sats.json'), true);
-    $out = array();
-    foreach (array_keys($names) as $n) {
-      $out[$n] = (is_array($file) && isset($file[$n]) && is_array($file[$n])) ? $file[$n] : array();
-    }
-    return $out;
+      # the geostationary dish's satellite: a state line above the map
+      'geo' => CapturesController::geoStatus())));
   }
 
   public function mapAction($args) {
@@ -93,11 +71,7 @@ class SatelliteController extends \Lib\Controller {
       'label' => 'GROUND STATION',
     ));
     $inject = "<script>window.SW1_OBSERVER = " . $observer . ";";
-    $inject .= "\nwindow.SW1_ISS = " . (Config::ISS_SSTV ? 'true' : 'false') . ";";
-    $inject .= "\nwindow.SW1_APRS = " . (Config::ISS_SSTV && defined('Config\\Config::ISS_APRS') && Config::ISS_APRS ? 'true' : 'false') . ";";
-    # the other amateur satellites (ham_sats): on the map in pink, with their passes
-    $inject .= "\nwindow.SW1_HAM = " . json_encode((object) self::hamSats(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . ";";
-    # the geostationary dish's satellite (geo_sat): a fixed point over the equator, in the weather half
+    # the geostationary dish's satellite (geo_sat): a fixed point over the equator
     $geo = CapturesController::geoStatus();
     if ($geo && isset($geo['lon'])) {
       $g = array_intersect_key($geo, array_flip(array('sat', 'lon', 'mode', 'mhz', 'az', 'el', 'state', 'lock', 'snr')));

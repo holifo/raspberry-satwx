@@ -3,25 +3,19 @@
 {% block body %}
 {% set info = capture.info %}
 {% set geo = capture.sat_type == 2 %}
-{% set colour = geo ? 'geo' : {'METEOR-M2 3': 'm23', 'METEOR-M2 4': 'm24', 'ISS': 'iss'}[info.sat_name|default('')]|default('ham') %}
+{% set colour = geo ? 'geo' : {'METEOR-M2 3': 'm23', 'METEOR-M2 4': 'm24'}[info.sat_name|default('')]|default('m23') %}
 {% set names = {
   'polar-direction': lang['sky_track']|default('Sky track'),
   'polar-azel': lang['elevation_azimuth']|default('Elevation & azimuth'),
   'spectrogram': lang['spectrogram']|default('Spectrogram'),
   'spectrogram-full': lang['spectrogram_full']|default('Spectrogram, full resolution'),
-  'spectrogram-channel': info.sat_name|default('ISS') == 'ISS' ? lang['spectrogram_channel']|default('ISS channel, Doppler removed') : lang['spectrogram_channel_sat']|default('{sat} channel, Doppler removed')|replace({'{sat}': info.sat_name}),
-  'spectrogram-2m': lang['spectrogram_2m']|default('2 m band (ISS voice): spectrogram'),
-  'spectrogram-2m-full': lang['spectrogram_2m_full']|default('2 m band, full resolution'),
-  'spectrogram-2m-channel': lang['spectrogram_2m_channel']|default('ISS voice channel, Doppler removed'),
-  'histogram': lang['histogram']|default('Histogram'),
-  'aprs-map': lang['aprs_map']|default('APRS stations heard'),
-  'voice': lang['voice_card']|default('Voice: the pass and its spectrogram'),
-  'repeater': lang['repeater_card']|default('Repeater: the pass and its spectrogram')
-}|merge(capture.digital.names|default({})) %}
+  'spectrogram-channel': lang['spectrogram_channel']|default('Channel, Doppler removed'),
+  'histogram': lang['histogram']|default('Histogram')
+} %}
 
 <div class="page-head sat-{{ colour }}">
   <div>
-    <a class="back-link" href="/captures?cat={{ capture.sat_type >= 3 ? 'amateur' : 'weather' }}">&lsaquo; {{ lang['captures'] }}</a>
+    <a class="back-link" href="/captures">&lsaquo; {{ lang['captures'] }}</a>
     <h1 class="page-title">
       {% if info.sat_name is defined %}<span class="sat-chip">{{ info.sat_name|replace({'METEOR-': ''}) }}</span>{% endif %}
       {% if info.pass_start is defined %}
@@ -49,7 +43,7 @@
     {% if capture.recording %}
       {% set ext = capture.recording.name|split('.')|last %}
       <a class="rec-link" href="{{ capture.recording.url }}" download
-         title="{{ ext == 'wav' ? lang['recording_hint_wav']|default('FM audio of the pass, for decoding again with any SSTV program') : lang['recording_hint']|default('Decoded frames for offline re-processing: satdump meteor_m2-x_lrpt cadu <file> <output folder>') }}">
+         title="{{ lang['recording_hint']|default('Decoded frames for offline re-processing: satdump meteor_m2-x_lrpt cadu <file> <output folder>') }}">
         <i class="fas fa-download"></i> {{ lang['recording']|default('Recording') }} .{{ ext }} &middot; {{ capture.recording.size }} MB
       </a>
     {% endif %}
@@ -57,21 +51,10 @@
 </div>
 
 {% if geo %}
-<p class="sstv-note geo-note"><i class="fas fa-globe-europe"></i> {{ (lang['geo_note']|default('A full-disk picture set from {sat}, a geostationary weather satellite: it stays over one point of the equator, so the station\'s dish receives it all day. Each set holds the channels that came in and the colour composites SatDump made of them; the time is the satellite\'s scan time.'))|replace({'{sat}': info.sat_name|default('')})|e }}</p>
-{% elseif capture.sat_type >= 3 and info.sat_name|default('ISS') != 'ISS' %}
-<p class="sstv-note ham-note"><i class="fas fa-satellite"></i> {{ (lang['ham_note']|default('{sat} is an amateur radio satellite. What it sends (SSTV or pictures as data, APRS, an FM repeater) is switched on by its operators, often for events announced on the Libre Space community forum and in AMSAT\'s news.'))|replace({'{sat}': info.sat_name})|e }}
-  <a href="https://community.libre.space/" target="_blank" rel="noopener">Libre Space</a></p>
-{% else %}
-{% if capture.sat_type == 4 or (capture.aprs.stations is defined and capture.aprs.stations) %}
-<p class="sstv-note aprs-note"><i class="fas fa-satellite-dish"></i> {{ lang['aprs_note']|default('APRS packets relayed by the International Space Station\'s digipeater and decoded by this station. Each call sign is a radio amateur who was in the ISS\'s footprint at the same time.') }}
-  <a href="https://www.ariss.org/" target="_blank" rel="noopener">ARISS</a></p>
+<p class="cap-note geo-note"><i class="fas fa-globe-europe"></i> {{ (lang['geo_note']|default('A full-disk picture set from {sat}, a geostationary weather satellite: it stays over one point of the equator, so the station\'s dish receives it all day. Each set holds the channels that came in and the colour composites SatDump made of them; the time is the satellite\'s scan time.'))|replace({'{sat}': info.sat_name|default('')})|e }}</p>
 {% endif %}
-{% if capture.sat_type == 3 and info.sat_name|default('') == 'ISS' %}
-<p class="sstv-note"><i class="fas fa-tv"></i> {{ lang['sstv_note']|default('Slow-scan TV pictures sent by the International Space Station during an ARISS event, decoded by this station.') }}
-  <a href="https://www.ariss.org/" target="_blank" rel="noopener">ARISS</a></p>
-{% endif %}
-{% endif %}
-{% if capture.sat_type < 3 and info.decoded is defined and not info.decoded %}
+
+{% if info.decoded is defined and not info.decoded %}
 {% set fail_text = {
   'receiver': lang['fail_receiver']|default('Receiver problem: SatDump stopped early'),
   'no_samples': lang['fail_no_samples']|default('Receiver problem: no samples from the SDR (unplug and replug it, or reboot)'),
@@ -82,66 +65,19 @@
   'no_images': lang['fail_no_images']|default('No images made'),
 } %}
 {% if info.fail_reason == 'daylight_only' %}
-<p class="sstv-note"><i class="fas fa-moon"></i> <strong>{{ fail_text['daylight_only'] }}.</strong>
+<p class="cap-note"><i class="fas fa-moon"></i> <strong>{{ fail_text['daylight_only'] }}.</strong>
   {{ lang['meteor_daylight_only']|default('The pass was received and decoded, but the satellite is sending only its daylight channels (1 to 3), which are black at night, so there is no picture. The spectrogram shows the signal.') }}</p>
 {% else %}
-<p class="sstv-note fail-note"><i class="fas fa-stream"></i> <strong>{{ info.fail_reason ? fail_text[info.fail_reason]|default(info.fail_reason) : lang['fail_no_images']|default('No images made') }}.</strong>
+<p class="cap-note fail-note"><i class="fas fa-stream"></i> <strong>{{ info.fail_reason ? fail_text[info.fail_reason]|default(info.fail_reason) : lang['fail_no_images']|default('No images made') }}.</strong>
   {{ lang['meteor_nothing']|default('This pass gave no images. The spectrogram shows what the receiver heard, and the sky track where the satellite was.') }}</p>
 {% endif %}
 {% endif %}
-{% if capture.sat_type >= 3 and capture.img_count == 0 and not capture.voices %}
-<p class="sstv-note"><i class="fas fa-stream"></i> {% if info.sat_name|default('ISS') == 'ISS' %}{{ lang['iss_nothing']|default('Nothing was decoded in this pass. The spectrogram shows the whole band the ISS\'s receiver heard.') }}{% else %}{{ lang['ham_nothing']|default('Nothing was decoded in this pass. The spectrogram shows the whole band the receiver heard around {sat}\'s frequency.')|replace({'{sat}': info.sat_name}) }}{% endif %}</p>
-{% endif %}
-{% for v in capture.voices %}
-{% set vs = v.voice_s|round %}
-{% set rep = v.kind == 'repeater' %}
-<section class="voice-box" id="{{ v.kind }}">
-  <h2 class="aprs-h"><i class="fas fa-{{ rep ? 'broadcast-tower' : 'microphone' }}"></i>
-    {{ rep ? lang['repeater_title']|default('Talking through the ISS\'s repeater') : lang['voice_title']|default('Voice heard') }}
-    <span class="aprs-n">{{ vs // 60 }}:{{ '%02d'|format(vs % 60) }}</span></h2>
-  {% if not rep and info.sat_name|default('ISS') != 'ISS' %}
-  <p class="voice-note">{{ (lang['voice_note_sat']|default('Radio amateurs talking through {sat}\'s FM repeater, heard on {vfreq} MHz: only the stretches with someone talking, with the noise filtered out.'))|replace({'{sat}': info.sat_name, '{vfreq}': '%.3f'|format(v.frequency|default(0))})|e }}</p>
-  {% else %}
-  <p class="voice-note">{{ (rep ? lang['repeater_note']|default('Radio amateurs talking to each other through the ISS\'s cross-band repeater, heard on {vfreq} MHz: only the stretches with someone talking, with the noise filtered out.') : lang['voice_note']|default('The ISS\'s FM voice on {vfreq} MHz: only the stretches with someone talking, one after another, with the noise filtered out. Most ISS voice is a school contact or a crew member calling.'))|replace({'{vfreq}': '%.3f'|format(v.frequency|default(rep ? 437.8 : 145.8))})|e }}</p>
-  {% endif %}
-  <audio class="voice-audio" controls preload="metadata" src="/images/{{ capture.image_path }}-{{ v.kind }}.m4a"
-         data-clean="/images/{{ capture.image_path }}-{{ v.kind }}.m4a" data-raw="/images/{{ capture.image_path }}-{{ v.kind }}-raw.m4a"></audio>
-  {% if v.raw %}
-  <label class="voice-filter" title="{{ lang['voice_filter_hint']|default('Off: the same stretches as received, without the noise filter, to compare') }}">
-    <input type="checkbox" class="voice-filter-box" checked> {{ lang['voice_filter']|default('Noise filter') }}
-  </label>
-  {% endif %}
-  <ol class="voice-segs">
-    {% for sg in v.segments %}
-    <li><button type="button" data-at="{{ sg.at }}" data-dur="{{ sg.dur }}"><i class="fas fa-play"></i> {{ sg.t|date('H:i:s') }}</button>
-      <span class="voice-dur">{{ sg.dur|round }} s</span>
-      {% if sg.kind == 'tones' %}<span class="voice-kind" title="{{ lang['seg_as_heard']|default('Kept as heard, without the noise filter') }}">{{ lang['seg_tones']|default('tones or data') }}</span>
-      {% elseif sg.kind == 'carrier' %}<span class="voice-kind" title="{{ lang['seg_as_heard']|default('Kept as heard, without the noise filter') }}">{{ lang['seg_carrier']|default('signal, no clear speech') }}</span>{% endif %}</li>
-    {% endfor %}
-  </ol>
-</section>
-{% endfor %}
-{% if capture.digital.channels is defined and capture.digital.channels %}
-{% set protos = {'genesis': 'GENESIS FSK', 'usp': 'USP', 'geoscan': 'Geoscan', 'ssdv-ccsds': '9k6 BPSK'} %}
-<section class="digi-box">
-  <h2 class="aprs-h"><i class="fas fa-image"></i> {{ lang['digi_title']|default('Pictures sent as data') }}</h2>
-  <p class="voice-note">{{ lang['digi_note']|default('Some satellites send their pictures as data packets (SSDV, or a JPEG file in pieces) instead of SSTV. This station records that channel during the pass and puts the pictures together afterwards; a picture can be partial when packets were lost.') }}</p>
-  <ul class="digi-list">
-  {% for c in capture.digital.channels %}
-    <li><strong>{{ '%.3f'|format(c.mhz) }} MHz</strong> · {{ protos[c.proto]|default(c.proto) }} ·
-      {{ (lang['digi_frames']|default('{n} frames'))|replace({'{n}': c.frames}) }}{% if c.telemetry or c.ssdv %} ({{ (lang['digi_kinds']|default('{tm} telemetry, {ss} picture packets'))|replace({'{tm}': c.telemetry, '{ss}': c.ssdv}) }}{% if c.baud %}, {{ c.baud }} baud{% endif %}){% endif %} ·
-      {{ (lang['digi_pictures']|default('{n} picture(s)'))|replace({'{n}': c.pictures}) }}
-      {% if c.frames > 0 and c.pictures == 0 %}<span class="voice-kind">{{ lang['digi_none']|default('no picture in them: telemetry, or a format not known yet; the frames are kept with the recording') }}</span>{% endif %}</li>
-  {% endfor %}
-  </ul>
-</section>
-{% endif %}
-{% if not geo %}{% include "Captures/legend.html" with {have: capture.enhancements|join('|')|lower, amateur: capture.sat_type >= 3} %}{% endif %}
+{% if not geo %}{% include "Captures/legend.html" with {have: capture.enhancements|join('|')|lower} %}{% endif %}
 
 <div class="cap-grid" data-viewer>
   {% for enhancement in capture.enhancements %}
     {% set key = enhancement|trim('-', side='left')|split('.')|slice(0, -1)|join('.') %}
-    {% set graph = key starts with 'polar' or key in ['spectrogram', 'spectrogram-full', 'spectrogram-channel', 'spectrogram-2m', 'spectrogram-2m-full', 'spectrogram-2m-channel', 'histogram', 'aprs-map', 'voice', 'repeater'] %}
+    {% set graph = key starts with 'polar' or key in ['spectrogram', 'spectrogram-full', 'spectrogram-channel', 'histogram'] %}
     <a class="cap-card sat-{{ colour }}" href="/images/{{ capture.image_path }}{{ enhancement }}">
       <div class="cap-img{% if graph %} contain{% endif %}">
         <img src="{{ constant('Config\\Config::THUMB_PATH') }}/{{ capture.image_path }}{{ enhancement }}" alt="{{ key }}" loading="lazy">
@@ -155,40 +91,6 @@
   {% endfor %}
 </div>
 
-{% if capture.aprs.stations is defined and capture.aprs.stations %}
-<section class="aprs-list">
-  <h2 class="aprs-h">{{ lang['aprs_stations_heard']|default('Stations heard') }} <span class="aprs-n">{{ capture.aprs.stations|length }}</span></h2>
-  <div class="aprs-table-wrap">
-  <table class="aprs-table">
-    <thead><tr>
-      <th>{{ lang['aprs_call']|default('Call sign') }}</th>
-      <th>{{ lang['aprs_time']|default('Time') }}</th>
-      <th class="num">{{ lang['aprs_packets']|default('packets') }}</th>
-      <th class="num">{{ lang['aprs_distance']|default('Distance') }}</th>
-      <th>{{ lang['aprs_comment']|default('Comment') }}</th>
-    </tr></thead>
-    <tbody>
-    {% for st in capture.aprs.stations %}
-      <tr class="{{ st.via_iss ? 'via-iss' : 'direct' }}">
-        <td class="call"><a href="https://aprs.fi/#!call={{ st.call|url_encode }}" target="_blank" rel="noopener nofollow">{{ st.call }}</a>{% if not st.via_iss %} <span class="aprs-direct" title="{{ lang['aprs_direct_hint']|default('Heard directly, not through the ISS') }}">{{ lang['aprs_direct']|default('direct') }}</span>{% endif %}</td>
-        <td>{{ st.first|date('H:i:s') }}</td>
-        <td class="num">{{ st.packets }}</td>
-        <td class="num">{{ st.km is not null ? st.km ~ ' km' : '–' }}</td>
-        <td class="cmt">{{ st.comment }}</td>
-      </tr>
-    {% endfor %}
-    </tbody>
-  </table>
-  </div>
-  {% if capture.aprs.packets %}
-  <details class="aprs-raw">
-    <summary>{{ lang['aprs_raw']|default('Packets as received') }} ({{ capture.aprs.packets|length }})</summary>
-    <pre>{% for pk in capture.aprs.packets %}{{ pk.time|date('H:i:s') }}  {{ pk.raw ?: pk.call ~ ' ' ~ pk.comment }}
-{% endfor %}</pre>
-  </details>
-  {% endif %}
-</section>
-{% endif %}
 {% endblock %}
 
 {% block js_includes %}

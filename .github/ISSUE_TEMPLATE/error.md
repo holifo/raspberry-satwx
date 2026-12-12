@@ -16,7 +16,7 @@ Raspberry-SatWX version (the web panel's footer, or `cat ~/raspberry-satwx/VERSI
  - OS: [e.g. Raspberry Pi OS Bookworm 64-bit, Debian Trixie]
  - Receiver: [e.g. RTL-SDR Blog V4, Airspy Mini, SDRplay RSP1A, rtl_tcp]
  - Antenna and LNA: [e.g. QFH, Nooelec SAWbird NOAA]
- - Using: [Meteor / ISS / other amateur satellites]
+ - Using: [Meteor / geostationary dish]
 
 **Logs and screenshots**
 The lines around the problem from the Live log page (`/log`) or

@@ -47,7 +47,7 @@ if [ $(( (hour - start + 24) % 24 )) -ge 6 ]; then
 fi
 
 busy=""
-pgrep -f "^(/usr)?/bin/bash [^ ]*/(receive_(meteor|iss)|reprocess_meteor|daily_map|animation)\.sh" >/dev/null && busy="a capture or a map is being made"
+pgrep -f "^(/usr)?/bin/bash [^ ]*/(receive_meteor|reprocess_meteor|daily_map|animation)\.sh" >/dev/null && busy="a capture or a map is being made"
 [ -z "$busy" ] && pgrep -f "(^|/)satdump live meteor_" >/dev/null && busy="SatDump is running"
 [ -z "$busy" ] && [ -e /tmp/sw1-install.lock ] && ! flock -n /tmp/sw1-install.lock true 2>/dev/null && busy="the install is running"
 [ -z "$busy" ] && pgrep -x rtl_power >/dev/null && busy="a band scan is running"

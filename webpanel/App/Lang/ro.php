@@ -8,7 +8,6 @@ return array(
   "completed_pass" => "Procesare terminata",
   "confirm" => "Confirma",
   "conflicting_pass" => "Conflict cu trecerea anterioara",
-  "elev" => "Elevatie",
   "fail_delete_missing_id" => "Stergere esuata - lipsa 'id' parametri",
   "gain" => "Castig",
   "image" => "Imagine",

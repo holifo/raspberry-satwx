@@ -8,7 +8,6 @@ return array(
   "completed_pass" => "처리 완료",
   "confirm" => "확인",
   "conflicting_pass" => "이전 패스와의 충돌",
-  "elev" => "고도",
   "fail_delete_missing_id" => "삭제 실패 - 'ID' 매개변수 누락",
   "gain" => "이득 (dB)",
   "image" => "이미지",

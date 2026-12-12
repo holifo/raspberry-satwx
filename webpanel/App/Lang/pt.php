@@ -8,7 +8,6 @@ return array(
   "completed_pass" => "Processamento concluído",
   "confirm" => "Confirmar",
   "conflicting_pass" => "Conflito com a passagem anterior",
-  "elev" => "Elevação",
   "fail_delete_missing_id" => "Apagamento falhado - sem parâmetro 'id'",
   "gain" => "Ganho",
   "image" => "Imagem",

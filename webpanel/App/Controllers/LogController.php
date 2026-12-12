@@ -204,11 +204,11 @@ class LogController extends \Lib\Controller {
       }
       $s['sdr'] = $up ? 'rtl_tcp ' . $addr : false;
     }
-    $busy['rtl_fm'] = $busy['rtl_fm'] || $busy['rtl_sdr'];   # the ISS's wide recording (v1.42.0)
+    $busy['rtl_fm'] = $busy['rtl_fm'] || $busy['rtl_sdr'];   # Raspberry-Downlink's recordings on this Pi
 
     # two or more RTL-SDRs: each with its role (schedule.sh writes sdr.json), whether it is still
-    # on USB (its serial in /sys) and whether its recorder is running (SatDump for the Meteors,
-    # rtl_fm or rtl_sdr for the ISS)
+    # on USB (its serial in /sys) and whether its recorder is running (SatDump for the Meteors and
+    # the dish; rtl_fm or rtl_sdr for Raspberry-Downlink's dongle, role iss)
     $list = @json_decode((string) @file_get_contents(Config::IMAGE_PATH . '/live/sdr.json'), true);
     if (is_array($list) && count($list) > 1) {
       $serials = array();

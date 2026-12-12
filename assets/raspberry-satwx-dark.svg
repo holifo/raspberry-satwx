@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="630" height="114" viewBox="0 0 420 76" role="img" aria-labelledby="rd-logo-title">
   <title id="rd-logo-title">Raspberry-SatWX</title>
   <g transform="translate(38 36)">
-    <!-- orbit, back half, with the ISS (violet) -->
+    <!-- orbit, back half, with the geostationary satellite (blue) -->
     <ellipse rx="34" ry="12.5" transform="rotate(-18)" fill="none" stroke="#4fd1c5" stroke-width="2.4"
              stroke-dasharray="3 4" opacity="0.55"/>
     <path d="M26 -19.2l3.4 4.2-3.4 4.2-3.4-4.2z" fill="#60a5fa"/>

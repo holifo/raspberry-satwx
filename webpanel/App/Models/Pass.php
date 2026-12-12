@@ -66,7 +66,7 @@ class Pass extends \Lib\Model {
   public function upcoming($n) {
     $now = time();
     $q = $this->db_conn->query("SELECT sat_name, pass_start, pass_end, max_elev, direction, pass_start_azimuth, plan
-                                FROM predict_passes WHERE is_active = 1 AND pass_end > $now
+                                FROM predict_passes WHERE is_active = 1 AND pass_end > $now AND sat_name LIKE 'METEOR%'
                                 ORDER BY pass_start ASC LIMIT " . intval($n) . ";");
     $out = [];
     while ($q && ($row = $q->fetchArray(SQLITE3_ASSOC))) {
@@ -81,7 +81,7 @@ class Pass extends \Lib\Model {
   public function bestWithin($seconds) {
     $now = time(); $until = $now + intval($seconds);
     $row = $this->db_conn->querySingle("SELECT sat_name, pass_start, pass_end, max_elev, direction, pass_start_azimuth
-                                        FROM predict_passes WHERE is_active = 1 AND pass_end > $now AND pass_start < $until
+                                        FROM predict_passes WHERE is_active = 1 AND pass_end > $now AND pass_start < $until AND sat_name LIKE 'METEOR%'
                                         ORDER BY max_elev DESC, pass_start ASC LIMIT 1", true);
     return $row ?: null;
   }
@@ -101,20 +101,6 @@ class Pass extends \Lib\Model {
   }
 
   # get a list of active/remaining passes
-  # the ISS on its own RTL-SDR records alongside the Meteors (schedule.sh writes iss-sdr.json):
-  # an ISS pass during a Meteor pass is then no conflict (Passes and Admin > Passes)
-  public static function issOwnSdr() {
-    $sdr = @json_decode((string) @file_get_contents(\Config\Config::IMAGE_PATH . '/live/iss-sdr.json'), true);
-    return is_array($sdr) && ($sdr['mode'] ?? '') === 'dedicated';
-  }
-
-  # the 2 m satellites that record on the Meteors' dongle (sdr_2m: meteor): their passes compete
-  # with the Meteor passes even when the ISS has its own dongle
-  public static function onMeteorSdr() {
-    $sdr = @json_decode((string) @file_get_contents(\Config\Config::IMAGE_PATH . '/live/iss-sdr.json'), true);
-    return is_array($sdr) && is_array($sdr['on_meteor'] ?? null) ? array_values(array_filter($sdr['on_meteor'], 'is_string')) : [];
-  }
-
   public function getActiveList() {
     $today = time();
     $query = $this->db_conn->query("SELECT sat_name,

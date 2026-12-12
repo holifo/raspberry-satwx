@@ -8,7 +8,6 @@ return array(
   "completed_pass" => "Veiksmas baiktas",
   "confirm" => "Patvirtinti",
   "conflicting_pass" => "Konflittine situacija",
-  "elev" => "Elevacija",
   "fail_delete_missing_id" => "Klaida trinant - nerasta 'id' parameteru",
   "gain" => "Stiprumas",
   "image" => "Nuotrauka",

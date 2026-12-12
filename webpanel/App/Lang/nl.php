@@ -8,7 +8,6 @@ return array(
   "completed_pass" => "Verwerking voltooid",
   "confirm" => "Bevestig",
   "conflicting_pass" => "Conflict met voorgaande passage",
-  "elev" => "Elevatie",
   "fail_delete_missing_id" => "Verwijderen mislukt - 'id' parameter ontbreekt",
   "gain" => "Gain",
   "image" => "Afbeelding",

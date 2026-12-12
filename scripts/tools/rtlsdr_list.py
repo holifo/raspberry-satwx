@@ -1,35 +1,34 @@
 #!/usr/bin/env python3
-"""The RTL-SDR dongles on this station, and which one the ISS recorder uses.
+"""The RTL-SDR dongles on this station and the role of each.
 
   rtlsdr_list.py                       list them: index, maker, model, serial (tab-separated)
-  rtlsdr_list.py pick WANT METEOR RX   print "<index> <mode>" for the ISS recording, mode being
-                                       dedicated (its own dongle: records alongside the Meteors),
-                                       shared (the Meteors' dongle: Meteor passes come first) or
-                                       none (no RTL-SDR: prints "- none")
-  rtlsdr_list.py roles WANT METEOR RX ISS_ON
+  rtlsdr_list.py pick WANT METEOR RX   print "<index> <mode>" for the dongle WANT names (its own,
+                                       shared with the Meteors, or none: "- none")
+  rtlsdr_list.py roles WANT METEOR RX OTHER_ON
                                        JSON for the web panel's Live log: every dongle with its
-                                       index, maker, model, serial and role (meteor, iss or
-                                       spare); ISS_ON is true when ISS recording is switched on;
-                                       an 8th argument GEO_WANT (with geo_sat on) adds role geo
-  rtlsdr_list.py geo WANT METEOR RX ISS_WANT ISS_ON
+                                       index, maker, model, serial and role (meteor, geo, iss =
+                                       Raspberry-Downlink's on the same Pi, shown as Amateur, or
+                                       spare); WANT is that dongle's serial and OTHER_ON true when
+                                       there is one; an 8th argument GEO_WANT (with geo_sat on)
+                                       adds role geo
+  rtlsdr_list.py geo WANT METEOR RX OTHER_WANT OTHER_ON
                                        "<index> <serial> <ok|taken|none>": the dongle for the
                                        geostationary dish (geo_sdr_device WANT, empty = the first
-                                       one the Meteors and the ISS don't use); taken = it is
-                                       one of theirs ("- - none": no free RTL-SDR)
-  rtlsdr_list.py gain ENTRIES WHICH METEOR RX ISS_WANT [GEO_WANT]
+                                       one the Meteors and Raspberry-Downlink don't use); taken =
+                                       it is one of theirs ("- - none": no free RTL-SDR)
+  rtlsdr_list.py gain ENTRIES WHICH METEOR RX OTHER_WANT [GEO_WANT]
                                        the sdr_gains gain (dB) for a dongle, or nothing: WHICH is
-                                       its index, or meteor / iss / geo; ENTRIES "meteor=max
-                                       iss=30 00000003=28" (a role, a serial or an index, dB or
+                                       its index, or meteor / geo (lrit); ENTRIES "meteor=max
+                                       lrit=40 00000003=28" (a role, a serial or an index, dB or
                                        max = 49.6); an entry naming the dongle itself wins over
                                        one naming its role
   rtlsdr_list.py holders INDEX          the processes that have that RTL-SDR open, "<pid> <command>"
   rtlsdr_list.py claims PROJECT SDR_JSON  the dongles PROJECT (satwx, downlink) records with, as JSON
                                        for the other project on the same Pi
 
-WANT is iss_sdr_device: empty = choose automatically, else an index, a serial number, or part of
-the serial or of the maker/model text (e.g. "Blog V4"). METEOR is the index the Meteors record on
-(meteor_m2_3_sdr_device_id with use_device_string, else 0); RX is receiver_type: with any other
-receiver than rtlsdr the Meteors use no RTL-SDR, so every dongle is free for the ISS.
+WANT is an index, a serial number, or part of the serial or of the maker/model text (e.g. "Blog
+V4"). METEOR is the index the Meteors record on (meteor_m2_3_sdr_device_id with use_device_string,
+else 0); RX is receiver_type: with any other receiver than rtlsdr the Meteors use no RTL-SDR.
 
 The names come from librtlsdr without opening the dongle, so a dongle that is recording is listed
 too. SW1_FAKE_RTLSDR="maker|model|serial;..." replaces the hardware (tests).
@@ -113,7 +112,7 @@ def holders(index, devs):
 
 
 def resolve(want, devs):
-    """The index iss_sdr_device names, or None."""
+    """The index WANT names, or None."""
     want = want.strip()
     if not want:
         return None
@@ -143,7 +142,7 @@ def pick(want, meteor, receiver, devs):
     meteor_idx = meteor if receiver == 'rtlsdr' else None
     idx = resolve(want, devs)
     if want.strip() and idx is None:
-        print('iss_sdr_device "{}" matches no RTL-SDR - choosing one automatically'.format(want),
+        print('"{}" matches no RTL-SDR - choosing one automatically'.format(want),
               file=sys.stderr)
     if idx is None:
         free = [i for i in range(len(devs)) if i != meteor_idx]

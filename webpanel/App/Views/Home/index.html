@@ -10,7 +10,7 @@
 {% endblock %}
 
 {% block body %}
-{% set sat_colours = {'METEOR-M2 3': 'm23', 'METEOR-M2 4': 'm24', 'ISS': 'iss'} %}
+{% set sat_colours = {'METEOR-M2 3': 'm23', 'METEOR-M2 4': 'm24'} %}
 {% set tf = 'H:i' %}
 {% set df = constant('Config\\Config::PASSES_DATE_FORMAT') %}
 {% set now_s = 'now'|date('U') %}
@@ -37,7 +37,7 @@
      data-t-in="{{ lang['home_in']|default('in {t}')|e('html_attr') }}"
      data-t-left="{{ lang['home_left']|default('{t} left')|e('html_attr') }}">
 
-  {# warnings and news: failing passes, an update, SSTV events, daylight-only channels #}
+  {# warnings and news: failing passes, an update, the dish, daylight-only channels #}
   {% if notes %}
   <div class="hm-notes">
     {% for n in notes %}
@@ -46,7 +46,7 @@
                                   '{ch}': n.channels|default(''), '{name}': n.name|default(''),
                                   '{from}': n.from is defined ? n.from|date('d/m') : '', '{to}': n.to is defined ? n.to|date('d/m') : ''}) %}
       <div class="hm-note is-{{ n.kind }}"{% if n.detail is defined and n.detail %} title="{{ n.detail }}"{% endif %}>
-        <i class="fas {{ n.kind == 'danger' ? 'fa-exclamation-triangle' : (n.kind == 'event' ? 'fa-calendar-check' : 'fa-info-circle') }}" aria-hidden="true"></i>
+        <i class="fas {{ n.kind == 'danger' ? 'fa-exclamation-triangle' : 'fa-info-circle' }}" aria-hidden="true"></i>
         <span>{{ text }}{% if n.freq is defined and n.freq %} · {{ n.freq }} MHz {{ n.mode }}{% endif %}</span>
         {% if n.link is defined %}<a href="{{ n.link }}">{{ lang['home_more']|default('More') }} &rsaquo;</a>{% endif %}
       </div>
@@ -75,8 +75,8 @@
         </div>
         {% if upcoming %}
           {% set p = upcoming[0] %}
-          {% set col = sat_colours[p.sat_name]|default('ham') %}
-          <a class="hm-next" href="/satellite?cat={{ p.sat_name starts with 'METEOR' ? 'weather' : 'amateur' }}#pass={{ p.sat_name|url_encode }}|{{ p.pass_start }}|{{ p.pass_end }}"
+          {% set col = sat_colours[p.sat_name]|default('m23') %}
+          <a class="hm-next" href="/satellite#pass={{ p.sat_name|url_encode }}|{{ p.pass_start }}|{{ p.pass_end }}"
              data-start="{{ p.pass_start }}" data-end="{{ p.pass_end }}">
             <span class="hm-count" id="hm-count">{{ p.pass_start|date(tf) }}</span>
             <span class="hm-next-sat"><span class="hm-dot c-{{ col }}"></span>{{ p.sat_name }}
@@ -87,9 +87,9 @@
           {% if upcoming|length > 1 %}
           <ul class="hm-list">
             {% for p in upcoming|slice(1) %}
-              {% set col = sat_colours[p.sat_name]|default('ham') %}
+              {% set col = sat_colours[p.sat_name]|default('m23') %}
               <li>
-                <a href="/satellite?cat={{ p.sat_name starts with 'METEOR' ? 'weather' : 'amateur' }}#pass={{ p.sat_name|url_encode }}|{{ p.pass_start }}|{{ p.pass_end }}">
+                <a href="/satellite#pass={{ p.sat_name|url_encode }}|{{ p.pass_start }}|{{ p.pass_end }}">
                   <span class="hm-dot c-{{ col }}"></span><span class="hm-name">{{ p.sat_name|replace({'METEOR-': ''}) }}</span>
                   <span class="hm-dim">{% if p.pass_start|date('Y-m-d') != today %}{{ p.pass_start|weekday }} {% endif %}{{ p.pass_start|date(tf) }} · {{ p.max_elev }}°</span>
                 </a>
@@ -104,10 +104,10 @@
 
       {# the highest pass of the next 24 hours #}
       {% if best %}
-      {% set col = sat_colours[best.sat_name]|default('ham') %}
+      {% set col = sat_colours[best.sat_name]|default('m23') %}
       <section class="hm-card hm-best">
         <div class="hm-card-head"><h2><i class="fas fa-star" aria-hidden="true"></i> {{ lang['home_best']|default('Best pass in the next 24 h') }}</h2></div>
-        <a href="/satellite?cat={{ best.sat_name starts with 'METEOR' ? 'weather' : 'amateur' }}#pass={{ best.sat_name|url_encode }}|{{ best.pass_start }}|{{ best.pass_end }}">
+        <a href="/satellite#pass={{ best.sat_name|url_encode }}|{{ best.pass_start }}|{{ best.pass_end }}">
           <span class="hm-dot c-{{ col }}"></span><strong>{{ best.sat_name }}</strong>
           <span class="hm-dim">{% if best.pass_start|date('Y-m-d') != today %}{{ best.pass_start|weekday }} {% endif %}{{ best.pass_start|date(tf) }} · {{ best.max_elev }}°{% if best.direction %} · {{ best.direction }}{% endif %}</span>
           <span class="hm-elev"><span class="elev-bar"><span style="width: {{ (best.max_elev / 90 * 100)|round }}%"></span></span></span>
@@ -118,17 +118,10 @@
       {# today and the signal over a week #}
       <section class="hm-card hm-stats">
         <div class="hm-kpi">
-          <span class="hm-kpi-l">{{ lang['home_today']|default('Today') }} · {{ lang['cat_weather']|default('Weather') }}</span>
-          <span class="hm-kpi-v">{{ done_today.weather.ok }} / {{ done_today.weather.done }}</span>
+          <span class="hm-kpi-l">{{ lang['home_today']|default('Today') }}</span>
+          <span class="hm-kpi-v">{{ done_today.ok }} / {{ done_today.done }}</span>
           <span class="hm-kpi-s">{{ lang['home_decoded']|default('passes decoded') }}</span>
         </div>
-        {% if amateur_on %}
-        <div class="hm-kpi">
-          <span class="hm-kpi-l">{{ lang['home_today']|default('Today') }} · {{ lang['cat_amateur']|default('Amateur') }}</span>
-          <span class="hm-kpi-v">{{ done_today.amateur.ok }} / {{ done_today.amateur.done }}</span>
-          <span class="hm-kpi-s">{{ lang['home_decoded']|default('passes decoded') }}</span>
-        </div>
-        {% endif %}
         <div class="hm-kpi">
           <span class="hm-kpi-l">{{ lang['home_quality']|default('Signal quality, 7 days') }}</span>
           <span class="hm-kpi-v">{{ quality ? quality.q ~ ' %' : '–' }}</span>
@@ -145,21 +138,21 @@
           <a href="/captures">{{ lang['captures'] }} &rsaquo;</a>
         </div>
         <div class="hm-pics">
-          {% for k in ['weather', 'geo', 'amateur'] %}
+          {% for k in ['weather', 'geo'] %}
             {% set c = latest[k]|default(null) %}
             {% if c %}
               <a class="hm-pic" href="/captures/listImages?pass_id={{ c.id }}">
                 <img src="{{ constant('Config\\Config::THUMB_PATH') ~ '/' ~ c.file_path ~ '-website-thumbnail.jpg' }}" alt="{{ c.sat_name }}" loading="lazy">
-                <span class="hm-pic-cap"><span class="hm-dot c-{{ k == 'geo' ? 'geo' : sat_colours[c.sat_name]|default('ham') }}"></span>{{ c.sat_name|replace({'METEOR-': ''}) }} · {{ c.pass_start|date(c.pass_start|date('Y-m-d') == today ? tf : 'd/m ' ~ tf) }}</span>
+                <span class="hm-pic-cap"><span class="hm-dot c-{{ k == 'geo' ? 'geo' : sat_colours[c.sat_name]|default('m23') }}"></span>{{ c.sat_name|replace({'METEOR-': ''}) }} · {{ c.pass_start|date(c.pass_start|date('Y-m-d') == today ? tf : 'd/m ' ~ tf) }}</span>
               </a>
-            {% elseif k == 'weather' or (k == 'amateur' and amateur_on) %}
-              <div class="hm-pic is-none"><span>{{ k == 'weather' ? lang['cat_weather']|default('Weather') : lang['cat_amateur']|default('Amateur') }}: {{ lang['home_no_capture']|default('no captures yet') }}</span></div>
+            {% elseif k == 'weather' %}
+              <div class="hm-pic is-none"><span>{{ lang['home_no_capture']|default('no captures yet') }}</span></div>
             {% endif %}
           {% endfor %}
           {% for k, m in maps %}
-            <a class="hm-pic" href="/daily?cat={{ k }}">
+            <a class="hm-pic" href="/daily">
               <img src="{{ m.thumb }}" alt="{{ lang['daily_map']|default('Daily map') }}" loading="lazy">
-              <span class="hm-pic-cap"><i class="fas fa-globe-europe" aria-hidden="true"></i>{{ lang['daily_map']|default('Daily map') }} · {{ k == 'weather' ? lang['cat_weather']|default('Weather') : lang['cat_amateur']|default('Amateur') }}{% if m.date != today %} · {{ m.date|date('d/m') }}{% endif %}</span>
+              <span class="hm-pic-cap"><i class="fas fa-globe-europe" aria-hidden="true"></i>{{ lang['daily_map']|default('Daily map') }}{% if m.date != today %} · {{ m.date|date('d/m') }}{% endif %}</span>
             </a>
           {% endfor %}
         </div>
@@ -224,9 +217,7 @@
               <select id="nt-lead" class="custom-select custom-select-sm">
                 {% for m in [5, 10, 15, 30] %}<option value="{{ m }}">{{ m }} min</option>{% endfor %}
               </select></label>
-            <label><input type="checkbox" id="nt-weather"> {{ lang['cat_weather']|default('Weather') }}</label>
-            {% if amateur_on %}<label><input type="checkbox" id="nt-amateur"> {{ lang['cat_amateur']|default('Amateur') }}</label>
-            {% else %}<input type="checkbox" id="nt-amateur" hidden>{% endif %}
+            <label><input type="checkbox" id="nt-passes"> {{ lang['nt_passes']|default('Passes') }}</label>
             <label><input type="checkbox" id="nt-pictures"> {{ lang['nt_pictures']|default('New pictures') }}</label>
           </div>
           <p class="hm-note-s" id="nt-denied" hidden>{{ lang['nt_denied']|default('Notifications are blocked for this site: allow them in the browser\'s site settings.') }}</p>

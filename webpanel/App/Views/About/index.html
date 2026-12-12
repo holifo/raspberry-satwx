@@ -2,7 +2,7 @@
 
 {#
   About tab (/about; /meteor redirects here): the station and its software at the top (version,
-  the update check's result `update` from Lib\Update, credits), then the Meteor-M series this station receives and, as an extra, the ISS. The facts (launches, status, plans,
+  the update check's result `update` from Lib\Update, credits), then the Meteor-M series this station receives. The facts (launches, status, plans,
   sources) are in AboutController::SERIES / SOURCES; this page lays them out: the satellites
   working now, a timeline of every launch and plan, the coming launches, the LRPT signal and the
   instruments. CSS: public/assets/css/meteor.css.
@@ -42,8 +42,7 @@
 <nav class="subnav ab-tabs" role="tablist">
   <a href="#station" data-pane="station" role="tab"><i class="fas fa-satellite-dish"></i> {{ lang['about_jump_station']|default('Station') }}</a>
   {# one satellite tab: the half of the site shown (Lib\Cat) #}
-  {% if cat != 'amateur' %}<a href="#meteor" data-pane="meteor" role="tab"><span class="sat-dot m23"></span> Meteor-M</a>{% endif %}
-  {% if iss and cat == 'amateur' %}<a href="#iss" data-pane="iss" role="tab"><span class="sat-dot iss"></span> ISS</a>{% endif %}
+  <a href="#meteor" data-pane="meteor" role="tab"><span class="sat-dot m23"></span> Meteor-M</a>
   <a href="#antennas" data-pane="antennas" role="tab"><i class="fas fa-broadcast-tower"></i> {{ lang['ant_tab']|default('Antennas') }}</a>
   {% if changes %}<a href="#changes" data-pane="changes" role="tab"><i class="fas fa-history"></i> {{ lang['about_changes']|default('Changes') }}</a>{% endif %}
   <a href="#sources" data-pane="sources" role="tab"><i class="fas fa-book"></i> {{ lang['mi_sources']|default('Sources') }}</a>
@@ -93,7 +92,7 @@
 {# ---- about this software: who made it, and that AI was used ---- #}
 <h2 class="mi-h" id="about">{{ lang['about_h']|default('About this software') }}</h2>
 <div class="mi-box mi-about">
-  <p>{{ (lang['about_p']|default('Raspberry-SatWX is free, open-source ground station software for the Meteor-M weather satellites, with the ISS and other amateur satellites as extras. It was called Raspberry-LRPT until v1.55. Made by {author} and based on {upstream}.'))|e|replace({
+  <p>{{ (lang['about_p']|default('Raspberry-SatWX is free, open-source ground station software for weather satellites: the Meteor-M LRPT passes and, on a dish, a geostationary satellite\'s LRIT or HRIT. It began as part of Raspberry-Downlink (Raspberry-LRPT before that), whose amateur-satellite side is now a project of its own. Made by {author} and based on {upstream}.'))|e|replace({
         '{author}': '<a href="https://github.com/holifo" rel="noopener" target="_blank">holifo</a>',
         '{upstream}': '<a href="https://github.com/jekhokie/raspberry-noaa-v2" rel="noopener" target="_blank">raspberry-noaa-v2</a>'})|raw }}</p>
   <p><i class="fas fa-robot"></i> {{ (lang['about_ai']|default('Made with the help of AI. Much of the code, the documentation and the translations on this site were written by {claude}, an AI assistant made by Anthropic (most recently the Claude Opus 5.5 model, used through Claude Code), working to holifo\'s instructions. holifo decided what to build and tested it on a working station.'))|e|replace({
@@ -105,7 +104,6 @@
 </div>
 </section>
 
-{% if cat != 'amateur' %}
 <section class="ab-pane" id="pane-meteor" data-tab="meteor" role="tabpanel">
 <h2 class="mi-h mi-h1">{{ lang['mi_title']|default('The Meteor-M series') }}</h2>
 <p class="mi-intro">{{ lang['mi_intro']|default("Russia's polar-orbiting weather satellites, built by VNIIEM for Roshydromet and Roscosmos. Each flies a sun-synchronous orbit about 820 km up and sends its MSU-MR images down on 137.9 MHz as LRPT, which this station receives.") }}</p>
@@ -194,60 +192,6 @@
 </div>
 
 </section>
-{% endif %}
-
-{# ---- extra: the ISS (iss_sstv) ---- #}
-{% if iss and cat == 'amateur' %}
-<section class="ab-pane" id="pane-iss" data-tab="iss" role="tabpanel">
-{% set df = constant('Config\\Config::PASSES_DATE_FORMAT') %}
-<h2 class="mi-h mi-h1">{{ lang['iss_h']|default('Extra: the International Space Station') }}</h2>
-<p class="mi-intro">{{ lang['iss_intro']|default("Not a weather satellite: during ARISS events the ISS sends slow-scan TV pictures, which this station records between Meteor passes. It flies much lower than the Meteors, so its passes are shorter (about 10 minutes).") }}</p>
-<div class="mi-two">
-  <div class="mi-card sat-iss">
-    <div class="mi-card-head">
-      <span class="sat-dot iss"></span>
-      <span class="mi-name">{{ iss.name }}</span>
-      <span class="mi-st st-operational">{{ st['operational'] }}</span>
-    </div>
-    <dl class="mi-dl">
-      <dt>{{ lang['mi_launched']|default('Launched') }}</dt><dd>{{ iss.ts|date(df) }} · {{ iss.site }} (Zarya)</dd>
-      <dt>{{ lang['mi_in_orbit_for']|default('In orbit') }}</dt><dd>{{ iss.years }} {{ lang['mi_years']|default('years') }}</dd>
-      <dt>{{ lang['iss_crewed']|default('Crewed since') }}</dt><dd>{{ iss.crewed_ts|date(df) }}</dd>
-      <dt>NORAD / COSPAR</dt><dd>{{ iss.norad }} / {{ iss.cospar }}</dd>
-      <dt>{{ lang['mi_sig_orbit']|default('Orbit') }}</dt><dd>≈ 420 km, 51.6°, ≈ 93 min</dd>
-      <dt>{{ lang['iss_calls']|default('Callsigns') }}</dt><dd>RS0ISS · NA1SS</dd>
-    </dl>
-    <p class="mi-note">{{ lang['iss_n_deorbit']|default('Its partners plan to fly it until 2030 and then bring it down into the Pacific Ocean with a SpaceX deorbit vehicle.') }}</p>
-    <a class="mi-link" href="/satellite"><i class="fas fa-globe-europe"></i> {{ lang['mi_show_map']|default('Where is it now?') }} &rsaquo;</a>
-  </div>
-  <section>
-    <h3 class="mi-h3">{{ lang['iss_radio']|default('Its amateur radio') }}</h3>
-    <dl class="mi-dl mi-box">
-      <dt>{{ lang['iss_r_sstv']|default('SSTV pictures') }}</dt><dd>437.550 MHz FM · Robot 36 <span class="mi-dim">(2026)</span><br>145.800 MHz FM · PD120 <span class="mi-dim">(2025 &amp; before)</span></dd>
-      <dt>{{ lang['iss_r_here']|default('This station records') }}</dt><dd><b>{{ iss.freq }} MHz</b></dd>
-      <dt>{{ lang['iss_r_rep']|default('Voice repeater') }}</dt><dd>↑ 145.990 MHz (67 Hz) · ↓ 437.800 MHz</dd>
-      <dt>{{ lang['iss_r_aprs']|default('APRS packet') }}</dt><dd>437.825 MHz <span class="mi-dim">(145.825 MHz)</span></dd>
-      <dt>{{ lang['iss_r_voice']|default('Crew voice') }}</dt><dd>↓ 145.800 MHz · ↑ 145.200 MHz <span class="mi-dim">(Region 1)</span></dd>
-    </dl>
-    <p class="mi-note">{{ lang['iss_n_radio']|default('The Service Module radio that sends the SSTV pictures was out from November 2025; ARISS has been testing it since, with APRS on 437.825 MHz.') }}</p>
-  </section>
-</div>
-<h3 class="mi-h3">{{ lang['iss_events']|default('SSTV events this year') }}</h3>
-<ol class="mi-list">
-  {% for e in iss.events %}
-    <li class="{{ e.past ? 'st-retired' : 'st-planned' }}">
-      <span class="mi-when">{{ e.from_ts|date('d/m') }}–{{ e.to_ts|date(df) }}</span>
-      <span class="mi-what">
-        <span class="mi-name">ARISS {{ e.name }}</span>
-        <span class="mi-st st-{{ e.past ? 'retired' : 'operational' }}">{{ e.freq }} MHz · {{ e.mode }}</span>
-        {% if e.note is defined %}<span class="mi-note">{{ lang[e.note]|default('Sources differ on the frequency.') }}</span>{% endif %}
-      </span>
-    </li>
-  {% endfor %}
-</ol>
-<p class="mi-note"><i class="fas fa-info-circle"></i> {{ lang['iss_next']|default('The next event is not announced yet. ARISS announces them a few weeks ahead on ariss.org and its social media; set iss_sstv_frequency to match.') }}</p>
-</section>
-{% endif %}
 
 {# ---- antenna calculators (public/assets/js/antennas.js, CSS antennas.css): live drawing, cut list,
    metric/imperial, and a print sheet (#ant-print) with 1:1 parts; presets from AboutController::antennaPresets ---- #}
@@ -324,14 +268,13 @@
 <ul class="mi-sources">
   {% for src in sources %}<li><a href="{{ src[1] }}" rel="noopener" target="_blank">{{ src[0] }}</a></li>{% endfor %}
   {% for src in ant_sources %}<li><a href="{{ src[1] }}" rel="noopener" target="_blank">{{ src[0] }}</a></li>{% endfor %}
-  {% if iss %}{% for src in iss.sources %}<li><a href="{{ src[1] }}" rel="noopener" target="_blank">{{ src[0] }}</a></li>{% endfor %}{% endif %}
 </ul>
 </section>
 
 {# the antenna build sheet: filled by antennas.js just before printing, shown only on paper #}
 <div id="ant-print" class="ant-print" aria-hidden="true"></div>
 
-{# tabs: one pane at a time, chosen by the address's #fragment (#station, #meteor, #iss,
+{# tabs: one pane at a time, chosen by the address's #fragment (#station, #meteor, #antennas, #changes,
    #sources, or any id inside a pane such as #about); without JS every pane shows #}
 <script>
 (function () {
@@ -339,7 +282,7 @@
   var panes = document.querySelectorAll('.ab-pane');
   if (!tabs.length) return;
   function paneFor(id) {
-    // the panes' own ids are pane-<tab>, so #iss etc. match no element and the browser does
+    // the panes' own ids are pane-<tab>, so #meteor etc. match no element and the browser does
     // not jump down the page; other ids (#about) are found inside their pane
     var el = id && (document.querySelector('.ab-pane[data-tab="' + id + '"]') || document.getElementById(id));
     while (el && !(el.classList && el.classList.contains('ab-pane'))) el = el.parentNode;

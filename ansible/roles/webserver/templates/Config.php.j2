@@ -36,8 +36,6 @@ class Config {
 
   # decoded frames (.cadu) kept for offline re-processing, served at /recordings/
   const RECORDING_PATH = '{{ audio_output }}/meteor';
-  # the ISS's and amateur satellites' .wav recordings, one folder per satellite, at /recordings/amateur/
-  const AMATEUR_RECORDING_PATH = '{{ audio_output }}/amateur';
   # Home tab: show NOAA SWPC's Kp index (scripts/space_weather.sh fetches it hourly)
   const SPACE_WEATHER = {{ 'true' if space_weather|default(false) else 'false' }};
   # Admin > Analytics: count public page views in the database (Lib\Analytics)
@@ -47,11 +45,6 @@ class Config {
   # Cloudflare Tunnel (cloudflare_tunnel): off, quick or named, and the named tunnel's hostname
   const CLOUDFLARE_TUNNEL = '{{ cloudflare_tunnel|default('off') }}';
   const CLOUDFLARE_HOSTNAME = '{{ cloudflare_hostname|default('')|replace('\\', '\\\\')|replace("'", "\\'") }}';
-  # amateur satellites belong to Raspberry-Downlink: off here (the shared web code checks these)
-  const ISS_SSTV = false;
-  const ISS_APRS = false;
-  const ISS_APRS_FREQ = '437.825';
-  const HAM_SATS = '';
   # geostationary dish (geo_sat, scripts/receive_geo.sh): the satellite received, '' = off
   const GEO_SAT = '{{ geo_sat|default('')|string|upper|replace('\\', '\\\\')|replace("'", "\\'") }}';
   const GEO_MODE = '{{ geo_mode|default('lrit') }}';
@@ -62,7 +55,6 @@ class Config {
   const RECEIVER_TYPE = '{{ receiver_type }}';
   # receiver_type rtltcp: the rtl_tcp server, host:port
   const RTLTCP_ADDRESS = '{{ rtltcp_address|default('127.0.0.1:1234')|string|replace('\\', '\\\\')|replace("'", "\\'") }}';
-  const ISS_SSTV_FREQ = '437.550';
 
 
   # whether to enable image video

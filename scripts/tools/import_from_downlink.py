@@ -16,7 +16,6 @@ Each part runs once (a marker in db/); it prints what it did, nothing when there
 Raspberry-Downlink's database is copied to panel.db.before-satwx-<date> before it is changed.
 """
 import datetime as dt
-import glob
 import os
 import re
 import shlex

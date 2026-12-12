@@ -7,16 +7,14 @@
 #   scripts/delete_captures.sh --web      capture ids on stdin, one per line
 #   scripts/delete_captures.sh ID…        the same from SSH
 #
-# Per capture: its images and thumbnails ($IMAGE_OUTPUT/<file_path>-*), its recordings (Meteor
-# .cadu, the ISS's and amateur satellites' .wav, repeater .wav, .kss/.ssdv data), its kept Meteor
-# product and time-lapse frame, the decoded_passes row and its predict_passes row. The day's daily
-# map (weather or amateur) is then redrawn in the background. Prints one JSON line:
+# Per capture: its images and thumbnails ($IMAGE_OUTPUT/<file_path>-*), its recording (Meteor
+# .cadu), its kept Meteor product and time-lapse frame, the decoded_passes row and its
+# predict_passes row. The day's daily map is then redrawn in the background. Prints one JSON line:
 # {"ok": true, "deleted": N, "files": N}.
 
 . "${SW1_CONF:-$HOME/.raspberry-satwx.conf}"
 . "$SATWX_HOME/scripts/common.sh"
 
-AMATEUR_AUDIO_OUTPUT="${AMATEUR_AUDIO_OUTPUT:-$(dirname "$METEOR_AUDIO_OUTPUT")/amateur}"
 FROM=""
 if [ "${1:-}" = "--web" ]; then
   FROM=" from the web panel"
@@ -28,7 +26,6 @@ fi
 deleted=0
 files=0
 meteor_days=""
-amateur_days=""
 
 # rm_count FILE…: removes the files that exist and adds them to the count
 rm_count() {
@@ -51,14 +48,11 @@ for id in $ids; do
     continue
   fi
   base=$(basename "$fp")
-  sat="${base%-*-*}"
   before=$files
 
   shopt -s nullglob
   rm_count "$IMAGE_OUTPUT/$fp"-* "$IMAGE_OUTPUT/thumb/$fp"-*
   rm_count "$METEOR_AUDIO_OUTPUT/$base".* "$METEOR_AUDIO_OUTPUT/$base"-*
-  rm_count "$AMATEUR_AUDIO_OUTPUT/$sat/$base".* "$AMATEUR_AUDIO_OUTPUT/$sat/$base"-*
-  rm_count "$AMATEUR_AUDIO_OUTPUT/$sat/repeater/$base".* "$AMATEUR_AUDIO_OUTPUT/ISS/repeater/$base".*
   rm_count "$IMAGE_OUTPUT/daily/meteor/frames/$base".*
   shopt -u nullglob
   if [ -d "$METEOR_AUDIO_OUTPUT/products/$base" ]; then
@@ -78,7 +72,7 @@ for id in $ids; do
 done
 
 # the per-satellite, per-day folders left empty (v2.8.0)
-find "$IMAGE_OUTPUT/meteor" "$IMAGE_OUTPUT/amateur" "$IMAGE_OUTPUT/geo" "$IMAGE_OUTPUT/thumb/meteor" "$IMAGE_OUTPUT/thumb/amateur" "$IMAGE_OUTPUT/thumb/geo" \
+find "$IMAGE_OUTPUT/meteor" "$IMAGE_OUTPUT/geo" "$IMAGE_OUTPUT/thumb/meteor" "$IMAGE_OUTPUT/thumb/geo" \
      -mindepth 2 -type d -empty -delete 2>/dev/null
 
 echo "{\"ok\": true, \"deleted\": $deleted, \"files\": $files}"

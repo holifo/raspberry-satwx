@@ -4,7 +4,7 @@
 // log and the live data are never kept.
 const CACHE = 'sw1-v1';
 const OFFLINE = '/offline.html';
-const NEVER = [/^\/admin/, /^\/log/, /^\/passes\/(live|isslive|aprs)/, /^\/home\/(upcoming|manifest)/, /\/live\//];
+const NEVER = [/^\/admin/, /^\/log/, /^\/passes\/live/, /^\/home\/(upcoming|manifest)/, /\/live\//];
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();

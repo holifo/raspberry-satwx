@@ -8,7 +8,6 @@ return array(
   "completed_pass" => "Završeno procesiranje",
   "confirm" => "Potvrdi",
   "conflicting_pass" => "Sukob sa prethodnom prolaskom",
-  "elev" => "Visina",
   "fail_delete_missing_id" => "Brisanje nije uspelo - nedostaje parametar „id“",
   "gain" => "Dobitak",
   "image" => "Slika",

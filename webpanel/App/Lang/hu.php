@@ -8,7 +8,6 @@ return array(
   "completed_pass" => "A feldolgozás befejeződött",
   "confirm" => "Megerősít",
   "conflicting_pass" => "Ütközik az előző áthaladással",
-  "elev" => "Eleváció",
   "fail_delete_missing_id" => "Törlés sikertelen - hiányzó 'id' paraméter",
   "gain" => "Gain",
   "image" => "Kép",

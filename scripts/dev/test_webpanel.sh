@@ -201,8 +201,8 @@ if kp != 'none':
     json.dump({'kp': float(kp), 'kp_time': now - 5400, 'max24': max(float(kp), 4.0), 'forecast': 5.33,
                'made': now - 600, 'source': 'NOAA SWPC'},
               open(os.path.join(srv, 'images', 'live', 'space.json'), 'w'))
-# TEST_SDRS=1: two RTL-SDRs (schedule.sh's sdr.json), the Meteors on the Blog V4, the ISS on the
-# other; the dev machine has neither on USB, so the card shows them as missing
+# TEST_SDRS=1: two RTL-SDRs (schedule.sh's sdr.json), the Meteors on the Blog V4, Raspberry-Downlink's
+# amateur dongle beside it; the dev machine has neither on USB, so the card shows them as missing
 if os.environ.get('TEST_SDRS') == '1':
     json.dump([{'index': 0, 'maker': 'Realtek', 'model': 'RTL2838UHIDIR', 'serial': '10000001', 'role': 'iss'},
                {'index': 1, 'maker': 'RTLSDRBlog', 'model': 'Blog V4', 'serial': '00000004', 'role': 'meteor'}],
@@ -360,13 +360,11 @@ plan_conf = os.path.join(work, 'plan.conf')
 open(plan_conf, 'w').write('RECEIVER_TYPE=rtlsdr\nMETEOR_M2_3_GAIN=49.6\nMETEOR_M2_4_GAIN=49.6\n'
     '')
 penv = dict(os.environ, SW1_CONF=plan_conf, SW1_FAKE_RTLSDR='Realtek|RTL2838UHIDIR|00000001;RTLSDRBlog|Blog V4|00000002')
-for sat_name, ps in db.execute('SELECT sat_name, pass_start FROM predict_passes').fetchall():
+for sat_name, ps in db.execute("SELECT sat_name, pass_start FROM predict_passes WHERE sat_name LIKE 'METEOR%'").fetchall():
     if sat_name == 'METEOR-M2 4' and ps % 2:
         continue                     # some passes without a plan (scheduled before v2.13.0)
-    two = sat_name.startswith('METEOR') or sat_name == 'NO-44'
-    penv['PLAN_SHARED'] = 'true' if sat_name == 'NO-44' else 'false'
-    r = subprocess.run(['python3', os.path.join(repo, 'scripts/tools/pass_plan.py'), sat_name, str(ps),
-                        '0' if two else '1', 'true', 'false'], capture_output=True, text=True, env=penv)
+    r = subprocess.run(['python3', os.path.join(repo, 'scripts/tools/pass_plan.py'), sat_name, str(ps), '0'],
+                       capture_output=True, text=True, env=penv)
     if r.stdout.strip() not in ('', '{}'):
         db.execute('UPDATE predict_passes SET plan = ? WHERE pass_start = ?', (r.stdout.strip(), ps))
 
@@ -599,11 +597,6 @@ if (preg_match('#/videos/(.*)\$#', \$u, \$m)) {
   if (is_file(\$f)) { header('Content-Type: ' . (\$types[pathinfo(\$f, PATHINFO_EXTENSION)] ?? 'application/octet-stream')); readfile(\$f); return true; }
   http_response_code(404); return true;
 }
-if (preg_match('#^/recordings/amateur/([^/]+)/([^/]+)\$#', \$u, \$m)) {
-  \$f = '$WORK/srv/audio/amateur/' . basename(urldecode(\$m[1])) . '/' . basename(urldecode(\$m[2]));
-  if (is_file(\$f)) { header('Content-Type: application/octet-stream'); header('Content-Disposition: attachment'); readfile(\$f); return true; }
-  http_response_code(404); return true;
-}
 if (preg_match('#^/recordings/(.*)\$#', \$u, \$m)) {
   \$f = '$WORK/srv/audio/meteor/' . basename(urldecode(\$m[1]));
   if (is_file(\$f)) { header('Content-Type: application/octet-stream'); header('Content-Disposition: attachment'); readfile(\$f); return true; }
@@ -612,7 +605,7 @@ if (preg_match('#^/recordings/(.*)\$#', \$u, \$m)) {
 if (\$u !== '/' && is_file(__DIR__ . '/public' . \$u)) return false;
 \$_SERVER['REQUEST_SCHEME'] = 'http';
 # like nginx on the Pi (try_files … /index.php): the page gets no query string in \$_GET, only in
-# REQUEST_URI (v2.0.1: Lib\\Cat read \$_GET and ?cat= did nothing on the Pi)
+# REQUEST_URI (never read \$_GET in the web panel)
 if (\$_SERVER['REQUEST_METHOD'] === 'GET') { \$_GET = []; }
 chdir(__DIR__ . '/public');
 require __DIR__ . '/public/index.php';

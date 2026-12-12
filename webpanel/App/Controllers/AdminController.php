@@ -75,31 +75,27 @@ class AdminController extends \Lib\Controller {
   public function passesAction($args) {
     $pass = $this->loadModel('Pass');
     $pass->getActiveList();
-    # ?sw=<meteor|iss>-<result> from switchAction
+    # ?sw=meteor-<result> from switchAction
     $sw = null;
-    if (isset($args['sw']) && preg_match('/^(meteor|iss)-([a-z]+)$/', $args['sw'], $m)
+    if (isset($args['sw']) && preg_match('/^(meteor)-([a-z]+)$/', $args['sw'], $m)
         && in_array($m[2], self::SWITCH_RESULTS, true)) {
       $sw = array('what' => $m[1], 'result' => $m[2]);
     }
     $args = array_merge($args, array('pass' => $pass,
                                      'sw' => $sw,
-                                     'iss_own_sdr' => \App\Models\Pass::issOwnSdr(),
-                                     'on_meteor_sdr' => \App\Models\Pass::onMeteorSdr(),
-                                     'iss_switchable' => true,     # switch.sh refuses when no RTL-SDR is connected
                                      'admin_action' => 'passes'));
     View::renderTemplate('Admin/passes.html', $args);
   }
 
-  # Meteor and ISS switches (Admin > Passes): POST what=meteor|iss, state=on|off from this site's
-  # own page. It runs scripts/switch.sh --web as the station user (sudo rule 030_sw1-www-data:
-  # those four commands only); the script refuses while a pass is recording or within 2 minutes
-  # of the last change. Results go back as /admin/passes?sw=<what>-<result>.
+  # The Meteor switch (Admin > Passes): POST what=meteor, state=on|off from this site's own page.
+  # It runs scripts/switch.sh --web as the station user (sudo rule 030_sw1-www-data); the script
+  # refuses while a pass is recording or within 2 minutes of the last change. Results go back as /admin/passes?sw=<what>-<result>.
   const SWITCH_RESULTS = ['on', 'off', 'busy', 'wait', 'fail'];
   public function switchAction($args) {
     $what = $_POST['what'] ?? '';
     $state = $_POST['state'] ?? '';
     $same_site = $this->postOk();
-    if (!in_array($what, ['meteor', 'iss'], true)) {
+    if ($what !== 'meteor') {
       header('Location: /admin/passes');
       return;
     }
@@ -443,7 +439,7 @@ class AdminController extends \Lib\Controller {
     View::renderTemplate('Admin/passes.html', $args);
   }
 
-  # Admin > Captures: every capture, or one half (?show=weather|amateur), with delete buttons
+  # Admin > Captures: every capture, with delete buttons
   public function capturesAction($args) {
     $this->capturesPage($args);
   }
@@ -451,23 +447,17 @@ class AdminController extends \Lib\Controller {
   # the list page, after a delete too ($status_msg)
   private function capturesPage($args, $status_msg = null) {
     $capture = $this->loadModel('Capture');
-    $show = $args['show'] ?? 'all';
-    if (!in_array($show, ['all', 'weather', 'amateur'], true)) $show = 'all';
-    $total_pages = $capture->totalPages(Config::ADMIN_CAPTURES_PER_PAGE, $show);
+    $total_pages = $capture->totalPages(Config::ADMIN_CAPTURES_PER_PAGE);
 
     # pagination - and check for sanity
     $page_number = 1;
     if (array_key_exists('page_no', $args) and $args['page_no'] > 0) $page_number = intval($args['page_no']);
     if ($page_number > $total_pages) $page_number = $total_pages;
 
-    $capture->getList($page_number, Config::ADMIN_CAPTURES_PER_PAGE, $show);
-    $counts = [];
-    foreach (['all', 'weather', 'amateur'] as $c) { $counts[$c] = $capture->countOf($c); }
+    $capture->getList($page_number, Config::ADMIN_CAPTURES_PER_PAGE);
     $args = array_merge($args, array('capture' => $capture,
                                      'cur_page' => $page_number,
                                      'page_count' => $total_pages,
-                                     'show' => $show,
-                                     'show_counts' => $counts,
                                      'admin_action' => 'captures'));
     if ($status_msg !== null) $args['status_msg'] = $status_msg;
 
@@ -475,8 +465,7 @@ class AdminController extends \Lib\Controller {
   }
 
   # deletes captures with scripts/delete_captures.sh as the station user (v2.14.0): the
-  # per-satellite folders (v2.8.0) and the recordings belong to that user, and the ISS's and
-  # amateur satellites' files (SSTV, APRS, voice, data pictures, .wav, .kss) go with the rest.
+  # per-satellite folders (v2.8.0) and the recordings belong to that user.
   # Returns the number deleted, or -1 when the script couldn't run.
   private function deleteCaptures($ids) {
     $ids = array_values(array_unique(array_filter(array_map('intval', $ids), function ($i) { return $i > 0; })));
@@ -500,7 +489,6 @@ class AdminController extends \Lib\Controller {
       $status_msg = $this->deleteStatus($this->deleteCaptures([$_POST['id']]), true);
     }
     if (isset($_POST['page_no']) && is_numeric($_POST['page_no'])) $args['page_no'] = intval($_POST['page_no']);
-    if (isset($_POST['show']) && is_string($_POST['show'])) $args['show'] = $_POST['show'];
     $this->capturesPage($args, $status_msg);
   }
 
@@ -570,7 +558,6 @@ class AdminController extends \Lib\Controller {
 
     # keep the page and the filter the admin was on (hidden form fields)
     if (isset($_POST['page_no']) && is_numeric($_POST['page_no'])) $args['page_no'] = intval($_POST['page_no']);
-    if (isset($_POST['show']) && is_string($_POST['show'])) $args['show'] = $_POST['show'];
     $this->capturesPage($args, $status_msg);
   }
 

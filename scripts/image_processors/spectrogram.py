@@ -14,11 +14,6 @@
 # Usage:
 #   spectrogram.py record <port> <samplerate_hz> <timeout_s> <data.npz> [frequency_mhz]
 #   spectrogram.py render <data.npz> <out.png> <sat_name> <tle_file> <lat> <lon> <min_elev>
-#   spectrogram.py render-iq <data.npz> <out.png> <sat_name> <tle_file> <lat> <lon> <min_elev> [mode]
-#
-# "render-iq" draws an ISS pass recorded on its own RTL-SDR by iq_fm.py: the whole band the
-# dongle saw (2.38 MHz), the ISS frequency with its expected Doppler track from the TLE, and below
-# it the level near the ISS frequency with the elevation.
 #
 # "record" waits up to 90 s for SatDump's web server, stops when SatDump reports timeout_left 0,
 # stops answering, or after timeout + 120 s, and saves what it got.
@@ -31,7 +26,7 @@ import urllib.request
 
 import numpy as np
 
-SAT_COLOURS = {'METEOR-M2 3': '#f2b33d', 'METEOR-M2 4': '#4fd1c5', 'ISS': '#a78bfa'}
+SAT_COLOURS = {'METEOR-M2 3': '#f2b33d', 'METEOR-M2 4': '#4fd1c5'}
 BG, PANEL, GRID, TEXT, DIM, FAINT = '#0a1220', '#07101c', '#1c2d44', '#dbe4ee', '#8fa3b8', '#5d7390'
 LOCK = '#5fd38a'
 POLL_S = 0.5             # SatDump's FFT is updated 4 times a second: a row every 0.5 s
@@ -365,153 +360,6 @@ def doppler(tle_file, sat_name, lat, lon, times, freq_hz):
     return None
 
 
-def render_iq(data_file, out_file, sat_name, tle_file, lat, lon, min_elev, mode=''):
-  import matplotlib
-  matplotlib.use('Agg')
-  import matplotlib.pyplot as plt
-  import matplotlib.dates as mdates
-  from matplotlib.colors import LinearSegmentedColormap
-  from matplotlib.patches import FancyBboxPatch
-
-  plt.rcParams.update({'font.family': 'DejaVu Sans', 'font.size': 9, 'text.color': TEXT,
-                       'axes.labelcolor': DIM, 'xtick.color': DIM, 'ytick.color': DIM})
-  d = np.load(data_file)
-  t, fft = d['t'], d['fft'].astype(np.float32)
-  rate, center, target = float(d['rate']), float(d['center_hz']), float(d['target_hz'])
-  nbin = fft.shape[1]
-  f_mhz = (center + (np.arange(nbin) - nbin / 2) * rate / nbin) / 1e6
-  # the dongle's DC spike in the middle (a few points wide at 8192): take its neighbours' level
-  mid, w = nbin // 2, max(1, nbin // 2048)
-  for k in range(mid - w, mid + w + 1):
-    fft[:, k] = (fft[:, mid - w - 1] + fft[:, mid + w + 1]) / 2
-  lo, hi = np.percentile(fft, 5), np.percentile(fft, 99.8)
-  colour = SAT_COLOURS.get(sat_name, '#f472b6')
-
-  local = [datetime.datetime.fromtimestamp(x).astimezone() for x in t]
-  start, end = local[0], local[-1]
-  tz = start.tzinfo
-  dop = doppler(tle_file, sat_name, lat, lon, t, target)
-  el = elevation(tle_file, sat_name, lat, lon, t)
-
-  # level near the ISS frequency (its Doppler track +/-12 kHz) above the band's median
-  floor = np.median(fft, axis=1)
-  track = target + (dop if dop is not None else np.zeros(len(t)))
-  level = []
-  for i, f in enumerate(track):
-    k = np.abs(f_mhz * 1e6 - f) <= 12e3
-    level.append(float(fft[i, k].max() - floor[i]) if k.any() else 0.0)
-  level = np.array(level)
-
-  # full resolution: the whole band, and the ISS channel with the Doppler shift taken out
-  label = '{}  ·  {}{}'.format(sat_name, start.strftime('%d/%m/%Y %H:%M'), '  ·  ' + mode if mode else '')
-  try:
-    full_waterfall(fft, f_mhz, 'Frequency (MHz)  ·  {:.0f} Hz a point  ·  a row every {:.1f} s'.format(
-                   rate / nbin, float(np.median(np.diff(t))) if len(t) > 1 else 1), lambda v: '{:.2f}'.format(v),
-                   t, full_name(out_file, 'full'), label + '  ·  whole band', colour,
-                   marks=[(target / 1e6, '{:.3f}'.format(target / 1e6))])
-  except Exception as e:
-    print('Full-resolution spectrogram not written: %s' % e)
-  if 'zoom' in d.files and len(d['zt']) > 1:
-    try:
-      channel_waterfall(d, tle_file, sat_name, lat, lon, target, full_name(out_file, 'channel'), label, colour)
-    except Exception as e:
-      print('Channel spectrogram not written: %s' % e)
-
-  png = out_file.lower().endswith('.png')
-  fig = plt.figure(figsize=(6.4, 9.0), dpi=160)
-  if png:
-    fig.patch.set_alpha(0)
-    fig.patches.append(FancyBboxPatch((0.004, 0.003), 0.992, 0.994, transform=fig.transFigure,
-                                      boxstyle='round,pad=0,rounding_size=0.02',
-                                      facecolor=BG, edgecolor='#22344d', linewidth=1.2, zorder=-10))
-  else:
-    fig.patch.set_facecolor(BG)
-  fig.text(0.06, 0.972, sat_name, fontsize=15, fontweight='bold', color=colour, va='top')
-  fig.text(0.94, 0.972, 'Spectrogram' + (' · ' + mode if mode else ''), fontsize=10, color=DIM,
-           va='top', ha='right')
-  fig.text(0.06, 0.937, '{}  ·  {}–{}  ·  {:.3f} MHz'.format(start.strftime('%a %d/%m/%Y'),
-           start.strftime('%H:%M'), end.strftime('%H:%M %Z'), target / 1e6), fontsize=10, color=TEXT, va='top')
-  fig.text(0.06, 0.910, 'whole band {:.2f}–{:.2f} MHz ({:.2f} MS/s)  ·  peak {:.0f} dB over the floor'.format(
-           f_mhz[0], f_mhz[-1], rate / 1e6, float(level.max()) if len(level) else 0), fontsize=9.5,
-           color=DIM, va='top')
-
-  ax = fig.add_axes([0.13, 0.36, 0.80, 0.52])
-  ax.set_facecolor(PANEL)
-  cmap = LinearSegmentedColormap.from_list('sw1', ['#07101c', '#14284a', '#1f5a8a', '#2fa0a0',
-                                                   '#f2d06b', '#fff6d8'])
-  tnum = mdates.date2num(local)
-  ax.imshow(pool_cols(fft, 1000), aspect='auto', cmap=cmap, vmin=lo, vmax=hi, interpolation='antialiased',
-            extent=[f_mhz[0], f_mhz[-1], tnum[-1], tnum[0]])
-  ax.yaxis_date(tz)
-  ax.yaxis.set_major_formatter(mdates.DateFormatter('%H:%M', tz=tz))
-  ax.set_xlabel('Frequency (MHz)')
-  for sp in ax.spines.values():
-    sp.set_color('#2a3a50')
-  ax.axvline(target / 1e6, color=FAINT, linewidth=0.6, linestyle=(0, (3, 4)))
-  if dop is not None:
-    ax.plot(track / 1e6 + 0.03, tnum, color=colour, linewidth=0.9, alpha=0.7, linestyle=(0, (2, 3)))
-
-  bx = fig.add_axes([0.13, 0.065, 0.80, 0.175])
-  bx.set_facecolor(PANEL)
-  for sp in bx.spines.values():
-    sp.set_color('#2a3a50')
-  bx.grid(color=GRID, linewidth=0.7)
-  bx.plot(local, level, color=colour, linewidth=1.4)
-  bx.set_ylabel('Level (dB)')
-  bx.set_ylim(0, max(10, float(level.max()) * 1.15 if len(level) else 10))
-  bx.set_xlim(local[0], local[-1])
-  bx.xaxis.set_major_formatter(mdates.DateFormatter('%H:%M', tz=tz))
-  if el is not None:
-    ex = bx.twinx()
-    ex.plot(local, el, color='#9fd3ff', linewidth=1, linestyle=(0, (2, 2)), alpha=0.8)
-    ex.axhline(min_elev, color=FAINT, linewidth=0.6, linestyle=(0, (3, 4)))
-    ex.set_ylim(0, 90)
-    ex.set_yticks([0, 30, 60, 90])
-    ex.set_ylabel('Elevation (°)', color=DIM)
-    for sp in ex.spines.values():
-      sp.set_visible(False)
-  fig.text(0.13, 0.268, '—', color=colour, fontsize=10, va='center', fontweight='bold')
-  fig.text(0.16, 0.268, 'level at the {} frequency (Doppler-corrected)   '.format(sat_name), color=DIM, fontsize=8.5, va='center')
-  if dop is not None:
-    fig.text(0.13, 0.292, '- -', color=colour, fontsize=9, va='center')
-    fig.text(0.175, 0.292, 'expected Doppler track (drawn just right of the signal)', color=DIM,
-             fontsize=8.5, va='center')
-  if el is not None:
-    fig.text(0.70, 0.268, '- -', color='#9fd3ff', fontsize=9, va='center')
-    fig.text(0.745, 0.268, 'elevation', color=DIM, fontsize=8.5, va='center')
-  fig.savefig(out_file, facecolor='none' if png else BG)
-  plt.close(fig)
-
-
-CHANNEL_SPAN = 12e3      # the channel picture: +/-12 kHz around the ISS frequency after the Doppler
-
-
-def channel_waterfall(d, tle_file, sat_name, lat, lon, target, out_file, label, colour):
-  """The ISS channel (iq_fm.py's zoom rows, 43 Hz a point, a row every 0.2 s) with the expected
-  Doppler shift from the TLE taken out, so the ISS's signal runs straight down the middle:
-  +/-CHANNEL_SPAN, each point drawn 2 pixels wide."""
-  zt, zoom = d['zt'], d['zoom'].astype(np.float32)
-  zr = float(d['zoom_rate']) if 'zoom_rate' in d.files else 44100.0
-  n = zoom.shape[1]
-  f = (np.arange(n) - n / 2) * zr / n                      # offset from the ISS frequency (Hz)
-  # the middle point is the ISS frequency itself (not the dongle's DC): nothing to patch
-  dop = doppler(tle_file, sat_name, lat, lon, zt, target)
-  if dop is None:
-    dop = np.zeros(len(zt))
-  step = zr / n
-  grid = np.arange(-CHANNEL_SPAN, CHANNEL_SPAN + step / 2, step)
-  # a point is valid only inside the channel filter's pass band (+/-19.8 kHz)
-  out = np.full((len(zt), len(grid)), np.nan, np.float32)
-  for i in range(len(zt)):
-    src = grid + dop[i]
-    ok = np.abs(src) <= 0.9 * zr / 2
-    out[i, ok] = np.interp(src[ok], f, zoom[i])
-  full_waterfall(out, grid / 1e3, 'Offset from the ' + sat_name + ' frequency {:.3f} MHz after the expected Doppler (kHz)'
-                 '  ·  {:.0f} Hz a point  ·  a row every {:.1f} s'.format(target / 1e6, step,
-                 float(np.median(np.diff(zt)))), lambda v: '{:+g}'.format(v), zt, out_file,
-                 label + '  ·  ' + sat_name + ' channel', colour, marks=[(0, '')], xscale=2)
-
-
 def freq_offset(tle_file, sat_name, lat, lon, t, pll, dlock, fmhz):
   '''The receiver's own frequency error on this pass (v2.17.0, the PPM advisor): SatDump's carrier
   loop (psk_demod "freq", Hz from the tuned frequency) while the decoder was locked, less the
@@ -595,8 +443,6 @@ def main():
     record(int(a[2]), float(a[3]), float(a[4]), a[5], float(a[6]) if len(a) == 7 else 137.1)
   elif len(a) == 9 and a[1] == 'render':
     render(a[2], a[3], a[4], a[5], a[6], a[7], float(a[8]))
-  elif len(a) in (9, 10) and a[1] == 'render-iq':
-    render_iq(a[2], a[3], a[4], a[5], a[6], a[7], float(a[8]), a[9] if len(a) == 10 else '')
   else:
     print(__doc__ if __doc__ else 'see the header of this file for usage')
     print('usage: spectrogram.py record <port> <samplerate_hz> <timeout_s> <data.npz> [frequency_mhz]')

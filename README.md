@@ -92,6 +92,16 @@ elevation), a sky track and an elevation/azimuth graph.
 ## What is new
 
 <details open>
+<summary><b>1.1: weather satellites only</b></summary>
+
+- The amateur leftovers of the split are gone: no Weather / Amateur bar, no ISS or APRS on the map,
+  Home, Admin or About; every page and setting is about the Meteors and the dish.
+- Band scan has an **L-band** preset for aiming the dish at the geostationary downlinks.
+- The Satellites map works again (it stopped on a removed APRS call).
+
+</details>
+
+<details>
 <summary><b>1.0: Raspberry-SatWX on its own</b></summary>
 
 - The weather part of Raspberry-Downlink v2.24.0 as a project of its own: Meteor LRPT and the

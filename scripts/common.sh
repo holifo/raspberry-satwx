@@ -32,23 +32,19 @@ fi
 # binary helpers
 CONVERT="/usr/bin/convert"
 FFMPEG="/usr/bin/ffmpeg"
-# v2.7.2: the ISS's and amateur satellites' recordings live apart from the Meteor ones, one folder
-# per satellite (/srv/satwx/audio/amateur/<SAT>/, the ISS repeater in ISS/repeater/)
-AMATEUR_AUDIO_OUTPUT="${AMATEUR_AUDIO_OUTPUT:-$(dirname "${METEOR_AUDIO_OUTPUT:-/srv/satwx/audio/meteor}")/amateur}"
 # v2.8.0: every file has its place (docs/folders.md). A pass's pictures go to
-#   $IMAGE_OUTPUT/<meteor|amateur>/<SAT>/<YYYY-MM-DD>/<base>-*  (thumbnails the same under thumb/)
+#   $IMAGE_OUTPUT/<meteor|geo>/<SAT>/<YYYY-MM-DD>/<base>-*  (thumbnails the same under thumb/)
 # and decoded_passes.file_path holds that relative path, so the web panel finds them as before.
 # pass_rel BASE prints it: METEOR-M2-3-20261203-072921 -> meteor/METEOR-M2-3/2026-12-03/METEOR-…
 pass_rel() {
-  local base=$1 sat=${1%-*-*} d cat=amateur
+  local base=$1 sat=${1%-*-*} d cat=meteor
   d=$(echo "$base" | sed -nE 's/.*-([0-9]{4})([0-9]{2})([0-9]{2})-[0-9]{6}$/\1-\2-\3/p')
-  [[ "$sat" == METEOR* ]] && cat=meteor
   [[ "$sat" =~ ^(ELEKTRO|GK-2|GOES|FY-4) ]] && cat=geo
   echo "${cat}/${sat}/${d:-undated}/${base}"
 }
 # pass_dirs REL: makes the pass's picture and thumbnail folders
 pass_dirs() { mkdir -p "$(dirname "$IMAGE_OUTPUT/$1")" "$(dirname "$IMAGE_OUTPUT/thumb/$1")"; }
-# small status files the web panel reads (live.json, iss-live*.json, sdr.json, update.json, …)
+# small status files the web panel reads (live.json, geo.json, sdr.json, update.json, …)
 STATUS_DIR="${IMAGE_OUTPUT:-/srv/satwx/images}/live"
 [ -d "$STATUS_DIR" ] || mkdir -p "$STATUS_DIR" 2>/dev/null
 SOX="/usr/bin/sox"
@@ -108,8 +104,8 @@ sdr_wait_free() {
 }
 
 # sdr_gain WHICH: the gain sdr_gains sets for one receiver (v2.23.0), or nothing: WHICH is an
-# RTL-SDR's index, or meteor / iss / geo. Entries name a role, a serial or an index: "meteor=max
-# iss=30" (max = 49.6 dB); an entry naming the dongle itself wins over its role's.
+# RTL-SDR's index, or meteor / geo. Entries name a role, a serial or an index: "meteor=max
+# lrit=40" (max = 49.6 dB); an entry naming the dongle itself wins over its role's.
 sdr_gain() {
   [ -n "${SDR_GAINS:-}" ] || return 0
   local meteor=0 geo=-
@@ -119,7 +115,8 @@ sdr_gain() {
     "${RECEIVER_TYPE:-rtlsdr}" "$(shared_other_dongles iss)" "$geo" 2>> "${SATWX_LOG:-/dev/null}"
 }
 # geo_sdr: the RTL-SDR for the geostationary dish (geo_sat, receive_geo.sh): prints
-# "<index> <serial> <ok|taken|none>" (rtlsdr_list.py geo); taken = the Meteors' or the ISS's
+# "<index> <serial> <ok|taken|none>" (rtlsdr_list.py geo); taken = the Meteors' or
+# Raspberry-Downlink's
 geo_sdr() {
   local meteor=0 other
   [ "$USE_DEVICE_STRING" == "true" ] && meteor="${METEOR_M2_3_SDR_DEVICE_ID:-0}"
@@ -154,7 +151,7 @@ throttle() {
 }
 
 # tle_file_ok FILE: true when FILE holds TLEs for both Meteors (name line, then lines 1 and 2)
-# band_scan_yield ROLE: a pass needs its dongle (ROLE meteor or iss): stop a band scan running on
+# band_scan_yield ROLE: a pass needs its dongle (ROLE meteor): stop a band scan running on
 # it (Admin > Band scan). What the scan recorded is still drawn.
 band_scan_yield() {
   [ -f "$SATWX_HOME/tmp/band-scan.json" ] || return 0
@@ -215,7 +212,7 @@ tle_file_ok() {
 # Only passes whose decode had an orbit and sane line times (a map was drawn) are kept.
 # spectro_thumbs IMAGE_BASE THUMB_BASE: thumbnails of the full-resolution spectrograms that
 # spectrogram.py writes next to the card (-spectrogram-full.jpg: the band, very wide, shown
-# squeezed; -spectrogram-channel.jpg: the ISS channel, tall)
+# squeezed; -spectrogram-channel.jpg when there is one, tall)
 spectro_thumbs() {
   [ -f "$1-spectrogram-full.jpg" ] && $CONVERT "$1-spectrogram-full.jpg" -resize '300x220!' -strip -interlace Line \
     "$2-spectrogram-full.jpg" >> "$SATWX_LOG" 2>&1
@@ -267,7 +264,7 @@ work_dir() {
 # and memory a live decode needs.
 pass_clear() {
   local now; now=$(date +%s)
-  pgrep -f "^(/usr)?/bin/bash [^ ]*/receive_(meteor|iss)\.sh " >/dev/null 2>&1 && return 1
+  pgrep -f "^(/usr)?/bin/bash [^ ]*/receive_meteor\.sh " >/dev/null 2>&1 && return 1
   [ -n "$($SQLITE3 "$DB_FILE" "SELECT 1 FROM predict_passes WHERE is_active = 1
         AND pass_start < $((now + ${1:-900})) AND pass_end > $now LIMIT 1;" 2>/dev/null)" ] && return 1
   # Raspberry-Downlink's passes on the same Pi count too (its shared list, docs/two_projects.md)

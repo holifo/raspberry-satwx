@@ -1,4 +1,4 @@
-/* About tab (/about: station, update check, Meteor-M, ISS). Shared colours are in site.css; the --pl-* values switch in dark mode,
+/* About tab (/about: station, update check, Meteor-M, antennas, changes). Shared colours are in site.css; the --pl-* values switch in dark mode,
    the status colours below work on both themes */
 
 .mi-intro { max-width: 70ch; color: var(--pl-dim); margin: 2px 0 10px; }
@@ -76,7 +76,6 @@ html[data-theme="dark"] .st-planned.mi-st { color: #7fb8ec; border-color: #7fb8e
   .mi-list li { grid-template-columns: 86px minmax(0, 1fr); gap: 8px; }
 }
 
-/* Sat info: jump links, section heads, the ISS card (an extra, in violet) */
 /* tabs (v1.36.5): one pane at a time, the shared .subnav look; each pane's first heading has no rule */
 .ab-tabs { flex-wrap: wrap; row-gap: 4px; }
 .ab-tabs a { cursor: pointer; }
@@ -85,7 +84,6 @@ html[data-theme="dark"] .st-planned.mi-st { color: #7fb8ec; border-color: #7fb8e
 .mi-h1 { font-size: 1.25rem; margin-top: 28px; padding-top: 4px; border-top: 1px solid var(--pl-line); }
 .mi-h1:first-of-type { border-top: 0; margin-top: 8px; }
 .mi-h3 { font-size: 1rem; font-weight: 600; margin: 18px 0 8px; }
-.mi-card.sat-iss { box-shadow: inset 4px 0 0 var(--iss); }
 
 /* About this software (bottom of the Sat info page) */
 .mi-about p { margin: 0 0 8px; line-height: 1.5; }

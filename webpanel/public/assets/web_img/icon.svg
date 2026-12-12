@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" color="#e8eef7"><rect width="512" height="512" rx="96" fill="#0b1220"/><g transform="translate(256 250) scale(6.2)">
-    <!-- orbit, back half, with the ISS (violet) -->
+    <!-- orbit, back half, with the geostationary satellite (blue) -->
     <ellipse rx="34" ry="12.5" transform="rotate(-18)" fill="none" stroke="#4fd1c5" stroke-width="2.4"
              stroke-dasharray="3 4" opacity="0.55"/>
-    <circle cx="26" cy="-15" r="2.8" fill="#a78bfa"/>
+    <path d="M26 -19.2l3.4 4.2-3.4 4.2-3.4-4.2z" fill="#60a5fa"/>
     <!-- solar wings with their cells -->
     <g fill="#f2b33d">
       <rect x="-31" y="-7" width="20" height="12" rx="1.5"/>
@@ -21,7 +21,7 @@
           stroke-linecap="round"/>
     <g fill="none" stroke-width="2" stroke-linecap="round">
       <path d="M-6 25a9 6 0 0 0 12 0" stroke="#f2b33d" opacity="0.95"/>
-      <path d="M-11 29.5a15 8 0 0 0 22 0" stroke="#f472b6" opacity="0.75"/>
+      <path d="M-11 29.5a15 8 0 0 0 22 0" stroke="#60a5fa" opacity="0.75"/>
     </g>
     <!-- orbit, front half, with the second satellite -->
     <path d="M-34 0A34 12.5 0 0 0 34 0" transform="rotate(-18)" fill="none"

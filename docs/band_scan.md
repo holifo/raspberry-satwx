@@ -4,13 +4,12 @@
 SSH. It is behind the admin login, and its pictures are shown **only** there: they are kept in
 `/srv/scans`, which the web server does not serve, and the page hands them out after the login.
 
-## The five bands
+## The four bands
 
 | Band | Range | What it is for |
 |---|---|---|
 | **Meteor band** | 136.9–138.1 MHz, 600 Hz a point | METEOR-M2 LRPT at 137.900 and 137.100 MHz: the signal, its width and anything next to it |
-| **2 m amateur band** | 144–146 MHz, 1 kHz | The ISS on 2 m (145.800 voice/SSTV, 145.825 APRS) and other amateur satellites |
-| **70 cm satellite band** | 435–438 MHz, 1 kHz | The ISS on 70 cm (437.550 SSTV, 437.800 repeater, 437.825 APRS) and CubeSats |
+| **L-band (geostationary)** | 1689–1699 MHz, 2.5 kHz | The geostationary satellites' LRIT/HRIT downlinks (ELEKTRO-L 1691.0, GK-2A 1692.14, GOES 1694.1, FengYun-4 1697.0), for aiming the dish |
 | **VHF overview** | 108–175 MHz, 25 kHz | Airband, weather satellites, 2 m, marine and AIS at once: find what disturbs reception |
 | **FM broadcast band** | 87.5–108 MHz, 10 kHz | Strong FM stations, the most common cause of an overloaded dongle and missed passes |
 
@@ -20,7 +19,7 @@ keeps it under about 3,000 points across). A scan may have at most 12,000 points
 station's known frequencies inside the range are marked. Ranges wider than 2 MHz hop the tuner
 like the wide bands.
 
-Durations: 2, 5, 10, 30 or 60 minutes. The two wide bands hop the tuner across the band (about
+Durations: 2, 5, 10, 30 or 60 minutes. The three wide bands (L-band, VHF, FM) hop the tuner across the band (about
 2 MHz at a time), so they take a row every 5 seconds or more; the narrow ones every second or so.
 
 ## What you get

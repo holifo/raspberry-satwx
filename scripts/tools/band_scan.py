@@ -10,8 +10,8 @@ which loads the station's settings into the environment.
                                  "auto") for a manual range
   band_scan.py stop              stop the scan running (what it recorded is still drawn)
   band_scan.py delete < JSON     {"id": "..."}: delete a kept scan
-  band_scan.py yield ROLE        stop a scan on the dongle a pass needs (ROLE meteor or iss);
-                                 receive_meteor.sh and receive_iss.sh call it, so passes come first
+  band_scan.py yield ROLE        stop a scan on the dongle a pass needs (ROLE meteor);
+                                 receive_meteor.sh calls it, so passes come first
   band_scan.py run ID            (internal) record and draw one scan
   band_scan.py render CSV OUT_PREFIX PRESET [TITLE]
                                  draw a CSV again (tests)
@@ -39,21 +39,18 @@ KEEP = 20                                   # scans kept; older ones are deleted
 LIVE_EVERY = 15                             # seconds between live previews (longer when drawing is slow)
 RTL_POWER = os.environ.get('RTL_POWER', 'rtl_power')
 
-# The five presets: what a weather and ISS station most often needs to look at.
+# The presets: what a weather station most often needs to look at.
 # start/stop in MHz, bin in Hz, wide = many tuner hops (rtl_power covers ~2 MHz per hop).
 PRESETS = [
     {'id': 'meteor', 'name': 'Meteor band', 'start': 136.9, 'stop': 138.1, 'bin': 600, 'wide': False,
      'what': 'METEOR-M2 LRPT at 137.900 and 137.100 MHz: check the signal, its width and any interference next to it',
      'marks': [(137.1, '137.100'), (137.9, 'Meteor 137.900')]},
-    {'id': '2m', 'name': '2 m amateur band', 'start': 144.0, 'stop': 146.0, 'bin': 1000, 'wide': False,
-     'what': 'The ISS on 2 m (145.800 voice/SSTV, 145.825 APRS) and other amateur satellites',
-     'marks': [(145.8, 'ISS 145.800'), (145.825, 'APRS 145.825')]},
-    {'id': '70cm', 'name': '70 cm satellite band', 'start': 435.0, 'stop': 438.0, 'bin': 1000, 'wide': False,
-     'what': 'The ISS on 70 cm (437.550 SSTV, 437.800 repeater, 437.825 APRS) and CubeSats',
-     'marks': [(437.55, 'SSTV 437.550'), (437.8, '437.800'), (437.825, 'APRS 437.825')]},
+    {'id': 'lband', 'name': 'L-band (geostationary)', 'start': 1689.0, 'stop': 1699.0, 'bin': 2500, 'wide': True,
+     'what': 'The geostationary satellites\' LRIT and HRIT downlinks, for aiming the dish: ELEKTRO-L 1691.0, GK-2A 1692.14, GOES 1694.1, FengYun-4 1697.0 MHz',
+     'marks': [(1691.0, 'ELEKTRO 1691.0'), (1692.14, 'GK-2A 1692.14'), (1694.1, 'GOES 1694.1'), (1697.0, 'FY-4 1697.0')]},
     {'id': 'vhf', 'name': 'VHF overview', 'start': 108.0, 'stop': 175.0, 'bin': 25000, 'wide': True,
      'what': 'Everything from 108 to 175 MHz: airband, weather satellites, 2 m, marine and AIS; find what disturbs reception',
-     'marks': [(121.5, '121.5'), (137.9, 'Meteor'), (145.8, 'ISS'), (156.8, 'Marine 16'), (162.0, 'AIS')]},
+     'marks': [(121.5, '121.5'), (137.9, 'Meteor'), (145.8, '2 m'), (156.8, 'Marine 16'), (162.0, 'AIS')]},
     {'id': 'fm', 'name': 'FM broadcast band', 'start': 87.5, 'stop': 108.0, 'bin': 10000, 'wide': True,
      'what': 'Strong FM stations, the most common cause of an overloaded dongle and missed passes',
      'marks': []},
@@ -102,7 +99,7 @@ def preset(pid):
 
 
 def roles():
-    """The RTL-SDRs with their roles (meteor, iss, meteor+iss, spare), as the Live log shows them."""
+    """The RTL-SDRs with their roles (meteor, geo, meteor+geo, spare), as the Live log shows them."""
     meteor = env('METEOR_M2_3_SDR_DEVICE_ID', '0') if env('USE_DEVICE_STRING') == 'true' else '0'
     try:
         r = subprocess.run([sys.executable, os.path.join(HOME, 'scripts', 'tools', 'rtlsdr_list.py'), 'roles',
@@ -143,8 +140,6 @@ def conflicts(role, start, end):
     sats = []
     if 'meteor' in role:
         sats.append("sat_name LIKE 'METEOR%'")
-    if 'iss' in role:          # the ISS, and the other amateur satellites on its dongle (ham_sats)
-        sats.append("sat_name NOT LIKE 'METEOR%'")
     if not sats:
         return []
     try:
@@ -162,8 +157,6 @@ def recording(role):
     pats = []
     if 'meteor' in role:
         pats.append(r'/receive_meteor\.sh ')
-    if 'iss' in role:
-        pats.append(r'/receive_iss\.sh ')
     for pat in pats:
         if subprocess.run(['pgrep', '-f', '^(/usr)?/bin/bash [^ ]*' + pat], capture_output=True).returncode == 0:
             return True
@@ -221,14 +214,14 @@ def gain_for(role, index=None):
             meteor = env('METEOR_M2_3_SDR_DEVICE_ID', '0') if env('USE_DEVICE_STRING') == 'true' else '0'
             geo = env('GEO_SDR_DEVICE') if env('GEO_SAT') and env('GEO_RECEIVER', 'rtlsdr') == 'rtlsdr' else None
             g = rtlsdr_list.gain_entry(env('SDR_GAINS'), str(index) if index is not None else role.split('+')[0],
-                                       meteor or '0', env('RECEIVER_TYPE', 'rtlsdr'), env('ISS_SDR_DEVICE'), geo,
+                                       meteor or '0', env('RECEIVER_TYPE', 'rtlsdr'), '', geo,
                                        rtlsdr_list.devices())
             if g is not None:
                 return str(int(g) if g == int(g) else g)
         except Exception:
             pass
-    if role == 'iss':
-        return env('ISS_SSTV_GAIN', '40')
+    if role == 'geo':
+        return env('GEO_GAIN', '40')
     return env('METEOR_M2_3_GAIN', '30')
 
 
@@ -321,7 +314,7 @@ def run(sid):
            '-i', str(interval), '-e', '{}s'.format(secs), '-g', str(info['gain'])]
     if p['wide']:
         cmd += ['-c', '25%']
-    if info['role'] == 'iss' and env('ISS_BIAS_TEE') == 'true':
+    if info['role'] == 'geo' and env('GEO_BIAS_TEE') == 'true':
         cmd += ['-T']
     elif 'meteor' in info['role'] and env('METEOR_M2_3_ENABLE_BIAS_TEE') == '-T':
         cmd += ['-T']
@@ -577,7 +570,7 @@ def main():
         start()
     elif cmd == 'stop':
         stop()
-    elif cmd == 'yield' and len(sys.argv) == 3 and sys.argv[2] in ('meteor', 'iss'):
+    elif cmd == 'yield' and len(sys.argv) == 3 and sys.argv[2] in ('meteor', 'geo'):
         stop(sys.argv[2])
     elif cmd == 'delete':
         try:

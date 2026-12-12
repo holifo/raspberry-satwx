@@ -2,6 +2,34 @@
 
 All notable changes to Raspberry-SatWX. Releases are `## Raspberry-SatWX vX (date)`.
 
+## Raspberry-SatWX v1.1.0 (2026-12-12)
+
+A clean-up after the split: what Raspberry-SatWX still carried of the amateur satellites is gone,
+so every page, setting and tool is about the weather satellites.
+
+### Web panel
+- **No Weather / Amateur bar** any more: Passes, Captures, Daily map, Satellites and About show the
+  Meteors and the dish only. Admin > Passes has the Meteor switch only; Admin > Captures lists every
+  capture without the category chips.
+- **Home**: one "today" counter for the Meteor passes, the newest Meteor picture and full disk side
+  by side, the weather daily map; no amateur event notes. The phone app is called SatWX, and its
+  notifications are for passes and new pictures.
+- **Satellites map**: the Meteors and the dish only (no ISS, APRS or amateur satellites); the pass
+  details show the Meteor downlink, its dongle and gain.
+- **Reception**: gains and the gain sweep for the Meteor and dish dongles.
+- **Band scan**: a new **L-band** preset (1689–1699 MHz) with the geostationary downlinks marked,
+  for aiming the dish, in place of the 2 m and 70 cm bands.
+- About: no ISS tab; the antenna calculator opens on Meteor's 137.9 MHz.
+- Fixes: the Satellites map stopped with "drawAprs is not defined" / "esc is not defined" after the
+  split; the app icon had Raspberry-Downlink's ISS colours.
+
+### Under the hood
+- Removed the amateur code paths from the scripts (pass plan, overlap selection, spectrogram,
+  deleting and pruning captures, the shared amateur audio folder) and the web panel (ISS and APRS
+  live endpoints, unused models, about 140 language keys and 120 CSS rules).
+- The Pi's sharing with Raspberry-Downlink is unchanged: its dongle is still shown (as Amateur) and
+  left alone.
+
 ## Raspberry-SatWX v1.0.0 (2026-12-11)
 
 The first release of Raspberry-SatWX: the weather-satellite part of Raspberry-Downlink v2.24.0, as a

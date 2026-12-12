@@ -5,7 +5,7 @@ namespace App\Models;
 # Admin > Reception (v2.17.0): what the station's own passes say about its receiver.
 # - ppm():     the frequency error SatDump's carrier loop measured on each Meteor pass, after the
 #              Doppler shift (decoded_passes.freq_offset, Hz), as PPM, and the PPM to set
-# - gains():   Meteor quality and SNR per gain used, per satellite; amateur passes decoded per gain
+# - gains():   Meteor quality and SNR per gain used, per satellite
 # - horizon(): where across the sky the Meteor decoder held lock (decoded_passes.sky), as a polar
 #              map of sectors, and per direction the lowest elevation that usually decodes
 class Reception extends \Lib\Model {
@@ -56,19 +56,13 @@ class Reception extends \Lib\Model {
                                 FROM decoded_passes d LEFT JOIN predict_passes p ON p.pass_start = d.pass_start
                                 WHERE d.pass_start > $since AND d.gain IS NOT NULL;");
     $w = array();
-    $am = array();
     while ($q && ($r = $q->fetchArray(SQLITE3_ASSOC))) {
       $g = (string) round((float) $r['gain'], 1);
-      if ((int) $r['sat_type'] < 3) {
-        if ($r['quality'] === null || ($r['max_elev'] !== null && (float) $r['max_elev'] < 25)) { continue; }
-        $sat = $r['sat_name'] !== '' ? $r['sat_name'] : 'METEOR';
-        $w[$sat][$g]['q'][] = (int) $r['quality'];
-        $w[$sat][$g]['s'][] = $r['snr_avg'] === null ? null : (float) $r['snr_avg'];
-      } else {
-        $sat = $r['sat_name'] !== '' ? $r['sat_name'] : 'ISS';
-        $am[$sat][$g]['n'] = ($am[$sat][$g]['n'] ?? 0) + 1;
-        $am[$sat][$g]['ok'] = ($am[$sat][$g]['ok'] ?? 0) + (((int) ($r['decoded'] ?? 1) && (int) $r['img_count'] > 0) ? 1 : 0);
-      }
+      if ((int) $r['sat_type'] >= 2) { continue; }       # the dish's full disks have no pass quality
+      if ($r['quality'] === null || ($r['max_elev'] !== null && (float) $r['max_elev'] < 25)) { continue; }
+      $sat = $r['sat_name'] !== '' ? $r['sat_name'] : 'METEOR';
+      $w[$sat][$g]['q'][] = (int) $r['quality'];
+      $w[$sat][$g]['s'][] = $r['snr_avg'] === null ? null : (float) $r['snr_avg'];
     }
     $weather = array();
     foreach ($w as $sat => $by) {
@@ -89,15 +83,7 @@ class Reception extends \Lib\Model {
                          'best' => $best === null ? null : $list[$best]['gain']);
     }
     usort($weather, function ($a, $b) { return strcmp($a['sat'], $b['sat']); });
-    $amateur = array();
-    foreach ($am as $sat => $by) {
-      $list = array();
-      foreach ($by as $g => $v) { $list[] = array('gain' => (float) $g, 'n' => $v['n'], 'ok' => $v['ok']); }
-      usort($list, function ($a, $b) { return $a['gain'] <=> $b['gain']; });
-      $amateur[] = array('sat' => $sat, 'gains' => $list);
-    }
-    usort($amateur, function ($a, $b) { return strcmp($a['sat'], $b['sat']); });
-    return array('weather' => $weather, 'amateur' => $amateur, 'days' => $days);
+    return array('weather' => $weather, 'days' => $days);
   }
 
   # sector path of an annulus between elevations el0..el1 and azimuths az0..az1 on a polar plot of

@@ -10,7 +10,7 @@
 # signal goes to $STATUS_DIR/geo.json (Home tab, Live log); scripts/geo_collect.sh (cron, every 10
 # minutes) turns the finished pictures into captures.
 #
-# The dish needs a receiver of its own: an RTL-SDR the Meteors and the ISS don't use (geo_sdr_device,
+# The dish needs a receiver of its own: an RTL-SDR the Meteors and Raspberry-Downlink don't use (geo_sdr_device,
 # empty = the first free one), or another kind of SDR (geo_receiver). SatDump's own messages go to
 # tmp/geo/satdump.log (kept under 20 MB); the station log gets the starts, stops and problems.
 
@@ -83,7 +83,7 @@ print(int(bool(p.get("ok"))), p.get("pipeline", "-"), p.get("mhz", 0), int(p.get
   fi
   [ "$why" != "-" ] && [ "$why" != "$last_problem" ] && { log "Geostationary: $why" "INFO"; last_problem="$why"; }
 
-  # the receiver: never the Meteors' or the ISS's RTL-SDR
+  # the receiver: never the Meteors' or Raspberry-Downlink's RTL-SDR
   id_args=()
   gain=${GEO_GAIN:-40}
   case "$source" in
@@ -94,7 +94,7 @@ print(int(bool(p.get("ok"))), p.get("pipeline", "-"), p.get("mhz", 0), int(p.get
         sleep 120 & wait $!; continue
       fi
       if [ "$state" == "taken" ]; then
-        problem "geo_sdr_device '$GEO_SDR_DEVICE' is the Meteors' or the ISS's RTL-SDR: the dish needs its own"
+        problem "geo_sdr_device '$GEO_SDR_DEVICE' is the Meteors' or Raspberry-Downlink's RTL-SDR: the dish needs its own"
         sleep 300 & wait $!; continue
       fi
       [ "$serial" != "-" ] && id_args=(--source_id "$serial")

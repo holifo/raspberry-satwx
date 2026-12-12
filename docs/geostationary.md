@@ -69,7 +69,7 @@ or Admin > Settings > Weather satellites. The settings (`config/settings.yml`):
 
 Aim the dish with a compass (remember magnetic declination) and the elevation from
 `scripts/geo.sh`, then turn it slowly while watching the signal: `scripts/geo.sh` prints SatDump's
-SNR and whether the decoder is locked, and so does the line at the top of the weather half's Passes,
+SNR and whether the decoder is locked, and so does the line at the top of the Passes,
 Captures and Satellites pages (updated every 30 s). A few dB of SNR with the decoder locked is enough.
 
 ## How it works
@@ -85,11 +85,10 @@ Captures and Satellites pages (updated every 30 s). A few dB of SNR with the dec
   as a capture (`sat_type` 2). Sets closer together than `geo_interval` are dropped, and so is
   everything else SatDump writes (LRIT files, unknown images, text), after an hour. Sets older than
   `geo_keep_days` are deleted.
-- **Web panel:** the satellite is one more weather satellite, like the Meteors (the site only
-  separates weather from amateur satellites). Its full disks are listed with the Meteor passes in
+- **Web panel:** the satellite is one more weather satellite, like the Meteors. Its full disks are listed with the Meteor passes in
   Captures, with a filter chip of their own and small blue marks in the 30-day overview; each one's
   page has its channels and composites. The Satellites map shows it as a blue diamond over the
-  equator with the area that can see it, and the weather half's Passes, Captures and Satellites
+  equator with the area that can see it, and the Passes, Captures and Satellites
   pages have a line with the dish's state, signal and direction. The Home tab shows the newest full
   disk and a warning when the dish stops receiving. The Live log shows the dish's RTL-SDR, Admin >
   Captures can delete the sets, and Admin > Settings has the dish under "Weather satellites".

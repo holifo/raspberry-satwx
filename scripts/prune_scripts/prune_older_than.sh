@@ -17,9 +17,8 @@ for img_path in $(sqlite3 ${DB_FILE} "select file_path from decoded_passes where
   sqlite3 "${DB_FILE}" "delete from decoded_passes where file_path = \"$img_path\";"
   log "  Database entry pruned" "INFO"
 done
-find /srv/satwx/images /srv/satwx/images/thumb -type f \( -name '*.jpg' -o -name '*.png' \) -not -path '*/images/station/*' -mtime +$PRUNE_OLDER_THAN -delete
+find "$IMAGE_OUTPUT" "$IMAGE_OUTPUT/thumb" -type f \( -name '*.jpg' -o -name '*.png' \) -not -path '*/images/station/*' -mtime +$PRUNE_OLDER_THAN -delete
 find "$IMAGE_OUTPUT/daily/meteor" -maxdepth 1 -type f -name '*.json' -mtime +$PRUNE_OLDER_THAN -delete 2>/dev/null   # daily maps (their images go above)
 find "$IMAGE_OUTPUT/daily/meteor/timelapse" -maxdepth 1 -type f -mtime +$PRUNE_OLDER_THAN -delete 2>/dev/null       # daily time-lapses
-find "$IMAGE_OUTPUT/daily/amateur" -type f -mtime +$PRUNE_OLDER_THAN -delete 2>/dev/null      # amateur daily maps
 # the per-satellite, per-day folders left empty (v2.8.0)
-find "$IMAGE_OUTPUT/meteor" "$IMAGE_OUTPUT/amateur" "$IMAGE_OUTPUT/thumb/meteor" "$IMAGE_OUTPUT/thumb/amateur" -mindepth 2 -type d -empty -delete 2>/dev/null
+find "$IMAGE_OUTPUT/meteor" "$IMAGE_OUTPUT/geo" "$IMAGE_OUTPUT/thumb/meteor" "$IMAGE_OUTPUT/thumb/geo" -mindepth 2 -type d -empty -delete 2>/dev/null

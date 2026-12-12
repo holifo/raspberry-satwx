@@ -6,4 +6,3 @@ directory 775 $USER www-data /srv/satwx/images
 directory 775 $USER www-data /srv/satwx/images/thumb
 directory 775 $USER $USER /srv/satwx/audio
 directory 775 $USER $USER /srv/satwx/audio/meteor
-directory 775 $USER $USER /srv/satwx/audio/amateur

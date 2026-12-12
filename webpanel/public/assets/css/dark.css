@@ -49,8 +49,7 @@ html[data-theme="dark"] .table .thead-light th { background-color: #1c2a3d; colo
 html[data-theme="dark"] {
   --m23: #f2b33d; --m23-bg: rgba(242,179,61,0.16); --m23-text: #f2b33d;
   --m24: #4fd1c5; --m24-bg: rgba(79,209,197,0.16); --m24-text: #4fd1c5;
-  --iss: #a78bfa; --iss-bg: rgba(167,139,250,0.16); --iss-text: #b9a3fb;
-  --ham: #f472b6; --ham-bg: rgba(244,114,182,0.16); --ham-text: #f69ac8;
+  --accent: #a78bfa;
   --geo: #60a5fa; --geo-bg: rgba(96,165,250,0.15); --geo-text: #93c5fd;
   --pl-line: #1f2d40; --pl-dim: #8fa3b8; --pl-faint: #5f7187; --pl-track: #1c2a3d;
   --pl-low: #4a5d74; --pl-hover: #131f30; --pl-card: #0e1826; --rec: #ff6b6b;
@@ -118,7 +117,7 @@ html[data-theme="dark"] footer .footer-credit, html[data-theme="dark"] footer .f
 html[data-theme="dark"] .sat-info dd.si-good { color: #5fd38a; }
 html[data-theme="dark"] .sat-info dd.si-warn { color: #f2b33d; }
 
-/* Meteor and ISS switches (Admin > Passes): the off track */
+/* the Meteor switch (Admin > Passes): the off track */
 html[data-theme="dark"] .sw-track { background: #34475f; }
 html[data-theme="dark"] .set-tabs a { color: var(--pl-dim); }
 html[data-theme="dark"] .set-tabs a.active, html[data-theme="dark"] .set-tabs a:hover { color: #dbe4ee; }

@@ -15,7 +15,6 @@ class DailyController extends \Lib\Controller {
   const DAYS_PER_PAGE = 7;
 
   public function indexAction($args) {
-    # the Amateur half of the site (Lib\Cat) has its own daily maps (v2.1.0)
     $dir = Config::IMAGE_PATH . '/daily/meteor';     # v2.8.0 (was daily/)
     $files = glob($dir . '/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].json') ?: array();
     rsort($files);
@@ -105,12 +104,6 @@ class DailyController extends \Lib\Controller {
       'km' => ($info['projection'] ?? '') === 'gis' ? 2.5 : round($deg * 111.32, 1),
       'proj' => $info['projection'] ?? 'equirectangular',
     );
-  }
-
-  # a path below the images folder, as written by amateur_day.py: plain names and folders only
-  private static function rel($p) {
-    $p = ltrim($p, '/');
-    return ($p !== '' && preg_match('#^[A-Za-z0-9._ -]+(/[A-Za-z0-9._ -]+)*$#', $p) && strpos($p, '..') === false) ? $p : '';
   }
 
   # the passes a map is made of, oldest first: satellite, start time and the capture's id

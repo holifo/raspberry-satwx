@@ -34,7 +34,7 @@ day="${1:-$(date +%F)}"
 date -d "$day" >/dev/null 2>&1 || { log "Daily map: not a date: $day" "ERROR"; exit 1; }
 
 products="$METEOR_AUDIO_OUTPUT/products"
-out="$IMAGE_OUTPUT/daily/meteor"     # v2.8.0: daily/meteor and daily/amateur
+out="$IMAGE_OUTPUT/daily/meteor"     # v2.8.0 (was daily/)
 mkdir -p "$out/thumb" "$SATWX_HOME/tmp"
 
 # one run at a time; a second one waits for the first

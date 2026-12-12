@@ -12,7 +12,6 @@ use Config\Config;
 class HomeController extends \Lib\Controller {
   const NEXT = 6;            # upcoming passes listed
   const FAILED_IN_A_ROW = 3; # this many failed Meteor passes in a row: a warning (like Passes)
-  const EVENT_DAYS = 30;     # SSTV events this many days ahead are announced
   const SYNODIC = 29.530588853;
   const NEW_MOON = 947182440;   # 2000-01-06 18:14 UTC, a known new moon
 
@@ -24,28 +23,27 @@ class HomeController extends \Lib\Controller {
     $upcoming = $db->upcoming(self::NEXT);
     $best = $db->bestWithin(24 * 3600);
 
-    # today: passes over and how many gave something, per half
-    $today = array('weather' => array('done' => 0, 'ok' => 0), 'amateur' => array('done' => 0, 'ok' => 0));
+    # today: Meteor passes over and how many gave something
+    $today = array('done' => 0, 'ok' => 0);
     foreach ($db->finishedSince($day0) as $r) {
-      $k = \Lib\Cat::isWeather($r['sat_name']) ? 'weather' : 'amateur';
+      if (strncmp((string) $r['sat_name'], 'METEOR', 6) !== 0) continue;
       if (($r['fail_reason'] ?? '') === 'daylight_only') continue;   # nothing to receive, not a failure
-      $today[$k]['done']++;
-      if (!empty($r['id']) && intval($r['decoded'] ?? 1) === 1) $today[$k]['ok']++;
+      $today['done']++;
+      if (!empty($r['id']) && intval($r['decoded'] ?? 1) === 1) $today['ok']++;
     }
 
     $cap = $this->loadModel('Capture');
-    # the weather half's newest pass and newest geostationary full disk, then the amateur half's
-    $latest = array('weather' => $cap->latest('weather', false), 'geo' => $cap->latest('weather', true),
-                    'amateur' => $cap->latest('amateur'));
+    # the newest Meteor pass and the newest geostationary full disk
+    $latest = array('weather' => $cap->latest(false), 'geo' => $cap->latest(true));
     $quality = $cap->averageQuality(7);
 
-    # station warnings: Meteor passes failing in a row, an update, upcoming SSTV events,
-    # a Meteor sending only daylight channels
+    # station warnings: Meteor passes failing in a row, an update, the dish, a Meteor sending
+    # only daylight channels
     $notes = array();
     $recent = $db->recentResults(self::FAILED_IN_A_ROW);
     $failed = array_filter($recent, function ($r) { return empty($r['id']) || !empty($r['fail_reason']); });
     if (count($recent) == self::FAILED_IN_A_ROW && count($failed) == count($recent)) {
-      $notes[] = array('kind' => 'danger', 'key' => 'home_n_failing', 'n' => count($recent), 'link' => '/passes?cat=weather');
+      $notes[] = array('kind' => 'danger', 'key' => 'home_n_failing', 'n' => count($recent), 'link' => '/passes');
     }
     $upd = \Lib\Update::status();
     if ($upd && in_array($upd['status'], array('update', 'install'))) {
@@ -53,12 +51,11 @@ class HomeController extends \Lib\Controller {
                        'version' => $upd['latest'] ?? ($upd['repo'] ?? ''), 'link' => '/about#station');
     }
     foreach ($this->alerts($now) as $a) { $notes[] = $a; }
-    foreach ($this->events($now) as $e) { $notes[] = $e; }
     # the geostationary dish (receive_geo.sh): a problem, or a receiver that stopped writing its state
     $geo = CapturesController::geoStatus();
     if ($geo && (($geo['state'] ?? '') === 'error' || ($geo['state'] ?? '') === 'stopped')) {
       $notes[] = array('kind' => 'danger', 'key' => 'home_n_geo', 'sat' => $geo['sat'],
-                       'detail' => (string) ($geo['why'] ?? ''), 'link' => '/captures?cat=weather');
+                       'detail' => (string) ($geo['why'] ?? ''), 'link' => '/captures');
     }
     foreach ($cap->meteorChannels() as $sat => $ch) {
       if ($ch !== '' && !preg_match('/[456]/', $ch)) {
@@ -78,11 +75,10 @@ class HomeController extends \Lib\Controller {
       'notes' => $notes,
       'sky' => $this->sky($now),
       'space' => $this->space($now),
-      'amateur_on' => \Lib\Cat::amateurOn(),
     )));
   }
 
-  # today's (else the newest) weather and amateur daily maps
+  # today's (else the newest) daily map
   private function dailyMaps() {
     $out = array();
     $dir = Config::IMAGE_PATH . '/daily/meteor';
@@ -98,42 +94,6 @@ class HomeController extends \Lib\Controller {
         }
       }
     }
-    $dir = Config::IMAGE_PATH . '/daily/amateur';
-    $thumbs = glob($dir . '/thumb/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].jpg') ?: array();
-    rsort($thumbs);
-    if ($thumbs) {
-      $out['amateur'] = array('date' => basename($thumbs[0], '.jpg'), 'thumb' => $thumbs[0] . '?v=' . filemtime($thumbs[0]));
-    }
-    return $out;
-  }
-
-  # ARISS SSTV events (About tab's list, with the ISS on) and amateur satellites' event windows
-  # (ham_sats NAME@FROM..TO) that are on now or start within EVENT_DAYS
-  private function events($now) {
-    $out = array();
-    $soon = $now + self::EVENT_DAYS * 86400;
-    if (defined('Config\\Config::ISS_SSTV') && Config::ISS_SSTV) {
-      foreach (AboutController::ISS_EVENTS as $e) {
-        $from = strtotime($e['from'] . ' 00:00'); $to = strtotime($e['to'] . ' 23:59');
-        if ($to >= $now && $from <= $soon) {
-          $out[] = array('kind' => 'event', 'key' => $from <= $now ? 'home_n_event_now' : 'home_n_event',
-                         'sat' => 'ISS', 'name' => $e['name'], 'from' => $from, 'to' => $to,
-                         'freq' => $e['freq'], 'mode' => $e['mode'], 'link' => '/about?cat=amateur#iss');
-        }
-      }
-    }
-    $ham = defined('Config\\Config::HAM_SATS') ? Config::HAM_SATS : '';
-    if (preg_match_all('/([A-Z0-9.-]+)@(\d{4}-\d{2}-\d{2})\.\.(\d{4}-\d{2}-\d{2})/i', $ham, $m, PREG_SET_ORDER)) {
-      foreach ($m as $x) {
-        $from = strtotime($x[2] . ' 00:00'); $to = strtotime($x[3] . ' 23:59');
-        if ($to >= $now && $from <= $soon) {
-          $out[] = array('kind' => 'event', 'key' => $from <= $now ? 'home_n_event_now' : 'home_n_event',
-                         'sat' => strtoupper($x[1]), 'name' => 'SSTV', 'from' => $from, 'to' => $to,
-                         'freq' => '', 'mode' => '', 'link' => '/passes?cat=amateur');
-        }
-      }
-    }
-    usort($out, function ($a, $b) { return $a['from'] - $b['from']; });
     return $out;
   }
 
@@ -216,8 +176,8 @@ class HomeController extends \Lib\Controller {
     header('Cache-Control: max-age=86400');
     echo json_encode(array(
       'name' => 'Raspberry-SatWX · ' . Config::STATION_TITLE,
-      'short_name' => 'Downlink',
-      'description' => 'Weather and amateur satellite ground station',
+      'short_name' => 'SatWX',
+      'description' => 'Weather satellite ground station: the Meteor-M passes and a geostationary satellite',
       'start_url' => '/home?app=1',
       'scope' => '/',
       'display' => 'standalone',
@@ -232,31 +192,27 @@ class HomeController extends \Lib\Controller {
   }
 
   # what the notifications need (assets/js/notify.js polls it every 5 minutes): the passes of the
-  # next 3 hours and the newest capture of each half
+  # next 3 hours and the newest capture
   public function upcomingAction($args) {
     header('Content-Type: application/json');
     header('Cache-Control: no-store');
     $now = time();
     $q = $this->db_conn->query("SELECT sat_name, pass_start, pass_end, max_elev FROM predict_passes
-                                WHERE is_active = 1 AND pass_start > $now AND pass_start < " . ($now + 3 * 3600) . "
+                                WHERE is_active = 1 AND pass_start > $now AND pass_start < " . ($now + 3 * 3600) . " AND sat_name LIKE 'METEOR%'
                                 ORDER BY pass_start LIMIT 20;");
     $passes = array();
     while ($q && ($r = $q->fetchArray(SQLITE3_ASSOC))) {
       $passes[] = array('sat' => $r['sat_name'], 'start' => (int) $r['pass_start'], 'end' => (int) $r['pass_end'],
-                        'el' => (int) round($r['max_elev']), 'cat' => \Lib\Cat::isWeather($r['sat_name']) ? 'weather' : 'amateur');
+                        'el' => (int) round($r['max_elev']));
     }
     $cap = $this->loadModel('Capture');
-    $latest = array();
-    foreach (array('weather', 'amateur') as $c) {
-      $l = $cap->latest($c);
-      if ($l) {
-        $latest[$c] = array('id' => (int) $l['id'], 'sat' => $l['sat_name'], 'start' => (int) $l['pass_start'],
-                            'count' => (int) $l['img_count'],
-                            'thumb' => '/images/thumb/' . $l['file_path'] . '-website-thumbnail.jpg');
-      }
-    }
+    $l = $cap->latest();
+    $latest = $l ? array('id' => (int) $l['id'], 'sat' => $l['sat_name'], 'start' => (int) $l['pass_start'],
+                         'count' => (int) $l['img_count'],
+                         'thumb' => '/images/thumb/' . $l['file_path'] . '-website-thumbnail.jpg') : null;
     echo json_encode(array('now' => $now, 'passes' => $passes, 'latest' => $latest), JSON_UNESCAPED_SLASHES);
   }
+
 }
 
 ?>

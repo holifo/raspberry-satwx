@@ -45,7 +45,7 @@ class Analytics {
       if ($action === 'listImages' && isset($params['pass_id']) && ctype_digit((string)$params['pass_id'])) {
         $path .= '?pass_id=' . $params['pass_id'];
       }
-      $cat = (isset($params['cat']) && in_array($params['cat'], ['weather', 'amateur'], true)) ? $params['cat'] : null;
+      $cat = null;   # the old Weather / Amateur halves (column kept for old rows)
 
       $ip = (string)($_SERVER['REMOTE_ADDR'] ?? '');
       $lan = ($ip === '' || filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false) ? 1 : 0;

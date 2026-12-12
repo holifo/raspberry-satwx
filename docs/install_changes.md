@@ -46,7 +46,7 @@ dongle can't be used as a TV tuner.
 | A 1000 MB RAM disk at `/var/ramfs` in `/etc/fstab` (removed again with `storage: ssd`) | SD-card systems |
 | A service that switches Wi-Fi power saving off | With `disable_wifi_power_mgmt: true` |
 | Logs in `/var/log/raspberry-satwx` and their logrotate file | |
-| Images and recordings in `/srv`, sorted by category, satellite and day (`/srv/satwx/images/meteor/<SAT>/<date>/`, `/srv/satwx/images/geo/<SAT>/<date>/`, `/srv/satwx/audio/amateur/<SAT>/`); an upgrade moves older files there once and fixes their database rows ([folders](folders.md)) | |
+| Images and recordings in `/srv`, sorted by category, satellite and day (`/srv/satwx/images/meteor/<SAT>/<date>/`, `/srv/satwx/images/geo/<SAT>/<date>/`, `/srv/satwx/audio/meteor/`); an upgrade moves older files there once and fixes their database rows ([folders](folders.md)) | |
 | Settings for the scripts (`~/.raspberry-satwx.conf`), predict (`~/.predict`) and SatDump (`~/.config/satdump`: its own TLE download off and city names in green; the station position in `/usr/share/satdump/satdump_cfg.json`) | |
 
 A first install reboots at the end, after asking (`--no-reboot` skips it).
