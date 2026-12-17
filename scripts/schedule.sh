@@ -224,6 +224,6 @@ else
     log "You should manually remove overlapping passes." "INFO"
 fi
 
-# the Meteor passes now scheduled, for Raspberry-Downlink on the same Pi (it lends its 2 m
-# recordings to this dongle only around them)
+# the Meteor passes now scheduled, for Raspberry-Downlink on the same Pi (it borrows this dongle
+# only between them)
 shared_passes

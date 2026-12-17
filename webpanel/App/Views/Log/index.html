@@ -257,7 +257,7 @@
     }
     if (s.sdrs && s.sdrs.length > 1) {
       // two or more RTL-SDRs: one line each, with what it records and its state
-      var roleName = { meteor: tr('sdr_role_meteor', 'Meteor'), iss: tr('sdr_role_iss', 'Amateur'),
+      var roleName = { meteor: tr('sdr_role_meteor', 'Meteor'), downlink: tr('sdr_role_downlink', 'Raspberry-Downlink'),
                        geo: tr('sdr_role_geo', 'LRIT'), spare: tr('sdr_role_spare', 'Not used') };
       var roles = {};
       s.sdrs.forEach(function (d) {

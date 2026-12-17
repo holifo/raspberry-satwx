@@ -181,7 +181,7 @@ rm -f config/.settings.pending.yml
 step "Updating the database"
 "$SATWX_HOME/db_migrations/update_database.sh" || die "Database update failed"
 ok "Database schema up to date"
-# v2.8.0: pictures sorted into meteor/<SAT>/<date> and amateur/<SAT>/<date>, daily maps into
+# v2.8.0: pictures sorted into meteor/<SAT>/<date>, daily maps into
 # daily/meteor, status files into live/ (does nothing once done; docs/folders.md)
 # a Pi that ran Raspberry-Downlink before the split (v2.x, weather and amateur together): its
 # Meteor and geostationary captures, files and settings come over once (import_from_downlink.py)

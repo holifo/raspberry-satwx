@@ -202,9 +202,9 @@ if kp != 'none':
                'made': now - 600, 'source': 'NOAA SWPC'},
               open(os.path.join(srv, 'images', 'live', 'space.json'), 'w'))
 # TEST_SDRS=1: two RTL-SDRs (schedule.sh's sdr.json), the Meteors on the Blog V4, Raspberry-Downlink's
-# amateur dongle beside it; the dev machine has neither on USB, so the card shows them as missing
+# dongle beside it; the dev machine has neither on USB, so the card shows them as missing
 if os.environ.get('TEST_SDRS') == '1':
-    json.dump([{'index': 0, 'maker': 'Realtek', 'model': 'RTL2838UHIDIR', 'serial': '10000001', 'role': 'iss'},
+    json.dump([{'index': 0, 'maker': 'Realtek', 'model': 'RTL2838UHIDIR', 'serial': '10000001', 'role': 'downlink'},
                {'index': 1, 'maker': 'RTLSDRBlog', 'model': 'Blog V4', 'serial': '00000004', 'role': 'meteor'}],
               open(os.path.join(srv, 'images', 'live', 'sdr.json'), 'w'))
 # a station photo for the About page (scripts/station_photo.sh) with TEST_STATION_PHOTO=1, or
@@ -435,11 +435,11 @@ if os.environ.get('TEST_RECEPTION', '1') == '1':
         {'index': 0, 'serial': '00000001', 'name': 'RTL2838UHIDIR', 'role': 'meteor', 'gain': '30', 'samples': 24000000,
          'expected': 24000000, 'noise_dbfs': -42.1, 'clip_pct': 0.0, 'level_dbfs': -28.4, 'peaks': [[137.1, 14.2]],
          'centre_mhz': 137.5, 'result': 'ok', 'notes': []},
-        {'index': 1, 'serial': '00000002', 'name': 'Blog V4', 'role': 'iss', 'gain': '40', 'samples': 23990000,
-         'expected': 24000000, 'noise_dbfs': -35.0, 'clip_pct': 1.2, 'level_dbfs': -6.1, 'peaks': [[436.8, 38.0], [435.6, 18.5]],
-         'centre_mhz': 436.5, 'result': 'warn', 'notes': ['clipping', 'strong_signal']}],
-        # a gain sweep (v2.23.0): an LNA'd Meteor dongle and a plain 70 cm one
-        'sweep': {'running': False, 'pid': 1, 'started': now - 200, 'made': now - 120, 'line': 'meteor=25.4 amateur=42.1', 'devices': [
+        {'index': 1, 'serial': '00000002', 'name': 'Blog V4', 'role': 'geo', 'gain': '40', 'samples': 23990000,
+         'expected': 24000000, 'noise_dbfs': -35.0, 'clip_pct': 1.2, 'level_dbfs': -6.1, 'peaks': [[1691.0, 12.0]],
+         'centre_mhz': 1691.0, 'result': 'warn', 'notes': ['clipping', 'strong_signal']}],
+        # a gain sweep (v2.23.0): an LNA'd Meteor dongle and the dish's
+        'sweep': {'running': False, 'pid': 1, 'started': now - 200, 'made': now - 120, 'line': 'meteor=25.4 lrit=42.1', 'devices': [
             {'index': i, 'serial': '0000000%d' % (i + 1), 'role': role, 'name': name, 'centre_mhz': mhz, 'now': now_g,
              'result': 'ok', 'best': best, 'best_rise': rise, 'notes': notes,
              'steps': [dict(gain=g, noise=round(-42.7 + 10 * math.log10(1 + (ext * 10 ** (g / 20)) ** 2 / 0.36), 1),
@@ -448,8 +448,8 @@ if os.environ.get('TEST_RECEPTION', '1') == '1':
                             over=(ext > 0.05 and g >= 48))
                        for g in [0.9, 7.7, 14.4, 20.7, 25.4, 29.7, 33.8, 37.2, 40.2, 42.1, 44.5, 48.0, 49.6]]}
             for i, role, name, mhz, now_g, ext, best, rise, notes in
-            [(0, 'meteor+iss', 'Blog V4', 137.5, '49.6', 0.08, 25.4, 7.7, ['overload_high']),
-             (1, 'iss', 'RTL2838UHIDIR', 436.5, '30', 0.01, 42.1, 6.7, [])]]}},
+            [(0, 'meteor', 'Blog V4', 137.5, '49.6', 0.08, 25.4, 7.7, ['overload_high']),
+             (1, 'geo', 'RTL2838UHIDIR', 1691.0, '30', 0.01, 42.1, 6.7, [])]]}},
         open(os.path.join(srv, 'images', 'live', 'selftest.json'), 'w'))
 # Admin > Security (v2.20.0): wrong sign-ins and bans, TEST_SECURITY=0 leaves them out
 if os.environ.get('TEST_SECURITY', '1') == '1':
@@ -495,7 +495,7 @@ try:
     scans = os.path.join(srv, 'scans')
     os.makedirs(scans, exist_ok=True)
     rnd = random.Random(5)
-    for back, pid, sigs in ((7200, 'meteor', [(137.9e6, 60e3, 18)]), (3 * 86400, '70cm', [(437.8e6, 8e3, 22), (437.825e6, 6e3, 14)])):
+    for back, pid, sigs in ((7200, 'meteor', [(137.9e6, 60e3, 18)]), (3 * 86400, 'lband', [(1691.0e6, 60e3, 16), (1692.14e6, 40e3, 10)])):
         p = bs.preset(pid)
         sid = time.strftime('%Y%m%d-%H%M%S', time.localtime(now - back)) + '-' + pid
         csv = os.path.join(scans, sid + '.csv')
@@ -516,7 +516,7 @@ try:
                     f.write('%s, %d, %d, %.2f, 1000, %s\n' % (ts, lo, hi, p['bin'], ', '.join(vals)))
                     lo = hi
         info = {'id': sid, 'preset': pid, 'name': p['name'], 'start_mhz': p['start'], 'stop_mhz': p['stop'], 'minutes': 10,
-                'device': 1, 'serial': '00000002', 'model': 'Blog V4', 'role': 'iss', 'gain': '40', 'started': int(now - back),
+                'device': 1, 'serial': '00000002', 'model': 'Blog V4', 'role': 'geo' if pid == 'lband' else 'meteor', 'gain': '40', 'started': int(now - back),
                 'ends': int(now - back + 600), 'stopped_early': False}
         info.update(bs.render(csv, os.path.join(scans, sid), p, info))
         os.remove(csv)

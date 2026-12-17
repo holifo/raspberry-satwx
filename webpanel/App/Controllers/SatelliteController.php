@@ -27,8 +27,7 @@ class SatelliteController extends \Lib\Controller {
     $pass->getList();
     # the pass in progress and the next ones
     $now = time();
-    # the Meteor passes only (a station that also runs Raspberry-Downlink has its amateur rows
-    # in its own database, never here)
+    # the Meteor passes only
     $meteor = function ($p) { return strncmp((string) $p['sat_name'], 'METEOR', 6) === 0; };
     $coming = array_values(array_filter($pass->list, function ($p) use ($now, $meteor) {
       return $p['pass_end'] >= $now && $meteor($p);

@@ -8,14 +8,13 @@ everything has moved, so it can run again at any time. Before v2.8.0 every pass'
 in one folder. Now:
 
   IMAGE_OUTPUT/meteor/<SAT>/<YYYY-MM-DD>/<base>-*      Meteor passes (thumb/meteor/… the same)
-  IMAGE_OUTPUT/amateur/<SAT>/<YYYY-MM-DD>/<base>-*     the ISS and the amateur satellites
-  IMAGE_OUTPUT/daily/meteor/  (+ thumb/, timelapse/, frames/)   the weather daily maps
-  IMAGE_OUTPUT/daily/amateur/                          the amateur daily maps (unchanged)
+  IMAGE_OUTPUT/daily/meteor/  (+ thumb/, timelapse/, frames/)   the daily maps
   IMAGE_OUTPUT/live/                                   status files the web panel reads
 
-decoded_passes.file_path gets the new relative path (<meteor|amateur>/<SAT>/<date>/<base>),
-so the web panel, which adds it to the images folder, finds the files as before. Only names
-like <SAT>-YYYYmmdd-HHMMSS are moved; anything else is left where it is. Prints one summary line.
+decoded_passes.file_path gets the new relative path (meteor/<SAT>/<date>/<base>), so the web
+panel, which adds it to the images folder, finds the files as before. Only Meteor names like
+METEOR-M2-3-YYYYmmdd-HHMMSS are moved; anything else is left where it is (the geostationary
+pictures are filed by geo_collect.py). Prints one summary line.
 """
 
 import os
@@ -26,20 +25,18 @@ import sys
 
 BASE_RE = re.compile(r'^(?P<sat>.+)-(?P<d>\d{8})-(?P<t>\d{6})$')
 FILE_RE = re.compile(r'^(?P<base>.+-\d{8}-\d{6})-.+$')       # <base>-<what>.<ext>
-STATUS = re.compile(r'^(live\.json|live-preview\.(jpg|json)|iss-live[\w-]*\.(json|jpg)|aprs-live\.(json|csv)|'
-                    r'sdr\.json|iss-sdr\.json|ham-sats\.json|update\.json)$')
+STATUS = re.compile(r'^(live\.json|live-preview\.(jpg|json)|sdr\.json|update\.json)$')
 DAY_RE = re.compile(r'^\d{4}-\d{2}-\d{2}')
 
 
 def pass_rel(base):
-  """meteor/<SAT>/<YYYY-MM-DD>/<base> for a Meteor pass, amateur/<SAT>/… otherwise; None when the
-  name isn't <SAT>-YYYYmmdd-HHMMSS (same rule as pass_rel in common.sh)."""
+  """meteor/<SAT>/<YYYY-MM-DD>/<base> for a Meteor pass; None for any other name (same rule as
+  pass_rel in common.sh)."""
   m = BASE_RE.match(base)
-  if not m:
+  if not m or not m.group('sat').startswith('METEOR'):
     return None
   d = m.group('d')
-  cat = 'meteor' if m.group('sat').startswith('METEOR') else 'amateur'
-  return '%s/%s/%s-%s-%s/%s' % (cat, m.group('sat'), d[:4], d[4:6], d[6:], base)
+  return 'meteor/%s/%s-%s-%s/%s' % (m.group('sat'), d[:4], d[4:6], d[6:], base)
 
 
 class Mover:
@@ -82,7 +79,7 @@ def main():
   mv = Mover(dry)
   rows = 0
 
-  # 1. every capture's pictures, thumbnails, voice and APRS files, and its database row
+  # 1. every Meteor capture's pictures and thumbnails, and its database row
   bases = {}
   if os.path.isfile(db):
     con = sqlite3.connect(db)
@@ -114,7 +111,7 @@ def main():
     con.commit()
     con.close()
 
-  # 2. the weather daily maps into daily/meteor (the amateur ones are in daily/amateur already)
+  # 2. the daily maps into daily/meteor
   daily, dm = os.path.join(out, 'daily'), os.path.join(out, 'daily', 'meteor')
   if os.path.isdir(daily):
     for name in os.listdir(daily):

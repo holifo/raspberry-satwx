@@ -1,8 +1,8 @@
 # Gain: per receiver, and finding the best one
 
 Every recording sets its RTL-SDR's gain itself (a fixed gain: the automatic one follows the
-strongest signal in the band, FM broadcast or pagers, not the satellite). Since v2.23.0 the gain
-can be set **per receiver**, and a **gain sweep** suggests the value for each one.
+strongest signal in the band, FM broadcast or pagers, not the satellite). The gain can be set **per
+receiver**, and a **gain sweep** suggests the value for each one.
 
 ## Gain per receiver (`sdr_gains`)
 
@@ -14,17 +14,16 @@ sdr_gains: "meteor=max lrit=40"
 
 Space-separated `WHICH=dB` entries. `WHICH` is:
 
-The station's dongles have three names, the same as on Admin > Live log, Reception and Band scan:
+The station's dongles go by their role, the same as on Admin > Live log, Reception and Band scan:
 
 - `meteor`: the Meteor dongle (the RTL-SDR on `meteor_m2_x_sdr_device_id`, or another
-  `receiver_type`), and with `sdr_2m: meteor` every 2 m recording on it
-- `lrit`: the geostationary dish's dongle (`geo_sdr_device`; `geo` still works)
+  `receiver_type`)
+- `lrit`: the geostationary dish's dongle (`geo_sdr_device`; `geo` and `dish` work too)
 - an RTL-SDR's serial (`00000002`, or `2`) or index: wins over its role's entry
 
 `dB` is 0 to 49.6, or `max` (49.6, the R820T / R828D's top step). Everything recorded on that
 receiver uses it: the Meteor passes (over `meteor_m2_3_gain` / `meteor_m2_4_gain`), the dish,
-the band scan and the self-test. A satellite's own `sat_gains` entry (`SO-50=40`) still wins, for
-the odd satellite that needs something else. Empty = the satellites' own gains, as before.
+the band scan and the self-test. Empty = the Meteors' own gains (`meteor_m2_x_gain`) and `geo_gain`.
 
 The gain used is in the log ("gain 30 dB"), on the Passes page's plan line and on each capture.
 

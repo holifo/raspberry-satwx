@@ -38,7 +38,7 @@ QFH building guides: [John Coppens' QFH calculator](http://jcoppens.com/ant/qfh/
 - An **LNA** near the antenna (for example a Nooelec SAWbird, powered on its own or by the
   dongle's bias tee: `meteor_m2_3_enable_bias_tee`) helps a lot with long cables.
 - A 137 MHz **SAW filter** or filtered LNA blocks strong signals around it. With Raspberry-Downlink
-  on the same Pi, keep it off the dongle that records its 2 m and 70 cm satellites.
+  on the same Pi, keep it off the dongle Raspberry-Downlink records with.
 - An **FM notch filter** helps near FM broadcast transmitters. **Admin > Band scan** shows
   what is around ([band scan](band_scan.md)).
 - Low-loss coax (RG-6, LMR-240 or better) for runs over a few metres.

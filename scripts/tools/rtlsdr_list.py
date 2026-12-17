@@ -4,13 +4,13 @@
   rtlsdr_list.py                       list them: index, maker, model, serial (tab-separated)
   rtlsdr_list.py pick WANT METEOR RX   print "<index> <mode>" for the dongle WANT names (its own,
                                        shared with the Meteors, or none: "- none")
-  rtlsdr_list.py roles WANT METEOR RX OTHER_ON
+  rtlsdr_list.py roles WANT METEOR RX OTHER_ON [GEO_WANT]
                                        JSON for the web panel's Live log: every dongle with its
-                                       index, maker, model, serial and role (meteor, geo, iss =
-                                       Raspberry-Downlink's on the same Pi, shown as Amateur, or
-                                       spare); WANT is that dongle's serial and OTHER_ON true when
-                                       there is one; an 8th argument GEO_WANT (with geo_sat on)
-                                       adds role geo
+                                       index, maker, model, serial and role (meteor, geo,
+                                       downlink = Raspberry-Downlink's on the same Pi, or spare);
+                                       WANT is that dongle's serial and OTHER_ON true when there
+                                       is one; GEO_WANT (geo_sdr_device, * = automatic, - = the
+                                       dish is off) adds role geo
   rtlsdr_list.py geo WANT METEOR RX OTHER_WANT OTHER_ON
                                        "<index> <serial> <ok|taken|none>": the dongle for the
                                        geostationary dish (geo_sdr_device WANT, empty = the first
@@ -23,8 +23,8 @@
                                        max = 49.6); an entry naming the dongle itself wins over
                                        one naming its role
   rtlsdr_list.py holders INDEX          the processes that have that RTL-SDR open, "<pid> <command>"
-  rtlsdr_list.py claims PROJECT SDR_JSON  the dongles PROJECT (satwx, downlink) records with, as JSON
-                                       for the other project on the same Pi
+  rtlsdr_list.py claims SDR_JSON       the dongles this project records with (meteor, geo), as
+                                       JSON for Raspberry-Downlink on the same Pi
 
 WANT is an index, a serial number, or part of the serial or of the maker/model text (e.g. "Blog
 V4"). METEOR is the index the Meteors record on (meteor_m2_3_sdr_device_id with use_device_string,
@@ -152,15 +152,19 @@ def pick(want, meteor, receiver, devs):
     return idx, ('shared' if idx == meteor_idx else 'dedicated')
 
 
-def geo_pick(want, meteor, receiver, iss_want, iss_on, devs):
+def other_index(other_want, devs):
+    """The index of Raspberry-Downlink's dongle (its serial from ~/.ground-station), or None."""
+    return resolve(other_want, devs) if other_want else None
+
+
+def geo_pick(want, meteor, receiver, other_want, devs):
     """The dongle the geostationary dish uses: (index, ok|taken|none)."""
     used = set()
     if receiver == 'rtlsdr':
         used.add(meteor)
-    if iss_on:
-        iss, _ = pick(iss_want, meteor, receiver, devs)
-        if iss is not None:
-            used.add(iss)
+    other = other_index(other_want, devs)
+    if other is not None:
+        used.add(other)
     idx = resolve(want, devs)
     if want.strip():
         if idx is None:
@@ -173,12 +177,12 @@ def geo_pick(want, meteor, receiver, iss_want, iss_on, devs):
 MAX_GAIN = 49.6           # the R820T / R828D's highest gain step
 
 
-# sdr_gains names (v2.23.2): the dongles are called meteor, amateur and lrit; iss and geo (v2.23.0)
-# still work
-ROLE_ALIAS = {'amateur': 'iss', 'lrit': 'geo', 'ham': 'iss', 'dish': 'geo'}
+# sdr_gains names: meteor and lrit (geo and dish mean lrit too)
+ROLE_ALIAS = {'lrit': 'geo', 'dish': 'geo'}
+ROLES = ('meteor', 'geo')
 
 
-def gain_entry(entries, which, meteor_want, rx, iss_want, geo_want, devs):
+def gain_entry(entries, which, meteor_want, rx, other_want, geo_want, devs):
     """sdr_gains (v2.23.0): the gain set for one dongle, or None. which: an index, or a role."""
     which = ROLE_ALIAS.get(str(which).lower(), which)
     pairs = []
@@ -206,19 +210,16 @@ def gain_entry(entries, which, meteor_want, rx, iss_want, geo_want, devs):
     if idx is not None and devs:
         if rx == 'rtlsdr' and idx == meteor:
             roles.add('meteor')
-        iss, _ = pick(iss_want or '', meteor, rx, devs)
-        if iss == idx:
-            roles.add('iss')
         if geo_want is not None:
-            g, _ = geo_pick(geo_want, meteor, rx, iss_want or '', True, devs)
+            g, _ = geo_pick(geo_want, meteor, rx, other_want, devs)
             if g == idx:
                 roles.add('geo')
     # the dongle itself (its serial, or its index) first, then its roles
     if idx is not None:
         for k, g in pairs:
-            if k not in ('meteor', 'iss', 'geo') and devs and resolve(k, devs) == idx:
+            if k not in ROLES and devs and resolve(k, devs) == idx:
                 return g
-    for role in ('meteor', 'iss', 'geo'):
+    for role in ROLES:
         if role in roles:
             for k, g in pairs:
                 if k == role:
@@ -255,7 +256,8 @@ def main():
         meteor = resolve(sys.argv[3] or '0', devs)
         if meteor is None:
             meteor = 0
-        idx, state = geo_pick(sys.argv[2], meteor, sys.argv[4], sys.argv[5], sys.argv[6] == 'true', devs)
+        idx, state = geo_pick(sys.argv[2], meteor, sys.argv[4],
+                              sys.argv[5] if sys.argv[6] == 'true' else '', devs)
         if idx is None:
             print('- - none')
         else:
@@ -267,53 +269,43 @@ def main():
         if g is not None:
             print(int(g) if g == int(g) else g)
         return 0
-    if sys.argv[1] == 'roles' and len(sys.argv) in (6, 7, 8):
-        # a 7th argument 'true': 2 m satellites record on the Meteors' dongle too (sdr_2m: meteor);
-        # an 8th: the geostationary dish's geo_sdr_device ('*' = automatic, '-' = geo_sat off)
+    if sys.argv[1] == 'roles' and len(sys.argv) in (6, 7):
         import json
         meteor = resolve(sys.argv[3] or '0', devs)
         if meteor is None:
             meteor = 0
         rx = sys.argv[4]
-        iss = None
-        if sys.argv[5] == 'true':
-            iss, _ = pick(sys.argv[2], meteor, rx, devs)
+        other_want = sys.argv[2] if sys.argv[5] == 'true' else ''
+        other = other_index(other_want, devs)
         out = []
         for i, (m, p, s) in enumerate(devs):
             role = 'spare'
             if rx == 'rtlsdr' and i == meteor:
-                both = i == iss or (len(sys.argv) == 7 and sys.argv[6] == 'true')
-                role = 'meteor+iss' if both else 'meteor'
-            elif i == iss:
-                role = 'iss'
-            if len(sys.argv) == 8 and sys.argv[7] != '-':
-                g, state = geo_pick(sys.argv[7] if sys.argv[7] != '*' else '', meteor, rx, sys.argv[2],
-                                    sys.argv[5] == 'true', devs)
+                role = 'meteor+downlink' if i == other else 'meteor'
+            elif i == other:
+                role = 'downlink'
+            if len(sys.argv) == 7 and sys.argv[6] != '-':
+                g, state = geo_pick(sys.argv[6] if sys.argv[6] != '*' else '', meteor, rx, other_want, devs)
                 if g == i:
                     role = 'geo' if role == 'spare' else role + '+geo'
             out.append({'index': i, 'maker': m, 'model': p, 'serial': s, 'role': role})
         print(json.dumps(out))
         return 0
-    if sys.argv[1] == 'claims' and len(sys.argv) == 4:
-        # the dongles a project records with, from its sdr.json (roles above), for the other
-        # project on the same Pi (~/.ground-station, docs/two_projects.md)
+    if sys.argv[1] == 'claims' and len(sys.argv) == 3:
+        # the dongles this project records with, from its sdr.json (roles above), for
+        # Raspberry-Downlink on the same Pi (~/.ground-station, docs/two_projects.md)
         import json
         import time
-        mine = {'satwx': {'meteor', 'geo'}, 'downlink': {'iss'}}.get(sys.argv[2], set())
         try:
-            rows = json.load(open(sys.argv[3]))
+            rows = json.load(open(sys.argv[2]))
         except (OSError, ValueError):
             rows = []
         out = []
         for r in rows:
-            roles = str(r.get('role', '')).split('+')
-            parts = [x for x in roles if x in mine]
-            # a dongle with a weather role is Raspberry-SatWX's, even when 2 m passes borrow it
-            if sys.argv[2] == 'downlink' and {'meteor', 'geo'} & set(roles):
-                parts = []
+            parts = [x for x in str(r.get('role', '')).split('+') if x in ROLES]
             if parts and r.get('serial'):
                 out.append({'role': '+'.join(parts), 'serial': r['serial'], 'index': r.get('index')})
-        print(json.dumps({'project': sys.argv[2], 'made': int(time.time()), 'dongles': out}))
+        print(json.dumps({'project': 'satwx', 'made': int(time.time()), 'dongles': out}))
         return 0
     print(__doc__.strip().split('\n\n')[1], file=sys.stderr)
     return 2

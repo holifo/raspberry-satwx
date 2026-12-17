@@ -67,10 +67,9 @@
 ## What it receives
 
 Raspberry-SatWX is built on [raspberry-noaa-v2](https://github.com/jekhokie/raspberry-noaa-v2) and
-reworked for the weather satellites, decoding with **SatDump 1.2.3**. It is the weather half of what
-was Raspberry-Downlink; the amateur satellites (the ISS, SSTV, APRS, FM repeaters) are now
-**[Raspberry-Downlink](https://github.com/holifo/raspberry-downlink)**, which can run beside it on the
-same Pi ([two projects](docs/two_projects.md)).
+reworked for the weather satellites, decoding with **SatDump 1.2.3**. It began as the weather half of
+**[Raspberry-Downlink](https://github.com/holifo/raspberry-downlink)**, its sibling for the amateur
+satellites, which can run beside it on the same Pi ([two projects](docs/two_projects.md)).
 
 | Family | Satellites | What you get |
 |---|:---:|---|
@@ -92,6 +91,15 @@ elevation), a sky track and an elevation/azimuth graph.
 ## What is new
 
 <details open>
+<summary><b>1.3: a tidier settings page</b></summary>
+
+- Meteor and dish settings have tabs of their own, with METEOR-M2 3 and M2 4 side by side.
+- Drop-downs show names, and settings that don't apply yet are greyed out.
+- The last leftovers of the amateur satellites are gone.
+
+</details>
+
+<details>
 <summary><b>1.2: dongles by serial number</b></summary>
 
 - Admin > Settings picks the Meteor dongle and the dish's dongle from a list of the Pi's RTL-SDRs
@@ -102,10 +110,10 @@ elevation), a sky track and an elevation/azimuth graph.
 <details>
 <summary><b>1.1: weather satellites only</b></summary>
 
-- The amateur leftovers of the split are gone: no Weather / Amateur bar, no ISS or APRS on the map,
-  Home, Admin or About; every page and setting is about the Meteors and the dish.
+- Everything left over from Raspberry-Downlink after the split is gone; every page and setting is
+  about the Meteors and the dish.
 - Band scan has an **L-band** preset for aiming the dish at the geostationary downlinks.
-- The Satellites map works again (it stopped on a removed APRS call).
+- The Satellites map works again (it stopped on a call to removed code).
 
 </details>
 
@@ -171,9 +179,8 @@ It needs Bookworm or Trixie, 64-bit; an older system saves the station to a file
 
 ## With Raspberry-Downlink
 
-[Raspberry-Downlink](https://github.com/holifo/raspberry-downlink) records the amateur satellites
-(the ISS's SSTV, APRS and voice, and the other amateur satellites). Install both on one Pi, or each
-on its own:
+[Raspberry-Downlink](https://github.com/holifo/raspberry-downlink) is the sibling project for the
+amateur satellites. Install both on one Pi, or each on its own:
 
 ```bash
 cd ~ && git clone https://github.com/holifo/raspberry-downlink raspberry-downlink
@@ -182,8 +189,8 @@ cd raspberry-downlink && ./install_and_upgrade.sh
 
 Each keeps its own folder, settings, pictures, web panel (Raspberry-SatWX on port 8080 when the other
 has 80) and passes; they share the RTL-SDRs and never record on the same one at once. A Pi that ran
-Raspberry-Downlink v2.x (weather and amateur together) gets Raspberry-SatWX when Raspberry-Downlink
-is updated to v1.0.0 (the split), with its Meteor and dish captures moved over. See [two projects](docs/two_projects.md).
+Raspberry-Downlink v2.x gets Raspberry-SatWX when Raspberry-Downlink is updated to v1.0.0 (the
+split), with its Meteor and dish captures moved over. See [two projects](docs/two_projects.md).
 
 ## Quick start
 

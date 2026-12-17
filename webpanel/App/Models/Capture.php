@@ -11,8 +11,7 @@ class Capture extends \Lib\Model {
   public $gain;
   public $info = [];
 
-  # the captures: the Meteors (sat_type 0) and the geostationary dish's full disks (sat_type 2);
-  # amateur ones (3, 4) are Raspberry-Downlink's and never come here
+  # the captures: the Meteors (sat_type 0) and the geostationary dish's full disks (sat_type 2)
   const WEATHER = 'decoded_passes.sat_type < 3';
   # a geostationary set has no predicted pass: its row carries the satellite and the dish's elevation
   const SAT_NAME = 'COALESCE(decoded_passes.sat_name, predict_passes.sat_name)';

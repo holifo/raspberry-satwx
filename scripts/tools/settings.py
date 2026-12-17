@@ -107,9 +107,17 @@ def detect_storage():
     return None
 
 
+# values a station may still have from an older version, and what they become: the language
+# files with only a few upstream strings went in v1.3.0 (the panel showed them in English anyway)
+RETIRED = {'lang_setting': ({'bg', 'hu', 'kr', 'lt', 'nl', 'pt', 'ro', 'ru', 'sr'}, 'en')}
+
+
 def merged():
     data = load(BASE)
     data.update(load(LOCAL))
+    for key, (old, now) in RETIRED.items():
+        if data.get(key) in old:
+            data[key] = now
     return data
 
 

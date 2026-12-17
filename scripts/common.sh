@@ -64,8 +64,8 @@ IMAGE_PROC_DIR="${SCRIPTS_DIR}/image_processors"
 METEOR_RUNNING='^(/usr)?/bin/bash [^ ]*/receive_meteor\.sh '
 # meteor_sdr_busy: true while a Meteor recording holds its RTL-SDR, i.e. `satdump live` runs and
 # its recording time (live.json's "end") is not over. receive_meteor.sh itself keeps going for many
-# minutes after that (products, rain and capitals maps, labels), with the dongle already free: a 2 m
-# pass (sdr_2m) that waited for the whole script was skipped after every Meteor pass (v1.57.1).
+# minutes after that (products, rain and capitals maps, labels), with the dongle already free:
+# others waiting for the dongle (the band scan, Raspberry-Downlink on the same Pi) need not wait.
 meteor_sdr_busy() {
   pgrep -f '(^|/)satdump live meteor_' >/dev/null || return 1
   local end
@@ -112,7 +112,7 @@ sdr_gain() {
   [ "$USE_DEVICE_STRING" == "true" ] && meteor="${METEOR_M2_3_SDR_DEVICE_ID:-0}"
   [ -n "${GEO_SAT:-}" ] && [ "${GEO_RECEIVER:-rtlsdr}" == "rtlsdr" ] && geo="${GEO_SDR_DEVICE:-}"
   python3 "$SATWX_HOME/scripts/tools/rtlsdr_list.py" gain "$SDR_GAINS" "$1" "$meteor" \
-    "${RECEIVER_TYPE:-rtlsdr}" "$(shared_other_dongles iss)" "$geo" 2>> "${SATWX_LOG:-/dev/null}"
+    "${RECEIVER_TYPE:-rtlsdr}" "$(downlink_dongle)" "$geo" 2>> "${SATWX_LOG:-/dev/null}"
 }
 # geo_sdr: the RTL-SDR for the geostationary dish (geo_sat, receive_geo.sh): prints
 # "<index> <serial> <ok|taken|none>" (rtlsdr_list.py geo); taken = the Meteors' or
@@ -120,21 +120,21 @@ sdr_gain() {
 geo_sdr() {
   local meteor=0 other
   [ "$USE_DEVICE_STRING" == "true" ] && meteor="${METEOR_M2_3_SDR_DEVICE_ID:-0}"
-  other=$(shared_other_dongles iss)      # Raspberry-Downlink's dongle on this Pi, if any
+  other=$(downlink_dongle)               # Raspberry-Downlink's dongle on this Pi, if any
   python3 "$SATWX_HOME/scripts/tools/rtlsdr_list.py" geo "${GEO_SDR_DEVICE:-}" "$meteor" \
     "${RECEIVER_TYPE:-rtlsdr}" "$other" "$([ -n "$other" ] && echo true || echo false)" 2>> "${SATWX_LOG:-/dev/null}" || echo "- - none"
 }
 # a geostationary recording (receive_geo.sh): SatDump running one of the xRIT pipelines
 GEO_SATDUMP='(^|/)satdump live (elektro|gk2a|goes|fengyun4)_'
 
-# sdr_roles: JSON list of the RTL-SDRs with each one's role (meteor, geo, Raspberry-Downlink's iss, spare), as
-# schedule.sh saves it for the Live log ($STATUS_DIR/sdr.json)
+# sdr_roles: JSON list of the RTL-SDRs with each one's role (meteor, geo, downlink =
+# Raspberry-Downlink's, spare), as schedule.sh saves it for the Live log ($STATUS_DIR/sdr.json)
 sdr_roles() {
   local meteor=0 other
   [ "$USE_DEVICE_STRING" == "true" ] && meteor="${METEOR_M2_3_SDR_DEVICE_ID:-0}"
-  other=$(shared_other_dongles iss)
+  other=$(downlink_dongle)
   python3 "$SATWX_HOME/scripts/tools/rtlsdr_list.py" roles "$other" "$meteor" \
-    "${RECEIVER_TYPE:-rtlsdr}" "$([ -n "$other" ] && echo true || echo false)" false \
+    "${RECEIVER_TYPE:-rtlsdr}" "$([ -n "$other" ] && echo true || echo false)" \
     "$( [ -n "${GEO_SAT:-}" ] && [ "${GEO_RECEIVER:-rtlsdr}" == "rtlsdr" ] && echo "${GEO_SDR_DEVICE:-*}" || echo -)"
 }
 
@@ -469,8 +469,8 @@ pass_fail_reason() {
 }
 
 # ---------------------------------------------------------------------------------------------
-# Two projects on one Pi (docs/two_projects.md): Raspberry-SatWX (weather) and Raspberry-Downlink
-# (amateur satellites) can share a Pi. They run as the same user and meet in ~/.ground-station:
+# Two projects on one Pi (docs/two_projects.md): Raspberry-SatWX and Raspberry-Downlink can share
+# a Pi. They run as the same user and meet in ~/.ground-station:
 #   claims-<project>.json   the RTL-SDRs each one records with ({"dongles": [{"role","serial"}]})
 #   satwx-passes.json       the Meteor passes this project scheduled (start, end, serial)
 #   satwx-live.json         a Meteor recording holding its dongle now (serial, end)
@@ -492,19 +492,19 @@ own_jobs() {
 
 # shared_claims: write this project's dongles (serials) to the shared folder
 shared_claims() {
-  python3 "$SATWX_HOME/scripts/tools/rtlsdr_list.py" claims "$PROJECT" "$STATUS_DIR/sdr.json" \
+  python3 "$SATWX_HOME/scripts/tools/rtlsdr_list.py" claims "$STATUS_DIR/sdr.json" \
     > "$SHARED_DIR/claims-$PROJECT.json.tmp" 2>/dev/null &&
     mv "$SHARED_DIR/claims-$PROJECT.json.tmp" "$SHARED_DIR/claims-$PROJECT.json"
 }
 
-# shared_other_dongles ROLE: the serial of the dongle the other project on this Pi records ROLE
-# with (Raspberry-Downlink's amateur one: "amateur" = its role iss), empty when there is none
-shared_other_dongles() {
+# downlink_dongle: the serial of the RTL-SDR Raspberry-Downlink on this Pi records with (its
+# claims file), empty when it isn't on this Pi
+downlink_dongle() {
   local f="$SHARED_DIR/claims-downlink.json"
   [ -f "$f" ] || return 0
   python3 -c 'import json,sys
 d=json.load(open(sys.argv[1]))
-print(next((x["serial"] for x in d.get("dongles", []) if x.get("serial") and sys.argv[2] in x.get("role","").split("+")), ""))' "$f" "$1" 2>/dev/null
+print(next((x["serial"] for x in d.get("dongles", []) if x.get("serial")), ""))' "$f" 2>/dev/null
 }
 
 # shared_passes: the Meteor passes scheduled from now on, with the dongle's serial
@@ -520,7 +520,7 @@ print(json.dumps({"serial": sys.argv[1], "made": int(time.time()), "passes": row
 }
 
 # shared_free_dongle INDEX: before a Meteor recording, stop Raspberry-Downlink's recordings that
-# borrowed this dongle (its 2 m satellites, sdr_2m: meteor there); Meteor passes come first
+# borrowed this dongle (it may lend it between Meteor passes); Meteor passes come first
 shared_free_dongle() {
   local h idx
   for h in "$SHARED_DIR"/holds/*; do

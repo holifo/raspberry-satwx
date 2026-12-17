@@ -29,59 +29,53 @@ PENDING = os.path.join(settings.REPO, 'config', '.settings.pending.yml')
 MERGED = os.path.join(settings.REPO, 'config', '.settings.merged.yml')
 
 # flags: a = advanced (folded), i = needs the install, r = reschedules the passes,
-#        s = secret (only "set" / "not set"), l = locked (shown, changed over SSH only)
+#        s = secret (only "set" / "not set"), l = locked (shown, changed over SSH only),
+#        p = one row for both Meteors: the key is METEOR-M2 3's, METEOR-M2 4's (PAIRS) sits beside it
 # (setting, flags, label, help)
 FORM = [
   ('station', [
-    ('station_title', '', 'Station name', 'Shown at the top of the Passes page, in the browser tab and in Discord posts.'),
+    ('station_title', '', 'Station name', 'Shown on every page, in the browser tab and in Discord posts.'),
     ('latitude', 'ir', 'Latitude', 'Decimal degrees, north positive. Used for the pass predictions and the maps.'),
     ('longitude', 'ir', 'Longitude', 'Decimal degrees, east positive.'),
     ('altitude', 'ir', 'Altitude', 'Metres above sea level.'),
     ('ground_station_location', '', 'Location on the images', 'Written in the label on every image (empty = left out).'),
     ('antenna_information', '', 'Antenna on the images', 'Written in the label on every image, e.g. QFH (empty = left out).'),
     ('lang_setting', '', 'Default language', 'The web panel\'s language for visitors who haven\'t picked one in the menu.'),
-    ('ntp_server', 'i', 'NTP server', 'Time server for ntpsec, e.g. a pool like pool.ntp.org or a local stratum-1 server. Not used when the Pi runs chrony or openntpd.'),
+    ('ntp_server', 'i', 'NTP server', 'Time server for ntpsec, e.g. pool.ntp.org or a local stratum-1 server. Not used when the Pi runs chrony or openntpd.'),
   ]),
   ('receiver', [
     ('receiver_type', 'i', 'Receiver', 'The SDR the Meteors are recorded with. The install sets up its drivers.'),
-    ('rtltcp_address', '', 'rtl_tcp server', 'With the receiver "rtltcp": the computer running rtl_tcp, as host:port (port 1234 when left out), e.g. 192.168.1.196:1234.'),
+    ('rtltcp_address', '', 'rtl_tcp server', 'The computer running rtl_tcp, as host:port (port 1234 when left out), e.g. 192.168.1.196:1234.'),
     ('sdrplay_licence_accepted', 'i', 'SDRplay licence accepted', 'Needed for an SDRplay receiver: the install then downloads SDRplay\'s closed-source API.'),
-    ('sdr_gains', 'r', 'Gain per receiver', 'WHICH=dB, space-separated: meteor (the Meteor dongle), lrit (the dish\'s dongle), or an RTL-SDR\'s serial; dB 0-49.6 or max. Every recording on that receiver uses it, over the Meteors\' own gains. Admin > Reception > Gain sweep suggests values. Example: meteor=max. Empty = the gains below.'),
+    ('sdr_gains', 'r', 'Gain per receiver', 'WHICH=dB, space-separated: meteor (the Meteor dongle), lrit (the dish\'s dongle) or an RTL-SDR\'s serial; dB 0-49.6 or max. It wins over the Meteors\' and the dish\'s own gains. Admin > Reception > Gain sweep suggests values. Example: meteor=max. Empty = their own gains.'),
     ('sdr_extra_options', '', 'Extra SatDump options', 'Added to every capture, e.g. --amp (HackRF amplifier) or --lna_gain 20 (SDRplay LNA state).'),
-    ('use_device_string', 'ar', 'Use device strings', 'For several SDRs: pick the Meteors\' SDR by its serial number (the SDR settings below) instead of taking the first one found.'),
+    ('use_device_string', 'ar', 'Pick the SDR by serial', 'With several SDRs: the Meteor SDR settings name a serial number instead of an index. Picking a dongle from the Meteor list turns it on.'),
     ('test_gain', 'a', 'Test scripts: gain', 'Gain used by the scripts in scripts/testing.'),
     ('test_sdr_device_id', 'a', 'Test scripts: SDR index', 'SDR used by the scripts in scripts/testing.'),
     ('test_enable_bias_tee', 'a', 'Test scripts: bias tee', 'Bias tee for the scripts in scripts/testing.'),
     ('test_freq_offset', 'a', 'Test scripts: frequency offset', 'PPM correction for the scripts in scripts/testing.'),
   ]),
-  ('weather', [
-    ('meteor_m2_3_schedule', 'r', 'Record METEOR-M2 3', 'Schedule its passes.'),
-    ('meteor_m2_4_schedule', 'r', 'Record METEOR-M2 4', 'Schedule its passes.'),
-    ('meteor_m2_3_gain', '', 'METEOR-M2 3 gain', 'Its meaning depends on the receiver: RTL-SDR 0-49.6 dB, Airspy 0-21, HackRF 0-102 dB, SDRplay IF gain 20-59, MiriSDR 0-100 dB. Not used by the Airspy HF+.'),
-    ('meteor_m2_4_gain', '', 'METEOR-M2 4 gain', 'As above, for METEOR-M2 4.'),
-    ('meteor_m2_3_enable_bias_tee', '', 'METEOR-M2 3 bias tee', 'Power an LNA through the antenna cable.'),
-    ('meteor_m2_4_enable_bias_tee', '', 'METEOR-M2 4 bias tee', 'Power an LNA through the antenna cable.'),
-    ('meteor_m2_3_sat_min_elevation', 'r', 'METEOR-M2 3 minimum elevation', 'Passes whose highest point is lower than this (degrees) are not recorded.'),
-    ('meteor_m2_4_sat_min_elevation', 'r', 'METEOR-M2 4 minimum elevation', 'As above, for METEOR-M2 4.'),
-    ('meteor_m2_3_sun_min_elevation', '', 'Day/night sun elevation', 'A pass counts as daytime when the sun is higher than this (degrees). Decides the image order, thumbnail and label style.'),
-    ('meteor_m2_4_sun_min_elevation', '', 'Day/night sun elevation (M2 4)', 'As above, for METEOR-M2 4.'),
-    ('select_best_overlapping_passes', 'r', 'Pick the best of overlapping passes', 'When two passes overlap, keep the higher one . Off: both stay and you delete one yourself.'),
+  ('meteor', [
+    ('meteor_m2_3_schedule', 'rp', 'Record', 'Schedule the satellite\'s passes.'),
+    ('meteor_m2_3_sdr_device_id', 'rp', 'SDR', 'Which RTL-SDR records it, by serial number. Another receiver type: its id.'),
+    ('meteor_m2_3_gain', 'p', 'Gain', 'RTL-SDR 0-49.6 dB, Airspy 0-21, HackRF 0-102 dB, SDRplay IF gain 20-59, MiriSDR 0-100 dB; not used by the Airspy HF+. "Gain per receiver" (Receiver) wins when it names the Meteor dongle.'),
+    ('meteor_m2_3_enable_bias_tee', 'p', 'Bias tee', 'Power an LNA through the antenna cable.'),
+    ('meteor_m2_3_sat_min_elevation', 'rp', 'Minimum elevation', 'Passes whose highest point is lower than this (degrees) are not recorded.'),
+    ('meteor_m2_3_sun_min_elevation', 'p', 'Day/night sun elevation', 'A pass counts as daytime when the sun is higher than this (degrees). Decides the image order, the thumbnail and the label style.'),
+    ('select_best_overlapping_passes', 'r', 'Pick the best of overlapping passes', 'When the two satellites\' passes overlap, keep the higher one. Off: both stay and you delete one yourself.'),
     ('days_to_schedule_passes', 'r', 'Days to schedule', 'How many days ahead the passes are scheduled (today counts as 1).'),
-    ('keep_recordings', '', 'Recordings to keep', 'The newest N recordings stay for download and re-processing: the Meteor frames (.cadu) (0 = none).'),
-    ('meteor_m2_3_sdr_device_id', 'ar', 'METEOR-M2 3 SDR', 'Which RTL-SDR records it, picked by its serial number from the RTL-SDRs on this Pi (picking one turns "Use device strings" on). Another receiver type: its id.'),
-    ('meteor_m2_4_sdr_device_id', 'ar', 'METEOR-M2 4 SDR', 'Which RTL-SDR records it, picked by its serial number from the RTL-SDRs on this Pi (picking one turns "Use device strings" on). Another receiver type: its id.'),
-    ('meteor_m2_3_freq_offset', 'a', 'METEOR-M2 3 frequency offset', 'PPM correction (RTL-SDR).'),
-    ('meteor_m2_4_freq_offset', 'a', 'METEOR-M2 4 frequency offset', 'PPM correction (RTL-SDR).'),
-    ('meteor_m2_3_schedule_sun_min_elevation', 'ar', 'METEOR-M2 3: record only with the sun above', 'Degrees; -90 records day and night.'),
-    ('meteor_m2_4_schedule_sun_min_elevation', 'ar', 'METEOR-M2 4: record only with the sun above', 'Degrees; -90 records day and night.'),
-    ('meteor_m2_3_80k_interleaving', 'a', 'METEOR-M2 3 80k mode', 'Decode the 80 kbit/s interleaved signal instead of the usual 72k.'),
-    ('meteor_m2_4_80k_interleaving', 'a', 'METEOR-M2 4 80k mode', 'Decode the 80 kbit/s interleaved signal instead of the usual 72k.'),
-    ('geo_sat', '', 'Geostationary satellite', 'A dish with its own 1.7 GHz LNA pointed at one of them receives its pictures all day: ELEKTRO-L5, ELEKTRO-L4, ELEKTRO-L3, GK-2A, GOES-19, GOES-18, FY-4A, FY-4B (scripts/geo.sh list shows where each one is in your sky). Empty = off.'),
-    ('geo_mode', '', 'Broadcast', 'lrit: a 60 cm to 1 m dish and any RTL-SDR; hrit: a bigger dish, more and sharper pictures (GK-2A\'s needs 6 MS/s, not an RTL-SDR). A satellite with only one uses that.'),
-    ('geo_receiver', '', 'Dish receiver', 'rtlsdr, airspy_mini, airspy_r2, hackrf, sdrplay or mirisdr. It must not be the Meteors\'.'),
-    ('geo_sdr_device', '', 'LRIT dongle', 'Picked by its serial number from the RTL-SDRs on this Pi. Automatic = the first one the Meteor dongle and Raspberry-Downlink don\'t use.'),
-    ('geo_gain', '', 'Dish gain', 'dB, in the receiver\'s own range (RTL-SDR 0-49).'),
-    ('geo_bias_tee', '', 'Dish bias tee', 'Power the LNA at the dish through the cable.'),
+    ('keep_recordings', '', 'Recordings to keep', 'The newest N recordings (.cadu frames) stay for download and re-processing (0 = none).'),
+    ('meteor_m2_3_freq_offset', 'ap', 'Frequency offset', 'PPM correction (RTL-SDR). Admin > Reception suggests a value from your passes.'),
+    ('meteor_m2_3_schedule_sun_min_elevation', 'arp', 'Record only with the sun above', 'Degrees; -90 records day and night.'),
+    ('meteor_m2_3_80k_interleaving', 'ap', '80k mode', 'Decode the 80 kbit/s interleaved signal instead of the usual 72k.'),
+  ]),
+  ('dish', [
+    ('geo_sat', '', 'Satellite', 'A dish with its own 1.7 GHz LNA pointed at one of them receives its pictures all day (scripts/geo.sh list shows where each one is in your sky). Off = no dish.'),
+    ('geo_mode', '', 'Broadcast', 'LRIT: a 60 cm to 1 m dish and any RTL-SDR; HRIT: a bigger dish, more and sharper pictures (GK-2A\'s needs 6 MS/s, not an RTL-SDR). A satellite with only one uses that.'),
+    ('geo_receiver', '', 'Receiver', 'The dish\'s SDR. It must not be the Meteors\'.'),
+    ('geo_sdr_device', '', 'Dongle', 'Picked by its serial number from the RTL-SDRs on this Pi. Automatic = the first one the Meteor dongle and Raspberry-Downlink don\'t use.'),
+    ('geo_gain', '', 'Gain', 'dB, in the receiver\'s own range (RTL-SDR 0-49). "Gain per receiver" (Receiver) wins when it names lrit.'),
+    ('geo_bias_tee', '', 'Bias tee', 'Power the LNA at the dish through the cable.'),
     ('geo_interval', '', 'Keep a picture set every', 'Minutes between the full-disk sets kept (0 = every one the satellite sends).'),
     ('geo_keep_days', '', 'Keep the pictures for', 'Days.'),
   ]),
@@ -90,8 +84,8 @@ FORM = [
     ('meteor_nighttime_enhancements', '', 'Night-time image order', 'The same for night-time passes.'),
     ('meteor_daytime_thumbnail', '', 'Daytime thumbnail', 'Image names tried in order for a daytime capture\'s card.'),
     ('meteor_nighttime_thumbnail', '', 'Night-time thumbnail', 'Image names tried in order for a night-time capture\'s card.'),
-    ('rain_images', 'i', 'Rain images', 'Rain likelihood from cloud-top temperature when the satellite sends calibration (it doesn\'t at the moment), and for night passes a relative "Coldest cloud tops" image. Estimates, not measurements.'),
     ('channel_products', '', 'Channel images', 'A sharper natural colour, snow and ice, cloud phase and vegetation greenness from the channels a pass sends (they need channel 3, 1.7 um). Relative to each pass, not calibrated.'),
+    ('rain_images', 'i', 'Rain images', 'Rain likelihood from cloud-top temperature when the satellite sends calibration (it doesn\'t at the moment), and for night passes a relative "Coldest cloud tops" image. Estimates, not measurements.'),
     ('drop_dark_images', '', 'Drop images without a picture', 'Delete the images made from an empty channel: at night the sunlight channels 1-3 make white or yellow images. The pictures are checked, so dawn and dusk passes keep theirs.'),
     ('flip_meteor_image', '', 'Turn northbound passes', 'Rotate the images of northbound passes so north is up.'),
     ('meteor_jpg_image_quality', '', 'JPEG quality', '0-100.'),
@@ -101,24 +95,24 @@ FORM = [
     ('live_preview', '', 'Live picture', 'While a pass records, show what has been decoded so far (needs 4 CPU cores).'),
   ]),
   ('label', [
-    ('annotation_style', '', 'Label style', 'light, dark, auto (light by day, dark at night), white, black or clear (no panel, outlined text).'),
+    ('annotation_style', '', 'Label style', 'Automatic is light by day and dark at night; Clear has no panel, only outlined text.'),
     ('annotation_transparency', '', 'Panel transparency', '0 (solid) to 100 (invisible) %; the text stays solid.'),
     ('annotation_background', '', 'Panel colour', '#rrggbb, empty = the style\'s.'),
     ('annotation_text_colour', '', 'Text colour', '#rrggbb, empty = the style\'s.'),
     ('annotation_border_colour', '', 'Border colour', '#rrggbb, empty = the style\'s.'),
     ('annotation_width_percent', '', 'Label width', 'Percent of the image width (0 = as drawn).'),
     ('image_annotation_location', '', 'Label position', 'Where on the image the label goes.'),
-    ('extend_for_annotation', '', 'Black band for the label', 'Add a black band above or below the image for the label instead of covering the picture (not with West, Center or East).'),
+    ('extend_for_annotation', '', 'Black band for the label', 'Add a black band above or below the image for the label instead of covering the picture (not with the left, middle or right positions).'),
   ]),
   ('maps', [
     ('daily_map', '', 'Daily map', 'Every pass of a day on one map of the region (Daily map page).'),
-    ('map_capitals', 'i', 'Capital cities', 'Write capitals (in green) on the projected images and the daily map.'),
-    ('capitals_map', '', 'Capitals map', 'A picture for every pass: the whole pass, north up, with the borders and the capital cities in green.'),
-    ('capitals_map_area', 'a', 'Capitals map area', 'Empty: the whole pass. Or a fixed area as "west east south north" in degrees.'),
-    ('capitals_map_style', '', 'Capitals map look', 'gis: Lambert conic map with a grid, white coasts, orange borders, yellow capitals and the station as a red cross; classic: north-up map cropped to the pass, capitals in green.'),
-    ('map_projection', '', 'Map projection', 'Daily maps and time-lapse. gis: Lambert conic with a grid, white coasts, orange borders, yellow capitals and the station, like the capitals map; equal_earth keeps every area\'s true size; equirectangular is SatDump\'s plain grid.'),
+    ('map_projection', '', 'Map projection', 'Daily maps and time-lapse. GIS: Lambert conic with a grid, white coasts, orange borders, yellow capitals and the station, like the capitals map; Equal Earth keeps every area\'s true size; equirectangular is SatDump\'s plain grid.'),
     ('enable_animation', '', 'Time-lapse', 'A time-lapse of each day\'s passes on the Daily map page.'),
     ('animation_area', '', 'Time-lapse area', '"west east south north" in degrees.'),
+    ('map_capitals', 'i', 'Capital cities', 'Write capitals (in green) on the projected images and the daily map.'),
+    ('capitals_map', '', 'Capitals map', 'A picture for every pass: the whole pass, north up, with the borders and the capital cities.'),
+    ('capitals_map_style', '', 'Capitals map look', 'GIS: Lambert conic map with a grid, white coasts, orange borders, yellow capitals and the station as a red cross; classic: north-up map cropped to the pass, capitals in green.'),
+    ('capitals_map_area', 'a', 'Capitals map area', 'Empty: the whole pass. Or a fixed area as "west east south north" in degrees.'),
   ]),
   ('web', [
     ('web_passes_date_format', '', 'Date format', 'PHP date format, e.g. d/m/Y.'),
@@ -126,16 +120,16 @@ FORM = [
     ('web_server_name', 'i', 'Server name', 'The station\'s host name (DNS name or IP), used for the TLS certificate.'),
     ('enable_non_tls', 'i', 'Plain HTTP', 'Serve the web panel over HTTP.'),
     ('web_port', 'i', 'HTTP port', 'The port the web panel listens on.'),
-    ('enable_tls', 'i', 'HTTPS', 'Serve the web panel over HTTPS (needs a certificate, see docs/tls_webserver.md).'),
-    ('web_tls_port', 'i', 'HTTPS port', 'The port for HTTPS.'),
+    ('enable_tls', 'i', 'HTTPS', 'Serve the web panel over HTTPS with your own certificate (see docs/tls_webserver.md).'),
     ('tls_auto', 'i', 'HTTPS done for you', 'Get and renew a free Let\'s Encrypt certificate for the server name (a DuckDNS name) through DuckDNS; turning it on accepts Let\'s Encrypt\'s subscriber agreement.'),
+    ('web_tls_port', 'i', 'HTTPS port', 'The port for HTTPS.'),
     ('letsencrypt_email', 'i', 'E-mail for Let\'s Encrypt', 'Your address for the Let\'s Encrypt account.'),
     ('duckdns_token', 's', 'DuckDNS token', 'Set with the setup questions (./install_and_upgrade.sh).'),
     ('tls_public_port', 'i', 'HTTPS port seen from the internet', 'When the router forwards another port to the HTTPS port (0 = the same). Admin pages on plain HTTP redirect there.'),
-    ('cloudflare_tunnel', 'i', 'Cloudflare Tunnel', 'Hide the station\'s IP address: visitors come through Cloudflare and no router port has to be open. off; quick: a free random *.trycloudflare.com address that changes each time the tunnel starts (for trying it); named: your own hostname on a domain in your Cloudflare account (needs the tunnel\'s token, set with the setup questions). Cloudflare serves HTTPS and sees the pages\' traffic.'),
-    ('cloudflare_token', 's', 'Cloudflare tunnel token', 'Set with the setup questions (./install_and_upgrade.sh).'),
+    ('cloudflare_tunnel', 'i', 'Cloudflare Tunnel', 'Hide the station\'s IP address: visitors come through Cloudflare and no router port has to be open. Quick: a free random *.trycloudflare.com address that changes each time the tunnel starts (for trying it); named: your own hostname on a domain in your Cloudflare account (needs the tunnel\'s token, set with the setup questions). Cloudflare serves HTTPS and sees the pages\' traffic.'),
     ('cloudflare_hostname', 'i', 'Cloudflare hostname', 'The named tunnel\'s public hostname, e.g. station.example.com; its route to http://localhost and the web port is set in Cloudflare\'s dashboard.'),
-    ('lock_admin_page', 'l', 'Admin login', 'Ask for the user name and password on the admin pages.'),
+    ('cloudflare_token', 's', 'Cloudflare tunnel token', 'Set with the setup questions (./install_and_upgrade.sh).'),
+    ('lock_admin_page', 'l', 'Admin sign-in', 'Ask for the user name and password on the admin pages.'),
     ('admin_username', 'l', 'Admin user name', ''),
     ('admin_password', 's', 'Admin password', ''),
   ]),
@@ -149,24 +143,86 @@ FORM = [
   ('housekeeping', [
     ('delete_older_than_n', '', 'Delete captures older than', 'Days (0 = keep).'),
     ('delete_oldest_n', '', 'Delete the oldest N captures', 'On each clean-up run (0 = none).'),
-    ('update_check', '', 'Update check', 'Look for a newer Raspberry-SatWX on GitHub once a day (it never updates by itself).'),
     ('prune_disk_percent', '', 'Delete when the disk is fuller than', 'Percent (0 = never): the oldest captures go first, hourly.'),
     ('backup_dir', '', 'Backup folder', 'A mounted USB stick or network share for a nightly backup (empty = none).'),
     ('backup_keep', '', 'Backups kept', 'The newest N backups stay.'),
     ('backup_images_days', '', 'Pictures in a backup', 'Days of pictures in each backup (0 = database and settings only).'),
+    ('maintenance_reboot', '', 'Reboot now and then', 'Once the Pi has been up that long, it reboots in a gap between passes (20 minutes with no pass, capture or install).'),
+    ('maintenance_hour', '', 'Reboot from (hour)', 'Local hour from which that reboot may happen; it waits up to six hours for a gap.'),
+    ('update_check', '', 'Update check', 'Look for a newer Raspberry-SatWX on GitHub once a day (it never updates by itself).'),
     ('live_log_public', '', 'Live log for everyone', 'Let anyone read the Live log page (/log). Off: only after signing in to Admin; the Home tab\'s station status stays public.'),
     ('page_analytics', '', 'Page analytics', 'Count the public pages\' views for Admin > Analytics, in the station\'s own database: no addresses kept, nothing sent anywhere.'),
     ('space_weather', '', 'Space weather', 'Fetch the planetary K index from NOAA SWPC (services.swpc.noaa.gov) once an hour for the Home tab.'),
-    ('maintenance_reboot', '', 'Reboot now and then', 'never, daily, weekly or monthly: once the Pi has been up that long, it reboots in a gap between passes (20 minutes with no pass, capture or install).'),
-    ('maintenance_hour', '', 'Reboot from (hour)', 'Local hour from which that reboot may happen; it waits up to six hours for a gap.'),
     ('log_level', '', 'Log level', 'How much the scripts write to the Live log.'),
-    ('storage', 'i', 'The Pi runs from', 'sd: decode on a RAM disk to spare the card; ssd: no RAM disk.'),
+    ('storage', 'i', 'The Pi runs from', 'SD card: decode on a RAM disk to spare the card; SSD: no RAM disk.'),
     ('disable_wifi_power_mgmt', 'i', 'Wi-Fi power saving off', 'Keep wlan0 awake (needs a reboot after the install).'),
     ('disable_at_mail', 'a', 'No mail from at', 'Don\'t let the scheduled captures send local mail.'),
   ]),
 ]
 
+# a "p" row's METEOR-M2 4 setting, and the two columns' names
+PAIRS = {k: k.replace('meteor_m2_3_', 'meteor_m2_4_') for _, items in FORM for k, f, _, _ in items if 'p' in f}
+PAIR_NAMES = ['METEOR-M2 3', 'METEOR-M2 4']
+
+# settings that only matter when another one says so: (that setting, the values that switch it on;
+# None = any value but off, false, 0 or empty). The page greys them out otherwise.
+WHEN = {
+  'rtltcp_address': ('receiver_type', ['rtltcp']),
+  'sdrplay_licence_accepted': ('receiver_type', ['sdrplay']),
+  'geo_mode': ('geo_sat', None), 'geo_receiver': ('geo_sat', None), 'geo_sdr_device': ('geo_sat', None),
+  'geo_gain': ('geo_sat', None), 'geo_bias_tee': ('geo_sat', None), 'geo_interval': ('geo_sat', None),
+  'geo_keep_days': ('geo_sat', None),
+  'map_projection': ('daily_map', None),
+  'enable_animation': ('daily_map', None),
+  'animation_area': ('enable_animation', None),
+  'capitals_map_style': ('capitals_map', None), 'capitals_map_area': ('capitals_map', None),
+  'web_port': ('enable_non_tls', None),
+  'letsencrypt_email': ('tls_auto', None), 'duckdns_token': ('tls_auto', None), 'tls_public_port': ('tls_auto', None),
+  'cloudflare_hostname': ('cloudflare_tunnel', ['named']), 'cloudflare_token': ('cloudflare_tunnel', ['named']),
+  'admin_username': ('lock_admin_page', None), 'admin_password': ('lock_admin_page', None),
+  'discord_site_url': ('discord_webhook', None), 'discord_images': ('discord_webhook', None),
+  'discord_sky_track': ('discord_webhook', None),
+  'backup_keep': ('backup_dir', None), 'backup_images_days': ('backup_dir', None),
+  'maintenance_hour': ('maintenance_reboot', ['daily', 'weekly', 'monthly']),
+}
+
+# readable names for the drop-downs' values (the value itself is saved)
+CHOICES = {
+  'lang_setting': {'en': 'English', 'de': 'Deutsch', 'fr': 'Français', 'it': 'Italiano', 'es': 'Español',
+                   'gr': 'Ελληνικά', 'cn': '中文', 'hi': 'हिन्दी', 'ar': 'العربية'},
+  'receiver_type': {'rtlsdr': 'RTL-SDR', 'airspy_mini': 'Airspy Mini', 'airspy_r2': 'Airspy R2',
+                    'airspy_hf_plus_discovery': 'Airspy HF+ Discovery', 'hackrf': 'HackRF One',
+                    'sdrplay': 'SDRplay (RSP1A, RSPdx, ...)', 'mirisdr': 'MiriSDR (MSi2500)',
+                    'rtltcp': 'rtl_tcp (an RTL-SDR on another computer)'},
+  'geo_receiver': {'rtlsdr': 'RTL-SDR', 'airspy_mini': 'Airspy Mini', 'airspy_r2': 'Airspy R2',
+                   'hackrf': 'HackRF One', 'sdrplay': 'SDRplay', 'mirisdr': 'MiriSDR'},
+  'geo_mode': {'lrit': 'LRIT (small dish)', 'hrit': 'HRIT (bigger dish)'},
+  'map_projection': {'gis': 'GIS (Lambert conic)', 'equal_earth': 'Equal Earth', 'equirectangular': 'Equirectangular'},
+  'capitals_map_style': {'gis': 'GIS (Lambert conic)', 'classic': 'Classic (north up)'},
+  'annotation_style': {'light': 'Light', 'dark': 'Dark', 'auto': 'Automatic (light by day, dark at night)',
+                       'white': 'White', 'black': 'Black', 'clear': 'Clear (outlined text)'},
+  'image_annotation_location': {'NorthWest': 'Top left', 'North': 'Top', 'NorthEast': 'Top right',
+                                'West': 'Left', 'Center': 'Middle', 'East': 'Right',
+                                'SouthWest': 'Bottom left', 'South': 'Bottom', 'SouthEast': 'Bottom right'},
+  'log_level': {'DEBUG': 'Debug (everything)', 'INFO': 'Info', 'WARN': 'Warnings', 'ERROR': 'Errors only'},
+  'storage': {'sd': 'SD card', 'ssd': 'SSD or USB disk'},
+  'maintenance_reboot': {'never': 'Never', 'daily': 'Daily', 'weekly': 'Weekly', 'monthly': 'Monthly'},
+  'cloudflare_tunnel': {'off': 'Off', 'quick': 'Quick (random address)', 'named': 'Named (your hostname)'},
+}
+
+
+def geo_choices():
+    """The geostationary satellites for geo_sat's drop-down ('' = off)."""
+    try:
+        import geo_sats
+        names = list(geo_sats.SATS)
+    except Exception:
+        return None
+    return dict([('', 'Off (no dish)')] + [(n, n) for n in names])
+
+
 META = {key: (flags, label, hint) for _, items in FORM for key, flags, label, hint in items}
+META.update({PAIRS[k]: META[k] for k in PAIRS})
 
 
 def flag(key, f):
@@ -192,24 +248,45 @@ def show():
         props = json.load(f)['properties']
     data = settings.merged()
     pending = load_pending()
+    choices = dict(CHOICES, geo_sat=geo_choices())
+
+    def row_for(key, flags, label, hint):
+        p = props.get(key, {})
+        row = {'key': key, 'label': label, 'help': hint, 'type': p.get('type', 'string'),
+               'advanced': 'a' in flags, 'install': 'i' in flags, 'reschedule': 'r' in flags,
+               'pending': key in pending}
+        for k in ('enum', 'minimum', 'maximum', 'pattern'):
+            if k in p:
+                row[k] = p[k]
+        if choices.get(key):
+            row['labels'] = choices[key]
+            if 'enum' not in row:
+                row['enum'] = list(choices[key])
+        if key in WHEN:
+            on, values = WHEN[key]
+            row['when'] = {'key': on, 'values': values}
+            if 's' in META[on][0]:          # a secret decides: the page can't see it, so say now
+                row['when']['now'] = bool(data.get(on))
+        if 's' in flags:
+            row['secret'] = True
+            row['set'] = bool(data.get(key))
+        else:
+            row['value'] = data.get(key)
+            row['locked'] = 'l' in flags
+        return row
+
     out = []
     for section, items in FORM:
         rows = []
         for key, flags, label, hint in items:
-            p = props.get(key, {})
-            row = {'key': key, 'label': label, 'help': hint, 'type': p.get('type', 'string'),
-                   'advanced': 'a' in flags, 'install': 'i' in flags, 'reschedule': 'r' in flags,
-                   'pending': key in pending}
-            for k in ('enum', 'minimum', 'maximum', 'pattern'):
-                if k in p:
-                    row[k] = p[k]
-            if 's' in flags:
-                row['secret'] = True
-                row['set'] = bool(data.get(key))
-            else:
-                row['value'] = data.get(key)
-                row['locked'] = 'l' in flags
+            row = row_for(key, flags, label, hint)
             rows.append(row)
+            if 'p' in flags:
+                row['pair'] = PAIRS[key]
+                row['pair_names'] = PAIR_NAMES
+                mate = row_for(PAIRS[key], flags, label, hint)
+                mate['mate'] = True
+                rows.append(mate)
         out.append({'id': section, 'settings': rows})
     print(json.dumps({'sections': out}, ensure_ascii=False))
 

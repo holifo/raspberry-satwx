@@ -28,7 +28,6 @@
   .admin-row { grid-template-columns: 16px 28px 50px 92px minmax(0, 1fr); gap: 9px; font-size: 0.9rem; }
   .admin-row .a-dir { display: none; }
   .admin-row.capture { grid-template-columns: 16px 28px 44px 92px minmax(0, 1fr) 46px; }
-  .admin-row.capture .a-kind { display: none; }
   .admin-row.capture .a-time { white-space: normal; line-height: 1.2; }
   .admin-row.capture .elev-bar { display: none; }
   .a-thumb img { width: 44px; height: 44px; }
@@ -98,6 +97,18 @@
 .set-badge.install { color: #c07a12; }
 .set-badge.pending { color: #fff; background: #c07a12; border-color: #c07a12; }
 .set-badge.sched { color: var(--pl-dim); }
+.set-badge.off { display: none; color: var(--pl-faint); }
+/* only used when another setting is on (settings_form.py WHEN) */
+.set-row.is-off .set-badge.off { display: inline-block; }
+.set-row.is-off .set-label label, .set-row.is-off .set-help, .set-row.is-off .set-ctl { opacity: 0.5; }
+#set-form.is-finding .set-row.is-off .set-label label, #set-form.is-finding .set-row.is-off .set-ctl { opacity: 0.75; }
+/* METEOR-M2 3 and METEOR-M2 4 side by side */
+.set-row.is-pair { grid-template-columns: minmax(0, 1fr) minmax(0, 380px); }
+.set-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.set-pair .sp-name { display: flex; align-items: center; gap: 5px; font-size: 0.75rem; font-weight: 600; color: var(--pl-dim);
+  margin: 0 0 3px; white-space: nowrap; }
+.set-pair .sp-name .sat-dot { flex: none; }
+.set-pair .set-num { max-width: none; }
 .set-fixed { font-weight: 600; }
 .set-long { font-family: SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.78rem; }
 .set-num { max-width: 160px; }
@@ -126,7 +137,7 @@
   .set-tabs .st-n { display: none; }
 }
 @media (max-width: 767.98px) {
-  .set-row { grid-template-columns: minmax(0, 1fr); }
+  .set-row, .set-row.is-pair { grid-template-columns: minmax(0, 1fr); }
   .set-num { max-width: none; }
   #set-find { flex: 1 1 100%; }
 }
@@ -169,11 +180,9 @@
 .scan-del { text-align: right; margin: 0; }
 @media (max-width: 640px) { .cap-grid.scan-grid { grid-template-columns: 1fr; } }
 
-.admin-row .a-kind { font-size: .72rem; color: var(--pl-dim); border: 1px solid var(--pl-line); border-radius: 4px; padding: 0 4px; margin-inline-start: 4px; }
 .admin-row.capture .a-sat { display: flex; align-items: center; min-width: 0; }
 .admin-row.capture .a-sat .sat-dot { flex: none; }
 .admin-row.capture .a-name { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-.admin-row.capture .a-kind { flex: none; }
 
 /* Admin > Reception (v2.17.0): PPM, gain and horizon advisors, receiver self-test */
 .rx-sec h2 small { font-weight: 400; font-size: 0.82rem; color: var(--pl-dim); margin-left: 6px; }

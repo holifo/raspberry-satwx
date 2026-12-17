@@ -76,7 +76,7 @@ class Dongles {
     return null;
   }
 
-  # "00000002 · RTLSDRBlog Blog V4 · Amateur"
+  # "00000002 · RTLSDRBlog Blog V4 · Meteor"
   public static function label($d, $lang) {
     $parts = array($d['serial']);
     $name = trim($d['maker'] . ' ' . $d['model']);

@@ -159,7 +159,7 @@
           {% set last_day = day %}
         {% endif %}
 
-        {% set colour = sat_colours[p.sat_name]|default('ham') %}
+        {% set colour = sat_colours[p.sat_name]|default('m23') %}
         {% set short = p.sat_name|replace({'METEOR-': ''}) %}
         {% set mins = ((p.pass_end - p.pass_start) / 60)|round %}
         {% set az = p.pass_start_azimuth %}

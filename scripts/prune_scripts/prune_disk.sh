@@ -35,7 +35,7 @@ for _ in $(seq 1 100); do
 done
 # old recordings beyond the captures (frames, .wav) go too when still over
 if [ "$now" -gt "$LIMIT" ]; then
-  find "$(dirname "$METEOR_AUDIO_OUTPUT")" -type f \( -name '*.cadu' -o -name '*.wav' -o -name '*.kss' -o -name '*.ssdv' \) -mtime +1 -delete 2>/dev/null
+  find "$(dirname "$METEOR_AUDIO_OUTPUT")" -type f -name '*.cadu' -mtime +1 -delete 2>/dev/null
   now=$(used)
 fi
 if [ "$now" -gt "$LIMIT" ]; then

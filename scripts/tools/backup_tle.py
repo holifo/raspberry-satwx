@@ -8,8 +8,8 @@ order). None of them needs an account.
 SOURCE
   tleapi   TLE API (tle.ivanstanojevic.me, listed in NASA's API catalogue; a copy of CelesTrak's
            data, served from another server), one request per satellite
-  amsat    AMSAT's daily file (www.amsat.org/tle/dailytle.txt): the satellites radio amateurs
-           use, updated at least daily; one download for all
+  amsat    AMSAT's daily file (www.amsat.org/tle/dailytle.txt), updated at least daily; one
+           download for all
   satnogs  the SatNOGS DB (db.satnogs.org, Libre Space Foundation), one request per satellite
 
 Writes OUT as a 3-line TLE file with the given name lines (e.g. 57166="METEOR-M2 3", so it reads
@@ -107,8 +107,8 @@ def main():
             lines += [name or norad, tle[0], tle[1]]
         else:
             missing.append(norad)
-    # the ones found are written even when some are missing (the other amateur satellites ask for
-    # many at once); the exit status still says that something was missing
+    # the ones found are written even when some are missing; the exit status still says that
+    # something was missing
     if lines:
         tmp = out + '.part'
         with open(tmp, 'w') as f:

@@ -235,8 +235,8 @@ Your label panel goes on it like on every other image. To draw a fixed area inst
 
 ## Running beside Raspberry-Downlink
 
-The amateur satellites (the ISS's SSTV, APRS and voice, and the other amateur satellites) are
-[Raspberry-Downlink](https://github.com/holifo/raspberry-downlink), a project of its own. Both can
+[Raspberry-Downlink](https://github.com/holifo/raspberry-downlink), the sibling project for the
+amateur satellites, is a project of its own. Both can
 run on one Pi: each has its own folder, settings, pictures, web panel and passes, and they share
 the RTL-SDRs (Meteor passes come first on a shared one). See [two projects](two_projects.md).
 

@@ -7,8 +7,8 @@ longitude: 23.727539
 altitude: 100.0
 
 #Website language settings
-#   lang_setting: see the 'webpanel/App/Lang' folder for available
-#                 languages (2-letter filename: en, de, fr, it, es, gr, cn, hi, ar; the menu offers those nine)
+#   lang_setting: the web panel's default language: en, de, fr, it, es, gr, cn, hi or ar
+#                 (visitors can pick another one from the menu)
 lang_setting: en
 
 # station name shown in the bar at the top of the Passes page
@@ -188,7 +188,7 @@ annotation_width_percent: 50
 #   annotation_transparency: how see-through the panel is, 0 (solid) to 100 (invisible); text stays solid
 #   annotation_background / annotation_text_colour / annotation_border_colour: '#rrggbb' to
 #     override the style's colour, '' = the style's
-annotation_style: 'light'
+annotation_style: 'auto'
 annotation_transparency: 70
 annotation_background: ''
 annotation_text_colour: ''

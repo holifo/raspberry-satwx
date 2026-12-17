@@ -201,8 +201,8 @@ polar_direction=0
 #---------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 band_scan_yield meteor     # a band scan (Admin > Band scan) on the Meteors' dongle stops
-# Meteor passes come first: Raspberry-Downlink on the same Pi may have borrowed this dongle for a
-# 2 m satellite (its sdr_2m: meteor); that recording stops (docs/two_projects.md)
+# Meteor passes come first: Raspberry-Downlink on the same Pi may have borrowed this dongle; that
+# recording stops (docs/two_projects.md)
 read -r METEOR_IDX _ <<< "$(meteor_sdr_index)"
 if [ "$receiver" == "rtlsdr" ] && [ -n "$METEOR_IDX" ] && [ "$METEOR_IDX" != "-" ]; then
   shared_free_dongle "$METEOR_IDX"

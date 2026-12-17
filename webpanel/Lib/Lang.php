@@ -6,7 +6,7 @@ use Config\Config;
 
 # The web panel's language: the visitor's choice from the language button (cookie
 # sw1-lang), otherwise lang_setting from settings.yml. Only languages in SWITCHABLE can be
-# picked with the button; any App/Lang file still works as the station default.
+# picked; the station default (lang_setting) is one of them too, else English.
 class Lang {
   # the language menu: code => [name in that language, flag file in public/assets/img/flags].
   # The EU's five most spoken languages (English, German, French, Italian, Spanish) and Greek
@@ -23,14 +23,14 @@ class Lang {
     'ar' => ['العربية', 'sa'],
   ];
   # BCP 47 tags for the HTML lang attribute, Intl date names and JS
-  const LOCALES = ['gr' => 'el', 'cn' => 'zh-CN', 'kr' => 'ko'];
+  const LOCALES = ['gr' => 'el', 'cn' => 'zh-CN'];
   # languages written right to left
   const RTL = ['ar'];
 
   public static function code() {
     $c = $_COOKIE['sw1-lang'] ?? ($_COOKIE['rl1-lang'] ?? '');   # rl1-: before v1.59.0
     if (isset(self::SWITCHABLE[$c])) { return $c; }
-    return Config::LANG;
+    return isset(self::SWITCHABLE[Config::LANG]) ? Config::LANG : 'en';
   }
 
   public static function dir() {

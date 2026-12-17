@@ -108,18 +108,12 @@ RECEIVER_TYPE={{ receiver_type }}
 SDR_EXTRA_OPTIONS={{ sdr_extra_options|default('') | quote }}
 RTLTCP_ADDRESS={{ rtltcp_address|default('127.0.0.1:1234') | quote }}
 
-# Telemetry and Annotations
+# Image label (the rest of its look is read from the merged settings by annotation_panel.py)
 IMAGE_ANNOTATION_LOCATION={{ image_annotation_location|string|quote }}
 ANNOTATION_WIDTH_PERCENT={{ annotation_width_percent|default(0) }}
-ANNOTATION_STYLE={{ annotation_style|default('light') }}
-ANNOTATION_TRANSPARENCY={{ annotation_transparency|default(70) }}
-ANNOTATION_BACKGROUND={{ annotation_background|default('') | quote }}
-ANNOTATION_TEXT_COLOUR={{ annotation_text_colour|default('') | quote }}
-ANNOTATION_BORDER_COLOUR={{ annotation_border_colour|default('') | quote }}
 EXTEND_FOR_ANNOTATION={{ extend_for_annotation|lower }}
 
-# Ground Station and Enhancements
-GROUND_STATION_LOCATION={{ ground_station_location|default('')|string|quote }}
+# Image order and thumbnails
 METEOR_DAY_ENHANCEMENTS={{ meteor_daytime_enhancements|string|quote }}
 METEOR_NIGHT_ENHANCEMENTS={{ meteor_nighttime_enhancements|string|quote }}
 METEOR_DAY_THUMBNAIL={{ meteor_daytime_thumbnail|default('')|string|quote }}
@@ -131,9 +125,6 @@ DISCORD_SITE_URL={{ discord_site_url|default('') | quote }}
 DISCORD_IMAGES={{ discord_images|default(2)|int }}
 DISCORD_SKY_TRACK={{ discord_sky_track|default(true)|lower }}
 
-
-# Network Time Protocol
-NTP_SERVER={{ ntp_server|string|quote }}
 
 # Web Server Configuration
 WEB_SERVER_NAME={{ web_server_name|string|quote }}

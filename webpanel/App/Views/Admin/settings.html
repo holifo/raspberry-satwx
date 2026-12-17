@@ -1,17 +1,6 @@
 {% extends "base.html" %}
 
-{% macro row(s, lang) %}
-  <div class="set-row{{ s.error ? ' has-error' : '' }}" data-key="{{ s.key }}" data-find="{{ (s.key ~ ' ' ~ s.label ~ ' ' ~ s.help)|lower }}">
-    <div class="set-label">
-      <label for="f-{{ s.key }}">{{ s.label }}</label>
-      {% if s.pending %}<span class="set-badge pending" title="{{ lang['set_pending_hint']|default('Saved; ./install_and_upgrade.sh applies it') }}">{{ lang['set_pending']|default('waiting for the install') }}</span>
-      {% elseif s.install %}<span class="set-badge install" title="{{ lang['set_install_hint']|default('Saved at once, applied by ./install_and_upgrade.sh') }}">{{ lang['set_install']|default('needs the install') }}</span>{% endif %}
-      {% if s.reschedule and not s.install %}<span class="set-badge sched" title="{{ lang['set_sched_hint']|default('Saving it schedules the passes again') }}">{{ lang['set_sched']|default('reschedules') }}</span>{% endif %}
-      <code class="set-key">{{ s.key }}</code>
-      {% if s.help %}<div class="set-help">{{ s.help }}</div>{% endif %}
-      {% if s.error %}<div class="set-error">{{ s.error }}</div>{% endif %}
-    </div>
-    <div class="set-ctl">
+{% macro ctl(s, lang) %}
       {% if s.secret %}
         <span class="set-fixed">{{ s.set ? lang['set_is_set']|default('Set') : lang['set_not_set']|default('Not set') }}</span>
         <div class="set-help">{{ lang['set_ssh']|default('Changed over SSH only: the install\'s setup questions ask for it.') }}</div>
@@ -27,7 +16,8 @@
         </select>
       {% elseif s.enum is defined %}
         <select class="form-control form-control-sm" id="f-{{ s.key }}" name="s[{{ s.key }}]" data-orig="{{ s.value }}">
-          {% for o in s.enum %}<option value="{{ o }}"{% if s.text == o ~ '' %} selected{% endif %}>{{ o }}</option>{% endfor %}
+          {% for o in s.enum %}<option value="{{ o }}"{% if s.text == o ~ '' %} selected{% endif %}>{{ s.labels[o]|default(o) }}</option>{% endfor %}
+          {% if s.text != '' and s.text not in s.enum|map(o => o ~ '') %}<option value="{{ s.text }}" selected>{{ s.text }}</option>{% endif %}
         </select>
       {% elseif s.type in ['number', 'integer'] %}
         <input type="number" class="form-control form-control-sm set-num" id="f-{{ s.key }}" name="s[{{ s.key }}]" value="{{ s.text }}" data-orig="{{ s.value }}"
@@ -38,7 +28,33 @@
         <input type="text" class="form-control form-control-sm" id="f-{{ s.key }}" name="s[{{ s.key }}]" value="{{ s.text }}" data-orig="{{ s.value }}" spellcheck="false"
                {% if s.key ends with '_colour' %}placeholder="#rrggbb"{% endif %}>
       {% endif %}
+      {% if s.error %}<div class="set-error">{{ s.error }}</div>{% endif %}
+{% endmacro %}
+
+{# one setting, or with "mate" a METEOR-M2 3 / METEOR-M2 4 pair side by side #}
+{% macro row(s, lang, mate) %}
+  {% import _self as f %}
+  {% set err = s.error or (mate and mate.error) %}
+  <div class="set-row{{ err ? ' has-error' : '' }}{{ mate ? ' is-pair' : '' }}" data-key="{{ s.key }}"
+       data-find="{{ (s.key ~ ' ' ~ (mate ? mate.key ~ ' ' : '') ~ s.label ~ ' ' ~ s.help)|lower }}"
+       {% if s.when is defined %} data-when="{{ s.when.key }}" data-when-values="{{ s.when.values is null ? '' : s.when.values|join('|') }}"{% if s.when.now is defined %} data-when-now="{{ s.when.now ? '1' : '0' }}"{% endif %}{% endif %}>
+    <div class="set-label">
+      <label{% if not mate %} for="f-{{ s.key }}"{% endif %}>{{ s.label }}</label>
+      {% if s.pending or (mate and mate.pending) %}<span class="set-badge pending" title="{{ lang['set_pending_hint']|default('Saved; ./install_and_upgrade.sh applies it') }}">{{ lang['set_pending']|default('waiting for the install') }}</span>
+      {% elseif s.install %}<span class="set-badge install" title="{{ lang['set_install_hint']|default('Saved at once, applied by ./install_and_upgrade.sh') }}">{{ lang['set_install']|default('needs the install') }}</span>{% endif %}
+      {% if s.reschedule and not s.install %}<span class="set-badge sched" title="{{ lang['set_sched_hint']|default('Saving it schedules the passes again') }}">{{ lang['set_sched']|default('reschedules') }}</span>{% endif %}
+      <span class="set-badge off">{{ lang['set_off']|default('not in use') }}</span>
+      <code class="set-key">{{ mate ? s.key|replace({'meteor_m2_3_': 'meteor_m2_x_'}) : s.key }}</code>
+      {% if s.help %}<div class="set-help">{{ s.help }}</div>{% endif %}
     </div>
+    {% if mate %}
+      <div class="set-ctl set-pair">
+        <div class="sp-col"><label class="sp-name" for="f-{{ s.key }}"><span class="sat-dot m23" aria-hidden="true"></span>{{ s.pair_names[0] }}</label>{{ f.ctl(s, lang) }}</div>
+        <div class="sp-col"><label class="sp-name" for="f-{{ mate.key }}"><span class="sat-dot m24" aria-hidden="true"></span>{{ s.pair_names[1] }}</label>{{ f.ctl(mate, lang) }}</div>
+      </div>
+    {% else %}
+      <div class="set-ctl">{{ f.ctl(s, lang) }}</div>
+    {% endif %}
   </div>
 {% endmacro %}
 
@@ -89,7 +105,7 @@
 
     <p class="set-intro">{{ lang['set_intro']|default('Every setting of config/settings.yml. Changes are kept in config/settings.local.yml on the Pi, so updates keep them. Most take effect at once.') }}</p>
 
-    {% set icons = {'station': 'fa-map-marker-alt', 'receiver': 'fa-broadcast-tower', 'weather': 'fa-cloud-sun',
+    {% set icons = {'station': 'fa-map-marker-alt', 'receiver': 'fa-broadcast-tower', 'meteor': 'fa-satellite', 'dish': 'fa-satellite-dish',
          'images': 'fa-image', 'label': 'fa-tag', 'maps': 'fa-globe-europe',
          'web': 'fa-desktop', 'discord': 'fa-comments', 'housekeeping': 'fa-broom'} %}
     <div class="set-tools">
@@ -103,7 +119,7 @@
            class="{{ sec.settings|filter(s => s.error)|length > 0 ? 'has-error' : '' }}">
           <i class="fas {{ icons[sec.id]|default('fa-sliders-h') }}" aria-hidden="true"></i>
           <span class="st-name">{{ lang['set_sec_' ~ sec.id]|default(sec.id|capitalize) }}</span>
-          <span class="st-n">{{ sec.settings|length }}</span>
+          <span class="st-n">{{ sec.settings|filter(s => s.mate is not defined)|length }}</span>
           <span class="st-dot" aria-hidden="true"></span>
         </a>
       {% endfor %}
@@ -115,12 +131,13 @@
       {% for sec in sections %}
         <section class="set-sec" id="set-{{ sec.id }}" role="tabpanel" aria-labelledby="tab-{{ sec.id }}" data-sec="{{ sec.id }}">
           <h2>{{ lang['set_sec_' ~ sec.id]|default(sec.id|capitalize) }}</h2>
-          {% for s in sec.settings|filter(s => not s.advanced) %}{{ f.row(s, lang) }}{% endfor %}
-          {% set adv = sec.settings|filter(s => s.advanced) %}
+          {% set mates = sec.settings|filter(s => s.mate is defined)|reduce((m, s) => m|merge({(s.key): s}), {}) %}
+          {% for s in sec.settings|filter(s => not s.advanced and s.mate is not defined) %}{{ f.row(s, lang, s.pair is defined ? mates[s.pair] : null) }}{% endfor %}
+          {% set adv = sec.settings|filter(s => s.advanced and s.mate is not defined) %}
           {% if adv|length > 0 %}
-            <details class="set-adv"{% if adv|filter(s => s.error)|length > 0 %} open{% endif %}>
+            <details class="set-adv"{% if sec.settings|filter(s => s.advanced and s.error)|length > 0 %} open{% endif %}>
               <summary>{{ lang['set_advanced']|default('Advanced') }} ({{ adv|length }})</summary>
-              {% for s in adv %}{{ f.row(s, lang) }}{% endfor %}
+              {% for s in adv %}{{ f.row(s, lang, s.pair is defined ? mates[s.pair] : null) }}{% endfor %}
             </details>
           {% endif %}
         </section>
@@ -155,8 +172,31 @@
         count.textContent = dirty === 0 ? '' : (dirty === 1 ? count.dataset.one : count.dataset.many.replace('{n}', dirty));
         form.classList.toggle('is-dirty', dirty > 0);
       }
+      // settings that only matter when another one is on (settings_form.py WHEN): greyed out
+      function valueOf(key) {
+        var el = document.getElementById('f-' + key);
+        if (!el) return null;
+        return el.type === 'checkbox' ? (el.checked ? 'true' : 'false') : el.value.trim();
+      }
+      function deps() {
+        form.querySelectorAll('.set-row[data-when]').forEach(function (r) {
+          var on;
+          if (r.dataset.whenNow !== undefined) on = r.dataset.whenNow === '1';
+          else {
+            var v = valueOf(r.dataset.when);
+            if (v === null) return;
+            var want = r.dataset.whenValues;
+            on = want ? want.split('|').indexOf(v) >= 0 : !(v === '' || v === 'false' || v === '0' || v === 'off');
+          }
+          r.classList.toggle('is-off', !on);
+        });
+      }
       form.addEventListener('input', update);
       form.addEventListener('change', update);
+      form.addEventListener('input', deps);
+      form.addEventListener('change', deps);
+      form.addEventListener('reset', function () { setTimeout(deps, 0); });
+      deps();
       form.addEventListener('reset', function () { setTimeout(update, 0); });
       form.addEventListener('submit', function () { sending = true; });
       window.addEventListener('beforeunload', function (e) { if (dirty && !sending) { e.preventDefault(); e.returnValue = ''; } });

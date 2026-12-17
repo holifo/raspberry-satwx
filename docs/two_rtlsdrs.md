@@ -1,8 +1,7 @@
 # Two RTL-SDRs
 
 The Meteors need one RTL-SDR. A second one is for the geostationary dish, or for
-[Raspberry-Downlink](https://github.com/holifo/raspberry-downlink) on the same Pi (the amateur
-satellites). This page shows how to tell the dongles apart and which settings decide what each one
+[Raspberry-Downlink](https://github.com/holifo/raspberry-downlink) on the same Pi. This page shows how to tell the dongles apart and which settings decide what each one
 records.
 
 ## 1. Give each dongle its own serial number
@@ -45,7 +44,7 @@ The same settings are on **Admin > Settings**.
 |---|---|
 | METEOR-M2 3 and M2 4 (137.9 MHz) | the Meteor dongle |
 | The geostationary satellite (1.7 GHz) | the dish's dongle (`geo_sdr_device`) |
-| Raspberry-Downlink on the same Pi | its own dongle; its 2 m satellites may borrow the Meteor dongle around the Meteor passes (its `sdr_2m: meteor`), and a Meteor pass stops them ([two projects](two_projects.md)) |
+| Raspberry-Downlink on the same Pi | its own dongle; it may borrow the Meteor dongle between Meteor passes, and a Meteor pass stops it ([two projects](two_projects.md)) |
 
 ## 4. If a dongle is missing
 

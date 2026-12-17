@@ -208,7 +208,7 @@ class LogController extends \Lib\Controller {
 
     # two or more RTL-SDRs: each with its role (schedule.sh writes sdr.json), whether it is still
     # on USB (its serial in /sys) and whether its recorder is running (SatDump for the Meteors and
-    # the dish; rtl_fm or rtl_sdr for Raspberry-Downlink's dongle, role iss)
+    # the dish; rtl_fm or rtl_sdr for Raspberry-Downlink's dongle, role downlink)
     $list = @json_decode((string) @file_get_contents(Config::IMAGE_PATH . '/live/sdr.json'), true);
     if (is_array($list) && count($list) > 1) {
       $serials = array();
@@ -224,7 +224,7 @@ class LogController extends \Lib\Controller {
           'role' => $role,
           'present' => ($d['serial'] ?? '') === '' || in_array((string) $d['serial'], $serials, true),
           'busy' => (strpos($role, 'meteor') !== false && $busy['satdump'])
-                    || (strpos($role, 'iss') !== false && $busy['rtl_fm'])
+                    || (strpos($role, 'downlink') !== false && $busy['rtl_fm'])
                     || (strpos($role, 'geo') !== false && $busy['geo']),
         );
       }

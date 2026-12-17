@@ -2,6 +2,35 @@
 
 All notable changes to Raspberry-SatWX. Releases are `## Raspberry-SatWX vX (date)`.
 
+## Raspberry-SatWX v1.3.0 (2026-12-17)
+
+### Settings page
+- **Meteor satellites** and **Geostationary dish** are tabs of their own (one "Weather satellites"
+  tab held 29 settings). Each Meteor setting is one row with METEOR-M2 3 and METEOR-M2 4 side by
+  side.
+- Drop-downs show names (English, RTL-SDR, Bottom right, GIS (Lambert conic), ...) instead of codes;
+  the dish's satellite is a list of the ones it can receive, with Off.
+- Settings that only matter when another one is on are greyed out with "not in use" until it is:
+  the dish's settings without a satellite, the rtl_tcp address without that receiver, the
+  Let's Encrypt and Cloudflare details, Discord's options without a webhook, the backup and reboot
+  details, the time-lapse and capitals map options. They still save, and the search finds them.
+- Clearer labels and help texts throughout.
+
+### Clean-up
+- The last amateur leftovers are gone from the code, the docs and the test data: the dongle role
+  that named the ISS is now `downlink` (Raspberry-Downlink's dongle on the same Pi, shown as
+  "Raspberry-Downlink"), the SSTV/APRS tags in Admin > Captures, the amateur file types in the disk
+  pruning and the file sorting, and the ISS orbit in the test data.
+- `scripts/switch.sh` names the Meteor dongle by serial and says plainly when that serial is not
+  connected (a pass then fails with SatDump's "Could not find a handler for source type").
+- Removed settings nobody read from the shell settings (`ANNOTATION_STYLE` and the other label
+  colours, `GROUND_STATION_LOCATION`, `NTP_SERVER`) and the web panel (`DATE_FORMAT`, `GEO_MODE`).
+- Removed the nine language files with only a few upstream strings (bg, hu, kr, lt, nl, pt, ro,
+  ru, sr): the menu never offered them and their pages were nearly all English. A station set to one
+  of them gets English.
+- An `amateur=` or `iss=` entry in "Gain per receiver" (`sdr_gains`) no longer means anything and can
+  be deleted.
+
 ## Raspberry-SatWX v1.2.0 (2026-12-12)
 
 - **Admin > Settings lists the RTL-SDRs by serial number.** "METEOR-M2 3 SDR", "METEOR-M2 4 SDR"

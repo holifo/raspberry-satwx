@@ -68,7 +68,4 @@ packages. It **asks** before removing software other programs may use, and Enter
   nginx is then reloaded.
 - **the RTL-SDR driver package (`rtl-sdr`).**
 
-gr-satellites (`ham_digital`) is removed by the list of files its build installed. GNU Radio is
-left in place, since other radio programs use it; `sudo apt purge gnuradio` removes it.
-
 Back up first with `~/.sw1_utils/sw1_backup_restore.sh` if you want to keep your captures.

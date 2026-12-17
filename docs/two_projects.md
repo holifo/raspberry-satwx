@@ -6,7 +6,7 @@ weather satellites, a geostationary dish and the amateur satellites. It is now t
 | Project | Records | Repository |
 |---|---|---|
 | **Raspberry-SatWX** | Meteor-M LRPT (137.9 MHz), a geostationary satellite's LRIT / HRIT (1.7 GHz, on a dish) | [holifo/raspberry-satwx](https://github.com/holifo/raspberry-satwx) |
-| **Raspberry-Downlink** | The ISS (SSTV, APRS, voice, the repeater) and the other amateur satellites (SSTV, APRS, FM repeaters, pictures sent as data) | [holifo/raspberry-downlink](https://github.com/holifo/raspberry-downlink) |
+| **Raspberry-Downlink** | The amateur satellites (see its own README) | [holifo/raspberry-downlink](https://github.com/holifo/raspberry-downlink) |
 
 Each one is a complete station: install only the one you want, on its own Pi, or both on the
 same Pi.
@@ -50,17 +50,18 @@ Both projects run as the same user and meet in `~/.ground-station`:
 - `holds/<pid>`: a Raspberry-Downlink recording on Raspberry-SatWX's dongle.
 
 With two dongles there is nothing to share: one for the Meteors (and the dish, if any, on a third),
-one for the amateur satellites. With Raspberry-Downlink's `sdr_2m: meteor` its 2 m satellites
-borrow the Meteor dongle and antenna: such a recording is cut short or skipped before a Meteor pass, and a Meteor
-pass that starts stops such a recording (Meteor passes come first, as they always did).
+one for Raspberry-Downlink. When Raspberry-Downlink is set to borrow the Meteor dongle and antenna
+between Meteor passes, its recording is cut short or skipped before a Meteor pass, and a Meteor pass
+that starts stops it (Meteor passes come first, as they always did). Raspberry-SatWX's Live log and
+settings show Raspberry-Downlink's dongle as "Raspberry-Downlink".
 
 Maintenance reboots, re-processing and band scans wait for both projects' passes.
 
 ## From Raspberry-Downlink v2.x
 
-A Pi that ran Raspberry-Downlink v2.x (weather and amateur together) keeps everything:
+A Pi that ran Raspberry-Downlink v2.x (everything in one project) keeps everything:
 
-- Updating Raspberry-Downlink to v1.0.0 (amateur only; its releases start again at 1.0.0, tagged
+- Updating Raspberry-Downlink to v1.0.0 (its releases start again at 1.0.0, tagged
   `sep-1.0.0`, since its old v1.x tags exist) installs Raspberry-SatWX beside it when the
   station records the Meteors or a dish.
 - Raspberry-SatWX's install then brings the weather part over, once

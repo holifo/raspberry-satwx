@@ -31,7 +31,7 @@ what="${1:-}"
 state="${2:-}"
 # the RTL-SDRs, and which one the Meteors record with
 sdr_report() {
-  local list idx other
+  local list idx other serial
   list=$(python3 "$SATWX_HOME/scripts/tools/rtlsdr_list.py")
   if [ -z "$list" ]; then
     echo "RTL-SDRs: none connected"
@@ -39,10 +39,22 @@ sdr_report() {
   fi
   echo "RTL-SDRs (index, maker, model, serial):"
   echo "$list" | sed 's/^/  /'
-  read -r idx _ <<< "$(meteor_sdr_index)"
-  [ "${RECEIVER_TYPE:-rtlsdr}" == "rtlsdr" ] && echo "Meteor: RTL-SDR #${idx}"
-  other=$(shared_other_dongles iss)
-  [ -n "$other" ] && echo "Raspberry-Downlink on this Pi records the amateur satellites with serial $other"
+  if [ "${RECEIVER_TYPE:-rtlsdr}" == "rtlsdr" ]; then
+    if [ "$USE_DEVICE_STRING" == "true" ]; then
+      serial=$(python3 "$SATWX_HOME/scripts/tools/rtlsdr_list.py" serial "${METEOR_M2_3_SDR_DEVICE_ID:-}")
+      if [ -n "$serial" ]; then
+        echo "Meteor: serial $serial (meteor_m2_x_sdr_device_id: ${METEOR_M2_3_SDR_DEVICE_ID})"
+      else
+        echo "Meteor: serial '${METEOR_M2_3_SDR_DEVICE_ID}' is NOT connected - passes will fail until it is, or until"
+        echo "        meteor_m2_x_sdr_device_id names one of the serials above (Admin > Settings > Receiver)"
+      fi
+    else
+      read -r idx _ <<< "$(meteor_sdr_index)"
+      echo "Meteor: RTL-SDR #${idx} (the first one; use_device_string is off)"
+    fi
+  fi
+  other=$(downlink_dongle)
+  [ -n "$other" ] && echo "Raspberry-Downlink on this Pi records with serial $other"
   echo "(choose the Meteors' one with use_device_string and meteor_m2_x_sdr_device_id: its serial)"
 }
 
