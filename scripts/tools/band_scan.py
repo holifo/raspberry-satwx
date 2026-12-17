@@ -103,7 +103,7 @@ def roles():
     meteor = env('METEOR_M2_3_SDR_DEVICE_ID', '0') if env('USE_DEVICE_STRING') == 'true' else '0'
     try:
         r = subprocess.run([sys.executable, os.path.join(HOME, 'scripts', 'tools', 'rtlsdr_list.py'), 'roles',
-                            '', meteor or '0', env('RECEIVER_TYPE', 'rtlsdr'), 'false', 'false',
+                            '', meteor or '0', env('RECEIVER_TYPE', 'rtlsdr'), 'false',
                             (env('GEO_SDR_DEVICE') or '*') if env('GEO_SAT') and env('GEO_RECEIVER', 'rtlsdr') == 'rtlsdr' else '-'],
                            capture_output=True, text=True, timeout=20)
         rows = json.loads(r.stdout or '[]')

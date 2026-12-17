@@ -2,6 +2,12 @@
 
 All notable changes to Raspberry-SatWX. Releases are `## Raspberry-SatWX vX (date)`.
 
+## Raspberry-SatWX v1.3.1 (2026-12-17)
+
+- **Fixed:** Admin > Reception's self-test and gain sweep, and Admin > Band scan, said "No RTL-SDR
+  found to test" with a dongle connected. v1.3.0 shortened the dongle tool's arguments and the band
+  scan's list of dongles (which the self-test uses too) still sent the old ones.
+
 ## Raspberry-SatWX v1.3.0 (2026-12-17)
 
 ### Settings page
