@@ -2,6 +2,31 @@
 
 All notable changes to Raspberry-SatWX. Releases are `## Raspberry-SatWX vX (date)`.
 
+## Raspberry-SatWX v1.5.0 (2026-12-18)
+
+### Added
+- **The antenna in 3D** (About > Antennas): the calculated antenna as a model you can turn, zoom
+  and view from the top, front or side, with its sizes labelled and its radiation pattern drawn
+  around it as a coloured balloon. Drag to turn, pinch or Ctrl+wheel to zoom, full screen, and
+  a slow turn. The flat drawing is one tab away.
+- **The feed point up close:** a Feed view at true size shows where the coax's centre conductor
+  and braid go, the gap between the halves and, on crossed antennas, the phasing line to the
+  second element.
+- **Matching to 50 Ω** under Connecting the coax: the feed point's impedance, what the coax sees
+  directly or through a quarter-wave matching section (with the section's impedance, coax and
+  length), the SWR and the signal lost to the mismatch.
+- **Coax type picker** under every velocity factor setting: solid PE, foam PE, PTFE or air-spaced,
+  with typical cable names.
+- **Also to buy:** the hardware beside the cut list (mast, hub, insulators, connectors, ferrites,
+  bolts, junction box, sealing), also on the printed sheet.
+- **Wide view** (screens 992 px and wider): the model or drawing across the whole page, the
+  settings below.
+
+### Fixed
+- The texts of the turnstile, eggbeater, Lindenblad, Yagi and crossed-V antennas, their coax steps
+  and their pattern hints were missing from the language files and showed in English; they are
+  back, in all nine languages.
+
 ## Raspberry-SatWX v1.4.0 (2026-12-18)
 
 ### Look

@@ -91,6 +91,17 @@ elevation), a sky track and an elevation/azimuth graph.
 ## What is new
 
 <details open>
+<summary><b>1.5: the antenna in 3D</b></summary>
+
+- About > Antennas shows the calculated antenna as a 3D model with its radiation pattern around it,
+  and a true-size view of the feed point: where the centre conductor, the braid and the phasing
+  line go.
+- Matching to 50 Ω with the SWR, a coax type picker, the hardware to buy beside the cut list, and a
+  wide view.
+
+</details>
+
+<details>
 <summary><b>1.4: a fresher look</b></summary>
 
 - Home opens with a recent good pass, full width.

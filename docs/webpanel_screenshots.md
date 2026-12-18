@@ -74,6 +74,11 @@ LRPT signal and the instruments), **Antennas**, **Changes** and **Sources** (whe
 
 ![About tab](assets/screenshots/meteor.jpg)
 
+The Antennas tab: the calculated antenna as a 3D model with its radiation pattern around it, the
+cut list and the hardware to buy. A Feed view shows the coax connection at true size.
+
+![About tab, Antennas](assets/screenshots/about-antennas.jpg)
+
 ## Captures
 
 Captures grouped by day:
