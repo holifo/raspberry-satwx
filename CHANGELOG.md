@@ -2,6 +2,24 @@
 
 All notable changes to Raspberry-SatWX. Releases are `## Raspberry-SatWX vX (date)`.
 
+## Raspberry-SatWX v1.4.0 (2026-12-18)
+
+### Look
+- **Home** opens with a recent good Meteor pass across the top, full size: the newest daylight pass
+  of the last two days with quality 60 % or more, else the newest with it, else the best of three
+  days. Its satellite, time, elevation and quality are written over it; tapping it opens the pass.
+  Phones get the card thumbnail instead of the full-size picture.
+- **Passes** has a **Timeline** view beside the list: one 24-hour strip per day with night and
+  twilight shaded, each pass a bar at its time as tall as its highest elevation, coloured by
+  satellite, striped red when it gave no pictures, with a line at the current time. The choice is
+  remembered.
+- **A capture's page** has "Compare two pictures": two of the pass's pictures on top of each
+  other, with a handle to drag across (and a swap button). The pictures load only when it is opened.
+- **Capture cards** have a strip along the bottom of the picture: its length is the pass's quality,
+  green, amber or red.
+- **One accent colour** for links, buttons, active tabs and focus rings across the site, in light
+  and dark mode; cards have a soft shadow in light mode and page titles are a little larger.
+
 ## Raspberry-SatWX v1.3.2 (2026-12-18)
 
 - **Fixed:** About > Changes listed no releases: it still looked for the old project's headings.

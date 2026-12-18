@@ -70,12 +70,60 @@ class HomeController extends \Lib\Controller {
       'best' => $best,
       'done_today' => $today,
       'latest' => $latest,
+      'hero' => $this->hero($cap),
       'quality' => $quality,
       'maps' => $this->dailyMaps(),
       'notes' => $notes,
       'sky' => $this->sky($now),
       'space' => $this->space($now),
     )));
+  }
+
+  # The picture across the top of Home (v1.4.0): a recent good Meteor pass, shown full size.
+  # The newest daylight pass of the last 2 days with quality >= HERO_Q (colour pictures look best),
+  # else the newest of any with it, else the best of the last HERO_DAYS days, else the newest.
+  # The full-size image is the one the card thumbnail was copied from (receive_meteor.sh copies one
+  # thumb to -website-thumbnail.jpg), found by comparing the thumbs' contents.
+  const HERO_Q = 60;
+  const HERO_DAYS = 3;
+  private function hero($cap) {
+    $rows = $cap->recentMeteor(self::HERO_DAYS);
+    if (!$rows) return null;
+    $two = time() - 2 * 86400;
+    $good = function ($r) { return $r['quality'] !== null && intval($r['quality']) >= self::HERO_Q; };
+    $pick = null;
+    foreach ($rows as $r) { if ($r['pass_start'] > $two && intval($r['daylight_pass']) === 1 && $good($r)) { $pick = $r; break; } }
+    if (!$pick) foreach ($rows as $r) { if ($good($r)) { $pick = $r; break; } }
+    if (!$pick) {
+      $withq = array_filter($rows, function ($r) { return $r['quality'] !== null; });
+      if ($withq) { usort($withq, function ($a, $b) { return intval($b['quality']) - intval($a['quality']); }); $pick = $withq[0]; }
+    }
+    if (!$pick) $pick = $rows[0];
+
+    $rel = $pick['file_path'];
+    $card = Config::THUMB_PATH . '/' . $rel . '-website-thumbnail.jpg';
+    $img = null; $name = '';
+    if (is_file($card)) {
+      $size = filesize($card); $sum = null;
+      foreach (glob(Config::THUMB_PATH . '/' . $rel . '-*.jpg') ?: array() as $t) {
+        if ($t === $card || filesize($t) !== $size) continue;
+        if ($sum === null) $sum = md5_file($card);
+        if (md5_file($t) !== $sum) continue;
+        $suffix = substr($t, strlen(Config::THUMB_PATH . '/' . $rel));
+        $full = Config::IMAGE_PATH . '/' . $rel . $suffix;
+        if (is_file($full)) {
+          $img = $full;
+          $name = trim(str_replace(array('-', '_', 'msu mr', 'rgb', 'corrected', '.jpg'), ' ', strtolower($suffix)));
+          $name = trim(preg_replace('/\s+/', ' ', $name));
+          break;
+        }
+      }
+    }
+    if (!$img && !is_file($card)) return null;
+    $pick['image'] = $img ?: $card;
+    $pick['thumb'] = is_file($card) ? $card : $pick['image'];
+    $pick['image_name'] = $name;
+    return $pick;
   }
 
   # today's (else the newest) daily map

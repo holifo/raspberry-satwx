@@ -74,6 +74,25 @@ class Capture extends \Lib\Model {
     return $row;
   }
 
+  # Home's picture across the top (v1.4.0): the decoded Meteor passes of the last $days days,
+  # newest first, with their quality and elevation
+  public function recentMeteor($days, $limit = 30) {
+    $since = time() - intval($days) * 86400;
+    $out = array();
+    $q = $this->db_conn->query("SELECT decoded_passes.id, decoded_passes.pass_start, decoded_passes.file_path,
+                                       decoded_passes.daylight_pass, decoded_passes.quality,
+                                       " . self::SAT_NAME . " AS sat_name, " . self::MAX_ELEV . " AS max_elev
+                                FROM decoded_passes LEFT JOIN predict_passes ON predict_passes.pass_start = decoded_passes.pass_start
+                                WHERE decoded_passes.sat_type < 2 AND IFNULL(decoded_passes.decoded, 1) = 1
+                                  AND decoded_passes.pass_start > $since
+                                ORDER BY decoded_passes.pass_start DESC LIMIT " . intval($limit));
+    while ($q && ($row = $q->fetchArray(SQLITE3_ASSOC))) {
+      if (empty($row['sat_name'])) $row['sat_name'] = preg_replace('/-\d{8}-\d{6}$/', '', basename($row['file_path']));
+      $out[] = $row;
+    }
+    return $out;
+  }
+
   # the Meteor passes' average signal quality over the last $days days (null with none)
   public function averageQuality($days) {
     $since = time() - intval($days) * 86400;

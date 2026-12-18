@@ -54,6 +54,31 @@
   </div>
   {% endif %}
 
+  {# a recent good Meteor pass, full width (v1.4.0, HomeController::hero) #}
+  {% if hero %}
+  {% set hcol = sat_colours[hero.sat_name]|default('m23') %}
+  {% set hq = hero.quality %}
+  <a class="hm-hero" href="/captures/listImages?pass_id={{ hero.id }}">
+    <picture>
+      {# phones get the card thumbnail: the full-size picture can be several MB #}
+      <source media="(max-width: 575.98px)" srcset="{{ hero.thumb }}">
+      <img src="{{ hero.image }}" alt="{{ hero.sat_name }} {{ hero.pass_start|date(df ~ ' ' ~ tf) }}" fetchpriority="high">
+    </picture>
+    <span class="hm-hero-cap">
+      <span class="hm-hero-kicker">{{ lang['home_hero']|default('Latest good pass') }}</span>
+      <span class="hm-hero-title"><span class="hm-dot c-{{ hcol }}"></span>{{ hero.sat_name }}</span>
+      <span class="hm-hero-meta">
+        {{ hero.pass_start|date('Y-m-d') == today ? lang['home_today']|default('Today') : hero.pass_start|weekday }} {{ hero.pass_start|date(tf) }}
+        · {{ hero.max_elev }}°
+        · <i class="fas fa-{{ hero.daylight_pass == 1 ? 'sun' : 'moon' }}" aria-hidden="true"></i>
+        {% if hq is not null %}· <span class="hm-hero-q q-{{ hq >= 70 ? 'good' : (hq >= 40 ? 'fair' : 'poor') }}">{{ lang['quality']|default('Quality') }} {{ hq }} %</span>{% endif %}
+        {% if hero.image_name %}· <span class="hm-hero-img">{{ hero.image_name|upper }}</span>{% endif %}
+      </span>
+    </span>
+    <span class="hm-hero-go">{{ lang['home_hero_open']|default('Open the pass') }} <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+  </a>
+  {% endif %}
+
   <div class="hm-grid">
     <div class="hm-col">
 

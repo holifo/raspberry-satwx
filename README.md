@@ -91,6 +91,16 @@ elevation), a sky track and an elevation/azimuth graph.
 ## What is new
 
 <details open>
+<summary><b>1.4: a fresher look</b></summary>
+
+- Home opens with a recent good pass, full width.
+- Passes has a 24-hour timeline beside the list, with day and night shaded.
+- A capture's page can compare two of its pictures with a slider.
+- Capture cards show the pass's quality as a coloured strip, and the site has one accent colour.
+
+</details>
+
+<details>
 <summary><b>1.3: a tidier settings page</b></summary>
 
 - Meteor and dish settings have tabs of their own, with METEOR-M2 3 and M2 4 side by side.

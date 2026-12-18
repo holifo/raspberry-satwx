@@ -14,8 +14,8 @@ html[data-theme="dark"] body {
   color: #dbe4ee;
 }
 
-html[data-theme="dark"] a { color: #7cc4ff; }
-html[data-theme="dark"] a:hover { color: #a9d8ff; }
+html[data-theme="dark"] a { color: var(--brand); }
+html[data-theme="dark"] a:hover { color: #8dbaf8; }
 html[data-theme="dark"] hr { border-top-color: #2a3a50; }
 html[data-theme="dark"] .text-muted { color: #8fa3b8 !important; }
 
@@ -53,6 +53,7 @@ html[data-theme="dark"] {
   --geo: #60a5fa; --geo-bg: rgba(96,165,250,0.15); --geo-text: #93c5fd;
   --pl-line: #1f2d40; --pl-dim: #8fa3b8; --pl-faint: #5f7187; --pl-track: #1c2a3d;
   --pl-low: #4a5d74; --pl-hover: #131f30; --pl-card: #0e1826; --rec: #ff6b6b;
+  --brand: #5b9cf5; --brand-soft: rgba(91,156,245,0.16); --shadow: none;
 }
 html[data-theme="dark"] .pass-row.live { background: rgba(255,107,107,0.08); }
 html[data-theme="dark"] .st-done { color: #5fd38a; }

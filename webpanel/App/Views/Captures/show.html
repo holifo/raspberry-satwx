@@ -74,6 +74,41 @@
 {% endif %}
 {% if not geo %}{% include "Captures/legend.html" with {have: capture.enhancements|join('|')|lower} %}{% endif %}
 
+{# before/after slider (v1.4.0, assets/js/compare.js): two pictures of this pass on top of each
+   other, a handle dragged across shows one or the other. Only the satellite pictures, not the
+   graphs or the map projections (their shapes differ). Pictures load when it is opened. #}
+{% set cmp = [] %}
+{% for enhancement in capture.enhancements %}
+  {% set key = enhancement|trim('-', side='left')|split('.')|slice(0, -1)|join('.') %}
+  {% if key ends with '_corrected' and 'website' not in key %}
+    {% set cmp = cmp|merge([{'url': '/images/' ~ capture.image_path ~ enhancement,
+                             'name': names[key]|default(key|replace({'_corrected': '', '_': ' '})|replace({'.9 um ': '.9 µm ', 'um ': 'µm '}))}]) %}
+  {% endif %}
+{% endfor %}
+{% if cmp|length >= 2 %}
+<details class="cmp" id="cmp" data-images="{{ cmp|json_encode|e('html_attr') }}">
+  <summary><i class="fas fa-columns" aria-hidden="true"></i> {{ lang['cmp_title']|default('Compare two pictures') }}
+    <span class="cmp-sub">{{ lang['cmp_sub']|default('drag across to see one or the other') }}</span></summary>
+  <div class="cmp-body">
+    <div class="cmp-pick">
+      <label><span class="cmp-side">&#9664;</span>
+        <select class="custom-select custom-select-sm" id="cmp-a" aria-label="{{ lang['cmp_left']|default('Left picture') }}"></select></label>
+      <button type="button" class="cmp-swap" id="cmp-swap" title="{{ lang['cmp_swap']|default('Swap') }}" aria-label="{{ lang['cmp_swap']|default('Swap') }}"><i class="fas fa-exchange-alt" aria-hidden="true"></i></button>
+      <label><select class="custom-select custom-select-sm" id="cmp-b" aria-label="{{ lang['cmp_right']|default('Right picture') }}"></select>
+        <span class="cmp-side">&#9654;</span></label>
+    </div>
+    <div class="cmp-stage" id="cmp-stage">
+      <img class="cmp-b" id="cmp-img-b" alt="">
+      <img class="cmp-a" id="cmp-img-a" alt="">
+      <span class="cmp-line" aria-hidden="true"><span class="cmp-knob"><i class="fas fa-arrows-alt-h"></i></span></span>
+      <span class="cmp-tag cmp-tag-a" id="cmp-tag-a"></span><span class="cmp-tag cmp-tag-b" id="cmp-tag-b"></span>
+      <input type="range" class="cmp-range" id="cmp-range" min="0" max="100" step="0.1" value="50"
+             aria-label="{{ lang['cmp_title']|default('Compare two pictures') }}">
+    </div>
+  </div>
+</details>
+{% endif %}
+
 <div class="cap-grid" data-viewer>
   {% for enhancement in capture.enhancements %}
     {% set key = enhancement|trim('-', side='left')|split('.')|slice(0, -1)|join('.') %}
@@ -95,4 +130,5 @@
 
 {% block js_includes %}
   <script src="{{ asset('/assets/js/viewer.js') }}"></script>
+  <script src="{{ asset('/assets/js/compare.js') }}"></script>
 {% endblock %}

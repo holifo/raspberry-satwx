@@ -20,6 +20,9 @@
   --pl-card: #ffffff;
   --pl-img: #0a1220;     /* backdrop behind satellite images */
   --rec: #e5484d;
+  --brand: #2563c9;      /* the site's one accent (v1.4.0): links, buttons, active tabs, focus */
+  --brand-soft: #e3ecfb;
+  --shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 1px 3px rgba(16, 24, 40, .06);
 }
 
 /* ---- page head (same as the Passes station bar) ---- */
@@ -357,3 +360,61 @@ a.cap-card.sat-geo:hover { border-color: var(--geo); }
 .geo-note { background: var(--geo-bg); color: var(--geo-text); }
 .ov-geo { fill: var(--geo); opacity: .7; }
 .geo-status .sat-dot { margin-inline-end: 2px; }
+
+/* quality strip along the bottom of a capture card's picture (v1.4.0): its length is the
+   pass's quality, its colour the same good / fair / poor as the numbers */
+.q-strip { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(255, 255, 255, .14); }
+.q-strip > span { display: block; height: 100%; border-radius: 0 2px 2px 0; }
+.q-strip.q-good > span { background: #2fbf71; }
+.q-strip.q-fair > span { background: #f0b429; }
+.q-strip.q-poor > span { background: #e5484d; }
+.cap-grid.mini .q-strip { height: 3px; }
+
+/* before/after slider on a capture's page (v1.4.0, assets/js/compare.js) */
+.cmp { margin: 0 0 14px; border: 1px solid var(--pl-line); border-radius: 12px; background: var(--pl-card); }
+.cmp > summary { cursor: pointer; padding: 10px 14px; font-weight: 600; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.cmp > summary i { color: var(--pl-dim); }
+.cmp-sub { color: var(--pl-dim); font-weight: 400; font-size: .85rem; }
+.cmp-body { padding: 0 14px 14px; }
+.cmp-pick { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.cmp-pick label { display: flex; align-items: center; gap: 6px; margin: 0; }
+.cmp-pick select { width: auto; max-width: 42vw; }
+.cmp-side { color: var(--pl-dim); font-size: .8rem; }
+.cmp-swap { border: 1px solid var(--pl-line); background: var(--pl-card); color: inherit; border-radius: 6px; padding: 3px 9px; }
+.cmp-swap:hover { background: var(--pl-hover); }
+.cmp-stage { --x: 50%; position: relative; width: fit-content; max-width: 100%; margin: 0 auto; border-radius: 8px;
+  overflow: hidden; background: var(--pl-img); user-select: none; touch-action: pan-y; }
+.cmp-stage img { display: block; max-width: 100%; max-height: 78vh; }
+.cmp-stage img.cmp-b { min-width: 240px; min-height: 160px; }
+.cmp-stage img.cmp-a { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; max-height: none;
+  clip-path: inset(0 calc(100% - var(--x)) 0 0); }
+.cmp-line { position: absolute; top: 0; bottom: 0; left: var(--x); width: 2px; margin-left: -1px; background: #fff;
+  box-shadow: 0 0 6px rgba(0, 0, 0, .6); pointer-events: none; }
+.cmp-knob { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 34px; height: 34px; border-radius: 50%;
+  background: #fff; color: #0b1220; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 6px rgba(0, 0, 0, .5); }
+.cmp-tag { position: absolute; top: 8px; font-size: .75rem; font-weight: 600; color: #fff; background: rgba(5, 10, 20, .65);
+  padding: 2px 8px; border-radius: 999px; pointer-events: none; max-width: 45%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cmp-tag-a { left: 8px; } .cmp-tag-b { right: 8px; }
+.cmp-range { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
+.cmp-range:focus-visible + .cmp-line, .cmp-stage:focus-within .cmp-knob { outline: 2px solid var(--geo); }
+
+/* ---- one accent for the whole site (v1.4.0): --brand instead of Bootstrap's default blue, cards
+   with a soft shadow in light mode, slightly larger page titles ---- */
+a { color: var(--brand); }
+a:hover { color: #1b4d9f; }
+.btn-primary, .btn-primary:disabled { background-color: var(--brand); border-color: var(--brand); }
+.btn-primary:hover, .btn-primary:focus, .btn-primary:not(:disabled):not(.disabled):active {
+  background-color: #1d55b3; border-color: #1d55b3; }
+.btn-outline-primary { color: var(--brand); border-color: var(--brand); }
+.btn-outline-primary:hover, .btn-outline-primary:not(:disabled):not(.disabled):active { background-color: var(--brand); border-color: var(--brand); }
+.btn:focus, .btn.focus, .form-control:focus, .custom-select:focus, .btn-primary:focus {
+  box-shadow: 0 0 0 .2rem var(--brand-soft); }
+.form-control:focus, .custom-select:focus { border-color: var(--brand); }
+input[type="checkbox"], input[type="radio"], input[type="range"], progress { accent-color: var(--brand); }
+:focus-visible { outline-color: var(--brand); }
+.subnav a.active { border-bottom-color: var(--brand); }
+.page-title { font-size: 1.3rem; letter-spacing: -.005em; }
+.hm-card, .cap-card, .cap-ov, .pass-tl, .cmp, .img-legend .lg-box, .daily-about dl { box-shadow: var(--shadow); }
+a.cap-card:hover { box-shadow: 0 4px 14px rgba(16, 24, 40, .10); }
+html[data-theme="dark"] a.cap-card:hover { box-shadow: none; }
+html[data-theme="dark"] .btn-primary:hover, html[data-theme="dark"] .btn-primary:focus { background-color: #3f86ec; border-color: #3f86ec; }
