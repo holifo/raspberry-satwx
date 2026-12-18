@@ -17,7 +17,7 @@ class Changelog {
     $cur = null;
     foreach (preg_split('/\r?\n/', (string) file_get_contents($f)) as $line) {
       if (preg_match('/^# /', $line) && $cur !== null) { break; }          # "# Before the rename"
-      if (preg_match('/^## Raspberry-(?:Downlink|LRPT) v([0-9][0-9.]*)\s*(?:\(([0-9-]+)\))?/', $line, $m)) {
+      if (preg_match('/^## Raspberry-(?:SatWX|LRPT) v([0-9][0-9.]*)\s*(?:\(([0-9-]+)\))?/', $line, $m)) {
         if ($cur !== null) { $out[] = $cur; }
         if (count($out) >= self::MAX) { $cur = null; break; }
         $cur = array('version' => $m[1], 'date' => $m[2] ?? '', 'lines' => array());

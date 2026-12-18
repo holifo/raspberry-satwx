@@ -69,6 +69,10 @@ PC switch-mode power supplies, or nearly anything else. **Admin > Band scan** lo
 geostationary L-band, the whole VHF range, FM broadcast or a range you set ([how](band_scan.md)). It never runs over a scheduled pass:
 a pass that starts stops it, and the partial scan is still drawn.
 
+[Reading a Meteor-band scan](band_scan.md#reading-a-meteor-band-scan) explains the usual lines and how to find
+where steady ones come from. Two dongles on one antenna through a plain SMA Y cable are a common cause:
+see [one antenna, two dongles](hardware.md#one-antenna-two-dongles).
+
 # Schedule
 
 This project uses [crontab](https://crontab.guru/) to schedule pass collections. To view the schedule of the scheduler,

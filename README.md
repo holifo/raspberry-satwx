@@ -135,7 +135,7 @@ elevation), a sky track and an elevation/azimuth graph.
 |---|---|---|
 | **Computer** | Raspberry Pi 4 or 5, or a 64-bit Debian PC | Raspberry Pi OS **Bookworm** or **Trixie**, 64-bit. Both have a ready SatDump package ([Trixie](docs/trixie.md)) |
 | **Receiver** | An RTL-SDR, Airspy, HackRF, SDRplay or MiriSDR, or an RTL-SDR on another computer through `rtl_tcp` | The install sets up its drivers ([receivers](docs/receivers.md)) |
-| **Antenna** | A 137 MHz antenna such as a QFH or V-dipole | The About > Antennas tab calculates one and prints a build sheet ([hardware](docs/hardware.md)) |
+| **Antenna** | A 137 MHz antenna such as a QFH or V-dipole | The About > Antennas tab calculates one and prints a build sheet. To share it with another dongle, use an LNA and a proper splitter, not a Y cable ([hardware](docs/hardware.md#one-antenna-two-dongles)) |
 | **Geostationary** *(optional)* | A 60 cm-1 m dish with a 1.7 GHz LNA and a receiver of its own | ([geostationary](docs/geostationary.md)) |
 
 ```bash
@@ -222,7 +222,7 @@ split), with its Meteor and dish captures moved over. See [two projects](docs/tw
 
 **The Admin panel** (`/admin/passes`, behind a sign-in)
 - **Passes** and **Captures** to delete, the Meteor switch, and **Settings**: every station setting, in tabs by section ([how](docs/admin_settings.md)).
-- **Band scan:** a waterfall and spectrum of five bands or a range you set ([how](docs/band_scan.md)).
+- **Band scan:** a waterfall and spectrum of four bands or a range you set, with a guide to the lines it shows ([how](docs/band_scan.md)).
 - **Reception:** PPM, best gain, a horizon map, a self-test of each RTL-SDR and a gain sweep that
   suggests each receiver's gain ([gain](docs/gain.md)).
 - **Analytics:** page views per day and hour, pages, countries on a world map, counted on the Pi.

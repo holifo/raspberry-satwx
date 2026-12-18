@@ -38,6 +38,21 @@ recording). It appears after the first sweeps; tap it to open it full size.
 
 The newest 20 scans are kept. **Delete** removes one at once.
 
+## Reading a Meteor-band scan
+
+| What you see | Usually |
+|---|---|
+| One line in the exact middle of the band | The RTL-SDR's own DC spike at its tuning centre. Harmless. |
+| A wide signal at 137.1 or 137.9 MHz during a pass, with a slow slant | The satellite, Doppler-shifted. |
+| Bursts at 136.975 MHz | Aircraft data (VDL Mode 2). Real, harmless unless very strong. |
+| Several thin, steady lines at the same strength, from start to end | Spurs made nearby: the dongle, the Pi or its power supply, a USB hub, LED drivers, another dongle on the same antenna ([one antenna, two dongles](hardware.md#one-antenna-two-dongles)), or overload at a high gain. |
+| A thin line across the whole width | A burst of impulse noise (something switching on or off). |
+
+To find where steady lines come from, scan 2 minutes at a time and change one thing each time:
+antenna unplugged (lines still there = made locally), gain about 30 dB (lines that drop by far more
+than the gain step = overload), the dongle on a 1-2 m USB extension with a ferrite and another power
+supply, the second dongle or Y cable removed, nearby devices off one at a time.
+
 ## Rules
 
 - One scan at a time.

@@ -50,7 +50,8 @@ Both projects run as the same user and meet in `~/.ground-station`:
 - `holds/<pid>`: a Raspberry-Downlink recording on Raspberry-SatWX's dongle.
 
 With two dongles there is nothing to share: one for the Meteors (and the dish, if any, on a third),
-one for Raspberry-Downlink. When Raspberry-Downlink is set to borrow the Meteor dongle and antenna
+one for Raspberry-Downlink. Give each its own antenna, or share one through an LNA and a proper
+splitter, not a plain Y cable ([why](hardware.md#one-antenna-two-dongles)). When Raspberry-Downlink is set to borrow the Meteor dongle and antenna
 between Meteor passes, its recording is cut short or skipped before a Meteor pass, and a Meteor pass
 that starts stops it (Meteor passes come first, as they always did). Raspberry-SatWX's Live log and
 settings show Raspberry-Downlink's dongle as "Raspberry-Downlink".

@@ -42,3 +42,28 @@ QFH building guides: [John Coppens' QFH calculator](http://jcoppens.com/ant/qfh/
 - An **FM notch filter** helps near FM broadcast transmitters. **Admin > Band scan** shows
   what is around ([band scan](band_scan.md)).
 - Low-loss coax (RG-6, LMR-240 or better) for runs over a few metres.
+
+## One antenna, two dongles
+
+Don't join two dongles to one antenna with a plain SMA **Y cable** or T piece:
+
+- **The dongles hear each other.** An RTL-SDR leaks its own oscillator and clock harmonics back out
+  of its antenna socket. Through a Y they go straight into the other dongle, and show up in its band
+  as steady, equally strong lines, often evenly spaced. One inside the Meteor signal (137.84-137.96
+  MHz) is enough to spoil the decode.
+- **It is not a splitter.** Each dongle sees about 25 Ω instead of 50 Ω: reflections and 3-6 dB
+  lost, which a QFH without an LNA can't spare.
+- **DC goes everywhere.** A bias tee on one dongle feeds the other dongle's input too, and a QFH or
+  J-pole is a DC short.
+
+Use instead:
+
+1. A **wideband LNA at the antenna** (it makes up for the splitter's loss; a 137 MHz SAW-filtered
+   one would cut off the other dongle's bands).
+2. A proper **2-way splitter** (a power divider with about 20 dB isolation between its outputs), so
+   neither dongle reaches the other.
+3. Bias tee power from **one** dongle only, through the splitter's DC-pass port, or a separate
+   power injector.
+
+To check whether a Y is the trouble: unplug the second branch and run the same Meteor-band scan
+(**Admin > Band scan**). Lines that go away came from the other dongle.

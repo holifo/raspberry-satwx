@@ -2,6 +2,14 @@
 
 All notable changes to Raspberry-SatWX. Releases are `## Raspberry-SatWX vX (date)`.
 
+## Raspberry-SatWX v1.3.2 (2026-12-18)
+
+- **Fixed:** About > Changes listed no releases: it still looked for the old project's headings.
+- **Docs:** [hardware](docs/hardware.md#one-antenna-two-dongles) explains why two dongles on one
+  antenna through a plain SMA Y cable hear each other (steady lines in the Meteor band) and what to
+  use instead; [band scan](docs/band_scan.md#reading-a-meteor-band-scan) has a guide to the usual
+  lines in a Meteor-band scan and a one-change-at-a-time way to find their source.
+
 ## Raspberry-SatWX v1.3.1 (2026-12-17)
 
 - **Fixed:** Admin > Reception's self-test and gain sweep, and Admin > Band scan, said "No RTL-SDR
