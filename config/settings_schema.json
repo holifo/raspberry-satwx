@@ -260,6 +260,9 @@
     "discord_alerts": {
       "type": "boolean"
     },
+    "discord_weekly": {
+      "type": "boolean"
+    },
     "prune_disk_percent": {
       "type": "integer",
       "minimum": 0,
@@ -348,6 +351,9 @@
       "type": "boolean"
     },
     "capitals_map": {
+      "type": "boolean"
+    },
+    "geo_exports": {
       "type": "boolean"
     },
     "capitals_map_area": {
@@ -553,6 +559,7 @@
     "backup_keep",
     "backup_images_days",
     "discord_alerts",
+    "discord_weekly",
     "prune_disk_percent",
     "maintenance_reboot",
     "maintenance_hour",
@@ -605,6 +612,7 @@
     "channel_products",
     "capitals_map",
     "capitals_map_area",
-    "capitals_map_style"
+    "capitals_map_style",
+    "geo_exports"
   ]
 }

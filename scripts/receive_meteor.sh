@@ -141,6 +141,24 @@ case "$receiver" in
 esac
 [ "$receiver" == "rtlsdr" ] || [ "$receiver" == "rtltcp" ] || FREQ_OFFSET=""
 
+# the Meteors' RTL-SDR must be connected (v1.6.0): a setting naming a dongle that isn't plugged in
+# made SatDump stop at once ("Could not find a handler for source type : rtlsdr"). With exactly one
+# other dongle there (not Raspberry-Downlink's), the pass uses it; with none, the pass is skipped
+# with the reason "no_sdr" and the Home tab says so (alerts.py).
+if [ "$receiver" == "rtlsdr" ]; then
+  read -r chk_idx chk_serial chk_state < <(python3 "$SCRIPTS_DIR/tools/rtlsdr_list.py" meteor \
+    "$SDR_DEVICE_ID" "${USE_DEVICE_STRING:-false}" "$(downlink_dongle)" 2>/dev/null)
+  case "$chk_state" in
+    fallback)
+      log "The Meteor RTL-SDR '$SDR_DEVICE_ID' is not connected: using the only other one, serial $chk_serial (#$chk_idx). Pick it in Admin > Settings" "WARN"
+      if [[ "$USE_DEVICE_STRING" == "true" ]]; then SDR_DEVICE_ID=$chk_serial; else SDR_DEVICE_ID=$chk_idx; fi ;;
+    none)
+      log "No RTL-SDR for the Meteors: '$SDR_DEVICE_ID' is not connected and there is no other one to use. Pass skipped" "ERROR"
+      $SQLITE3 $DB_FILE "UPDATE predict_passes SET fail_reason = 'no_sdr', fail_detail = '' WHERE pass_start = $EPOCH_START;" >> $SATWX_LOG 2>&1
+      exit 1 ;;
+  esac
+fi
+
 if [[ "$USE_DEVICE_STRING" == "true" ]]; then
   sdr_id_option="--source_id"
   if [ "$receiver" == "rtlsdr" ]; then
@@ -312,7 +330,7 @@ CADU_FILE="$WORK_DIR/meteor_m2-x_lrpt${mode}.cadu"
 cadu_bytes=$(stat -c %s "$CADU_FILE" 2>/dev/null || echo 0)   # before the recording is moved away
 
 # the pass's signal numbers (written by spectrogram.py render): quality, peak / mean SNR, lock time
-q_quality=NULL; q_snr_peak=NULL; q_snr_avg=NULL; q_locked=NULL; q_offset=NULL; q_sky=NULL
+q_quality=NULL; q_snr_peak=NULL; q_snr_avg=NULL; q_locked=NULL; q_offset=NULL; q_sky=NULL; q_spurs=NULL
 SPECTRO_STATS="${SPECTRO_DATA%.npz}.json"
 if [ -s "$SPECTRO_STATS" ]; then
   read -r q_quality q_snr_peak q_snr_avg q_locked q_offset < <(python3 -c '
@@ -326,6 +344,17 @@ s = json.load(open(sys.argv[1])).get("sky")
 t = json.dumps(s, separators=(",", ":")) if s else ""
 print("\x27" + t + "\x27" if re.fullmatch(r"[\[\]0-9,-]+", t) else "NULL")' "$SPECTRO_STATS" 2>/dev/null || echo NULL)
   log "Signal: quality ${q_quality} %, peak SNR ${q_snr_peak} dB, decoder locked ${q_locked} s$([ "$q_offset" != NULL ] && echo ", frequency error ${q_offset} Hz after Doppler")" "INFO"
+  # steady lines heard during the pass (v1.6.0, spectrogram.py find_spurs): kept with the pass, logged
+  q_spurs=$(python3 -c '
+import json, sys, re
+s = json.load(open(sys.argv[1])).get("spurs")
+t = json.dumps(s, separators=(",", ":")) if s is not None else ""
+print("\x27" + t + "\x27" if re.fullmatch(r"[\[\]0-9.,-]+", t) else "NULL")' "$SPECTRO_STATS" 2>/dev/null || echo NULL)
+  spur_text=$(python3 -c '
+import json, sys
+s = json.load(open(sys.argv[1])).get("spurs") or []
+print("; ".join("%.3f MHz +%.0f dB%s" % (m, db, " (inside the signal)" if inside else "") for m, db, pct, inside in s[:6]))' "$SPECTRO_STATS" 2>/dev/null)
+  [ -n "$spur_text" ] && log "Steady lines (interference) during the pass: $spur_text" "WARN"
 fi
 
 # the channels the pass sent (SatDump writes a raw MSU-MR-N.png per channel received)
@@ -340,7 +369,7 @@ rain_images "MSU-MR (Filled)" "$daylight" "$([ -n "$FLIP" ] && echo true || echo
 # snow and ice, cloud phase, vegetation and a sharper natural colour from the channels sent
 channel_products "MSU-MR (Filled)" "$([ -n "$FLIP" ] && echo true || echo false)"
 # the pass on the station's area with the capitals in green
-capitals_map "MSU-MR (Filled)" "$daylight" "$EPOCH_START"
+capitals_map "MSU-MR (Filled)" "$daylight" "$EPOCH_START" "$IMAGE_FILE_BASE" "$SAT_NAME"
 find "MSU-MR (Filled)/" -type f ! -name "*projected*" ! -name "*corrected*" -delete
 
 log "Deleting SatDump projected composites which have been generated, but the channels aren't broadcast" "INFO"
@@ -536,8 +565,8 @@ if [ -n "$(find "$(dirname "$IMAGE_FILE_BASE")" -maxdepth 1 -type f -name "${FIL
 
   # insert or replace in case there was already an insert due to the spectrogram creation
   img_count=$(find "$(dirname "$IMAGE_FILE_BASE")" -maxdepth 1 -type f -name "${FILENAME_BASE}-*.jpg" ! -name "*-polar-*" ! -name "*-spectrogram*" | wc -l)
-  $SQLITE3 $DB_FILE "INSERT OR REPLACE INTO decoded_passes (pass_start, file_path, daylight_pass, sat_type, img_count, decoded, has_spectrogram, has_polar_az_el, has_polar_direction, gain, quality, snr_peak, snr_avg, locked_s, freq_offset, ppm, sky) \
-                                      VALUES ($EPOCH_START, \"$PASS_REL\", $daylight, 0, $img_count, 1, $spectrogram, $polar_az_el, $polar_direction, $GAIN, $q_quality, $q_snr_peak, $q_snr_avg, $q_locked, $q_offset, ${FREQ_OFFSET:-0}, $q_sky);" >> $SATWX_LOG 2>&1
+  $SQLITE3 $DB_FILE "INSERT OR REPLACE INTO decoded_passes (pass_start, file_path, daylight_pass, sat_type, img_count, decoded, has_spectrogram, has_polar_az_el, has_polar_direction, gain, quality, snr_peak, snr_avg, locked_s, freq_offset, ppm, sky, spurs) \
+                                      VALUES ($EPOCH_START, \"$PASS_REL\", $daylight, 0, $img_count, 1, $spectrogram, $polar_az_el, $polar_direction, $GAIN, $q_quality, $q_snr_peak, $q_snr_avg, $q_locked, $q_offset, ${FREQ_OFFSET:-0}, $q_sky, $q_spurs);" >> $SATWX_LOG 2>&1
 
   pass_id=$($SQLITE3 $DB_FILE "SELECT id FROM decoded_passes ORDER BY id DESC LIMIT 1;")
   $SQLITE3 $DB_FILE "UPDATE predict_passes \
@@ -584,8 +613,8 @@ else
   if [ -f "${IMAGE_FILE_BASE}-spectrogram.png" ]; then
     polar_graphs
     "${IMAGE_PROC_DIR}/thumbnail.sh" 300 "${IMAGE_FILE_BASE}-spectrogram.png" "${IMAGE_THUMB_BASE}-website-thumbnail.jpg" >> $SATWX_LOG 2>&1
-    $SQLITE3 $DB_FILE "INSERT OR REPLACE INTO decoded_passes (pass_start, file_path, daylight_pass, sat_type, img_count, decoded, has_spectrogram, has_polar_az_el, has_polar_direction, gain, quality, snr_peak, snr_avg, locked_s, freq_offset, ppm, sky) \
-                       VALUES ($EPOCH_START, \"$PASS_REL\", $daylight, 0, 0, 0, 1, $polar_az_el, $polar_direction, $GAIN, $q_quality, $q_snr_peak, $q_snr_avg, $q_locked, $q_offset, ${FREQ_OFFSET:-0}, $q_sky);" >> $SATWX_LOG 2>&1
+    $SQLITE3 $DB_FILE "INSERT OR REPLACE INTO decoded_passes (pass_start, file_path, daylight_pass, sat_type, img_count, decoded, has_spectrogram, has_polar_az_el, has_polar_direction, gain, quality, snr_peak, snr_avg, locked_s, freq_offset, ppm, sky, spurs) \
+                       VALUES ($EPOCH_START, \"$PASS_REL\", $daylight, 0, 0, 0, 1, $polar_az_el, $polar_direction, $GAIN, $q_quality, $q_snr_peak, $q_snr_avg, $q_locked, $q_offset, ${FREQ_OFFSET:-0}, $q_sky, $q_spurs);" >> $SATWX_LOG 2>&1
     log "Pass kept on the site with its spectrogram (no images)" "INFO"
   fi
 fi

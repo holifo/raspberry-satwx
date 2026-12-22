@@ -73,6 +73,29 @@ a pass that starts stops it, and the partial scan is still drawn.
 where steady ones come from. Two dongles on one antenna through a plain SMA Y cable are a common cause:
 see [one antenna, two dongles](hardware.md#one-antenna-two-dongles).
 
+**Each pass is checked too** (v1.6.0): the spectrum recorded during every Meteor pass is searched
+for narrow lines that stay on one frequency for most of the pass. The capture page lists them under
+**Steady lines heard** (red when one sits inside the signal, 137.84–137.96 MHz), the one-line
+diagnosis at the top of the page says when one probably spoiled the pass, and **Admin > Reception >
+Interference** sums them up over the last 30 days: a line heard on most passes comes from the
+station itself.
+
+# Why a pass went wrong
+
+Since v1.6.0 every capture page starts with one line that says what most likely happened, from the
+numbers the station measured: no data from the receiver, a night pass (the daylight channels are
+dark), interference inside the signal, many steady lines at a high gain (overload), a low pass, no
+signal at all on a high pass (antenna or cable), a weak signal, gaps, or a good pass.
+
+# The RTL-SDR in the settings is not plugged in
+
+Before each Meteor pass the station checks that the RTL-SDR named in Admin > Settings is
+connected (v1.6.0). When it isn't but exactly one other RTL-SDR is (not Raspberry-Downlink's), the
+pass uses that one and the log says so with a WARN; set the right serial to make it go away. With
+none to use, the pass is skipped, the Passes page says "No receiver", and the Home tab (and
+Discord, with alerts on) says so. `python3 scripts/tools/rtlsdr_list.py` lists the dongles with
+their serials.
+
 # Schedule
 
 This project uses [crontab](https://crontab.guru/) to schedule pass collections. To view the schedule of the scheduler,
@@ -86,6 +109,10 @@ respective job ID. You can get specific details about the job (such as the comma
 start time of the pass.
 
 `atrm <job_id>` will remove a pass.
+
+When no Meteor pass is scheduled for the next 18 hours, or the orbits are old, the alerts check
+(every 10 minutes) runs `schedule.sh` again by itself, at most once every 6 hours (v1.6.0), and
+says so in the log.
 
 # Setting Gain
 

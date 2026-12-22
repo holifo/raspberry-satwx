@@ -2,6 +2,37 @@
 
 All notable changes to Raspberry-SatWX. Releases are `## Raspberry-SatWX vX (date)`.
 
+## Raspberry-SatWX v1.6.0 (2026-12-22)
+
+### Added
+- **Why a pass went wrong:** each capture page starts with one line saying what most likely
+  happened, from what the station measured: no data from the receiver, a night pass, interference
+  inside the signal, overload at a high gain, a low pass, no signal on a high pass (antenna or
+  cable), a weak signal, gaps, or a good pass.
+- **Interference finder:** the spectrum of every Meteor pass is searched for narrow lines that stay
+  on one frequency (the dongle, the Pi, a USB hub, a second dongle on the antenna). The capture page
+  lists them (red when inside the signal), the log warns, and **Admin > Reception > Interference**
+  sums them up over the last 30 days.
+- **Receiver check before each pass:** when the RTL-SDR named in the settings isn't plugged in but
+  exactly one other is (not Raspberry-Downlink's), the pass uses it and the log warns; with none the
+  pass is skipped as "No receiver". The Home tab and the Discord alerts say so too.
+- **Schedule watchdog:** when no Meteor pass is scheduled for the next 18 hours, or the orbits are
+  old, the alerts check reschedules by itself (at most every 6 hours) and Home shows it.
+- **Map files:** every pass with a capitals map also comes as a GeoTIFF (latitude/longitude,
+  WGS 84) for QGIS and a KMZ for Google Earth, linked on its page (setting `geo_exports`).
+- **Best of** (`/best`): the three best Meteor passes of each of the last 12 weeks, by quality.
+- **Feed** (`/feed`): the newest captures as an Atom feed with their pictures, found by feed
+  readers from any page.
+- **Weekly Discord summary** on Monday mornings: passes, how many made pictures, the average
+  quality and the week's best picture (setting `discord_weekly`; `scripts/weekly_summary.sh --print`
+  shows it).
+- **Automatic tests** (`scripts/dev/unit_tests.py`, run with the syntax checks): every call of
+  `rtlsdr_list.py` has a number of arguments it accepts, every setting is on Admin > Settings, the
+  changelog is read, and the new interference finder and diagnosis work.
+
+### Changed
+- The README screenshots come from a real METEOR-M2 3 pass over the Mediterranean (21/12/2026).
+
 ## Raspberry-SatWX v1.5.0 (2026-12-18)
 
 ### Added

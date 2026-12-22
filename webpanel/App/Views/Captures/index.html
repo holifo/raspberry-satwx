@@ -14,6 +14,7 @@
 {% set fail_text = {
   'receiver': lang['fail_receiver']|default('Receiver problem: SatDump stopped early'),
   'no_samples': lang['fail_no_samples']|default('Receiver problem: no samples from the SDR (unplug and replug it, or reboot)'),
+  'no_sdr': lang['fail_no_sdr']|default('No receiver: the RTL-SDR set for the Meteors is not connected'),
   'no_signal': lang['fail_no_signal']|default('No signal heard'),
   'no_lock': lang['fail_no_lock']|default('Signal too weak to decode'),
   'too_short': lang['fail_too_short']|default('Decoded too briefly for a picture'),
@@ -24,6 +25,8 @@
 
 <div class="page-head">
   <h1 class="page-title">{{ lang['captures'] }}</h1>
+  <span class="best-links"><a class="page-sub best-link" href="/best"><i class="fas fa-star"></i> {{ lang['best']|default('Best of') }}</a>
+  <a class="page-sub best-link" href="/feed" title="{{ lang['feed_title']|default('Captures as a feed (Atom), for feed readers') }}"><i class="fas fa-rss"></i> {{ lang['feed']|default('Feed') }}</a></span>
   {% if page_count > 1 %}<div class="page-meta">{{ lang['page'] }} {{ cur_page }} {{ lang['of'] }} {{ page_count }}</div>{% endif %}
 </div>
 {% include "geo_status.html" %}

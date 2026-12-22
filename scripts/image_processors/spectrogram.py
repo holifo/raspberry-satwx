@@ -316,7 +316,8 @@ def render(data_file, out_file, sat_name, tle_file, lat, lon, min_elev):
   el = elevation(tle_file, sat_name, lat, lon, t)
   write_stats(data_file, t, snr, dlock, el, min_elev,
               freq_offset(tle_file, sat_name, lat, lon, t, pll, dlock, fmhz),
-              sky_track(tle_file, sat_name, lat, lon, t, snr, dlock))
+              sky_track(tle_file, sat_name, lat, lon, t, snr, dlock),
+              find_spurs(fft, fs, fmhz))
   if el is not None:
     ex = bx.twinx()
     ex.plot(local, el, color='#9fd3ff', linewidth=1, linestyle=(0, (2, 2)), alpha=0.8)
@@ -403,7 +404,60 @@ def sky_track(tle_file, sat_name, lat, lon, t, snr, dlock, step=10):
     return None
 
 
-def write_stats(data_file, t, snr, dlock, el, min_elev, offset_hz=None, sky=None):
+# the LRPT signal's half width around the tuned frequency (72 ksym/s QPSK, ~120 kHz wide)
+LRPT_HALF_HZ = 60e3
+
+
+def find_spurs(fft, fs, fmhz, max_n=12):
+  """Steady narrow lines in the pass's spectrum (v1.6.0, the interference finder): carriers made
+  by the dongle, the Pi, its power supply or another dongle on the same antenna, or overload
+  products. A satellite's signal is wide and slides with the Doppler shift; a spur is narrow
+  (under ~3 kHz), stays on its frequency and is there for most of the pass. Returns
+  [[MHz, dB above the noise around it, % of the rows present, 1 if inside the LRPT signal], …],
+  strongest first. The RTL-SDR's own DC spike at the tuned frequency is left out."""
+  try:
+    fft = np.asarray(fft, dtype=float)
+    if fft.ndim != 2 or len(fft) < 20:
+      return []
+    nbin = fft.shape[1]
+    hz = fs / nbin
+    off = (np.arange(nbin) - nbin / 2) * hz
+    med = np.median(fft, axis=0)
+    # the noise floor around each point: a running median over ~25 kHz
+    w = max(11, int(25e3 / hz) | 1)
+    pad = np.pad(med, w // 2, mode='edge')
+    floor = np.array([np.median(pad[i:i + w]) for i in range(0, nbin, 1)]) if nbin <= 8192 else med
+    excess = med - floor
+    cand = excess >= 6.0
+    cand &= np.abs(off) > max(750.0, 3 * hz)                # not the DC spike
+    out = []
+    i = 0
+    rows_floor = None
+    while i < nbin:
+      if not cand[i]:
+        i += 1
+        continue
+      j = i
+      while j + 1 < nbin and cand[j + 1]:
+        j += 1
+      width = (j - i + 1) * hz
+      if width <= 3000:
+        k = i + int(np.argmax(excess[i:j + 1]))
+        if rows_floor is None:
+          rows_floor = np.median(fft, axis=1)
+        present = float(np.mean(fft[:, k] - rows_floor >= 4.0)) * 100
+        if present >= 70:
+          out.append([round(float(fmhz + off[k] / 1e6), 4), round(float(excess[k]), 1), int(round(present)),
+                      1 if abs(off[k]) <= LRPT_HALF_HZ else 0])
+      i = j + 1
+    out.sort(key=lambda r: -r[1])
+    return out[:max_n]
+  except Exception as e:                                  # never stop the picture for it
+    print('Spurs not looked for: %s' % e)
+    return []
+
+
+def write_stats(data_file, t, snr, dlock, el, min_elev, offset_hz=None, sky=None, spurs=None):
   """The pass's numbers for the web panel, next to the data file (<data>.json): seconds recorded,
   seconds the decoder was locked, peak SNR, mean SNR while locked, and the quality: the share of
   the time the satellite was above the minimum elevation that the decoder was locked (0-100).
@@ -431,6 +485,8 @@ def write_stats(data_file, t, snr, dlock, el, min_elev, offset_hz=None, sky=None
       stats['freq_offset'] = int(round(offset_hz))
     if sky:
       stats['sky'] = sky
+    if spurs is not None:
+      stats['spurs'] = spurs
     with open(data_file[:-4] + '.json' if data_file.endswith('.npz') else data_file + '.json', 'w') as f:
       json.dump(stats, f)
   except Exception as e:                                # the picture matters more

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{# /best (v1.6.0, BestController): each week's best Meteor passes by quality, the best one large #}
+{% block body %}
+{% set sat_colours = {'METEOR-M2 3': 'm23', 'METEOR-M2 4': 'm24'} %}
+{% set df = constant('Config\\Config::PASSES_DATE_FORMAT') %}
+<div class="page-head">
+  <h1 class="page-title"><i class="fas fa-star best-star" aria-hidden="true"></i> {{ lang['best_page']|default('Best of the weeks') }}</h1>
+  <span class="page-sub">{{ lang['best_sub']|default('The best Meteor passes of each week, by quality') }}</span>
+</div>
+
+{% if weeks %}
+  {% for w in weeks %}
+  <section class="best-week">
+    <h2 class="best-wh">{{ (lang['best_week']|default('Week {n}'))|replace({'{n}': w.week}) }}
+      <small>{{ w.from|date('d/m') }}–{{ w.to|date(df) }} · {{ (lang['best_of']|default('{n} decoded'))|replace({'{n}': w.passes}) }}</small></h2>
+    <div class="best-grid n-{{ w.top|length }}">
+      {% for p in w.top %}
+      {% set col = sat_colours[p.sat_name]|default('m23') %}
+      {% set q = p.quality %}
+      <a class="best-card{{ loop.first ? ' is-top' : '' }}" href="/captures/listImages?pass_id={{ p.id }}">
+        <span class="best-img">
+          {% if p.image %}<img src="{{ loop.first ? p.image : (p.thumb ?: p.image) }}" alt="{{ p.sat_name }} {{ p.pass_start|date(df ~ ' H:i') }}" loading="lazy">{% endif %}
+          {% if loop.first %}<span class="best-rank"><i class="fas fa-trophy" aria-hidden="true"></i></span>{% endif %}
+        </span>
+        <span class="best-meta">
+          <span class="sat-chip sat-{{ col }}">{{ p.sat_name|replace({'METEOR-': ''}) }}</span>
+          <span class="best-when">{{ p.pass_start|weekday }} {{ p.pass_start|date(df ~ ' H:i') }}</span>
+          <span class="best-nums"><span class="q-val q-{{ q >= 70 ? 'good' : (q >= 40 ? 'fair' : 'poor') }}">{{ q }} %</span>
+            · {{ p.max_elev }}° · <i class="fas fa-{{ p.daylight_pass == 1 ? 'sun' : 'moon' }} dn" aria-hidden="true"></i></span>
+        </span>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+  {% endfor %}
+{% else %}
+  <p class="cap-note">{{ lang['best_none']|default('No decoded Meteor passes with a measured quality yet.') }}</p>
+{% endif %}
+{% endblock %}

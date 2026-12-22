@@ -93,6 +93,61 @@ class Capture extends \Lib\Model {
     return $out;
   }
 
+  # The full-size picture a pass's card thumbnail was made from (v1.6.0, shared by Home's picture
+  # and /best): receive_meteor.sh copies one thumb to -website-thumbnail.jpg, so the thumb with the
+  # same contents names it. [full image path or null, its readable name, the card thumbnail or null]
+  public static function cardPicture($rel) {
+    $card = Config::THUMB_PATH . '/' . $rel . '-website-thumbnail.jpg';
+    if (!is_file($card)) return [null, '', null];
+    $size = filesize($card); $sum = null;
+    foreach (glob(addcslashes(Config::THUMB_PATH . '/' . $rel, '*?[') . '-*.jpg') ?: [] as $t) {
+      if ($t === $card || filesize($t) !== $size) continue;
+      if ($sum === null) $sum = md5_file($card);
+      if (md5_file($t) !== $sum) continue;
+      $suffix = substr($t, strlen(Config::THUMB_PATH . '/' . $rel));
+      $full = Config::IMAGE_PATH . '/' . $rel . $suffix;
+      if (is_file($full)) {
+        $name = trim(str_replace(['-', '_', 'msu mr', 'rgb', 'corrected', '.jpg'], ' ', strtolower($suffix)));
+        return [$full, trim(preg_replace('/\s+/', ' ', $name)), $card];
+      }
+    }
+    return [null, '', $card];
+  }
+
+  # /best (v1.6.0): the best decoded Meteor passes of each week (ISO weeks, newest first), $per a
+  # week, by quality then elevation
+  public function bestByWeek($weeks = 12, $per = 3) {
+    $since = strtotime('monday this week') - ($weeks - 1) * 7 * 86400;
+    $q = $this->db_conn->query("SELECT decoded_passes.id, decoded_passes.pass_start, decoded_passes.file_path,
+                                       decoded_passes.daylight_pass, decoded_passes.quality, decoded_passes.img_count,
+                                       " . self::SAT_NAME . " AS sat_name, " . self::MAX_ELEV . " AS max_elev
+                                FROM decoded_passes LEFT JOIN predict_passes ON predict_passes.pass_start = decoded_passes.pass_start
+                                WHERE decoded_passes.sat_type < 2 AND IFNULL(decoded_passes.decoded, 1) = 1
+                                  AND decoded_passes.img_count > 0 AND decoded_passes.quality IS NOT NULL
+                                  AND decoded_passes.pass_start >= $since");
+    $weeksOut = [];
+    while ($q && ($r = $q->fetchArray(SQLITE3_ASSOC))) {
+      $k = date('o-W', (int) $r['pass_start']);
+      $weeksOut[$k][] = $r;
+    }
+    krsort($weeksOut);
+    $out = [];
+    foreach ($weeksOut as $k => $rows) {
+      usort($rows, function ($a, $b) { return [(int) $b['quality'], (int) $b['max_elev']] <=> [(int) $a['quality'], (int) $a['max_elev']]; });
+      $top = array_slice($rows, 0, $per);
+      foreach ($top as $i => $r) {
+        list($full, $name, $card) = self::cardPicture($r['file_path']);
+        $top[$i]['image'] = $full ?: $card;
+        $top[$i]['thumb'] = $card;
+        $top[$i]['image_name'] = $name;
+      }
+      list($y, $w) = explode('-', $k);
+      $mon = (new \DateTime())->setISODate((int) $y, (int) $w)->getTimestamp();
+      $out[] = ['week' => (int) $w, 'from' => $mon, 'to' => $mon + 6 * 86400, 'passes' => count($rows), 'top' => $top];
+    }
+    return $out;
+  }
+
   # the Meteor passes' average signal quality over the last $days days (null with none)
   public function averageQuality($days) {
     $since = time() - intval($days) * 86400;
@@ -244,6 +299,8 @@ class Capture extends \Lib\Model {
                                              decoded_passes.snr_avg,
                                              decoded_passes.locked_s,
                                              decoded_passes.channels,
+                                             decoded_passes.gain,
+                                             decoded_passes.spurs,
                                              decoded_passes.file_path,
                                              decoded_passes.sat_type,
                                              IFNULL(decoded_passes.decoded, 1) AS decoded,
@@ -270,6 +327,9 @@ class Capture extends \Lib\Model {
       if ($ch !== '') { $c = str_split($ch); sort($c); $ch = implode('', $c); }
     }
     $this->info['channel_list'] = $ch === '' ? [] : str_split($ch);
+    # the steady lines heard and one line on how the pass went (v1.6.0, Lib\Diagnose)
+    $this->info['spur_list'] = \Lib\Diagnose::spurs($this->info['spurs'] ?? '');
+    $this->info['diag'] = \Lib\Diagnose::pass($this->info);
   }
 
   # the decoded frames (.cadu) kept for this capture, if any: name, size in MB
@@ -281,6 +341,21 @@ class Capture extends \Lib\Model {
     $url = '/recordings/' . rawurlencode($base . '.cadu');
     if (is_file($file)) {
       $this->recording = ['name' => basename($file), 'url' => $url, 'size' => round(filesize($file) / 1048576, 1)];
+    }
+  }
+
+  # the pass's map files (v1.6.0, geo_export.py): GeoTIFF and KMZ, name, url, size in MB
+  public $exports = [];
+  public function getExports() {
+    $rel = (string) ($this->image_path ?? '');
+    if ($rel === '') return;
+    foreach (['tif' => 'GeoTIFF', 'kmz' => 'KMZ'] as $ext => $kind) {
+      $file = Config::IMAGE_PATH . '/' . $rel . '-geo.' . $ext;
+      if (is_file($file)) {
+        $this->exports[] = ['kind' => $kind, 'ext' => $ext, 'url' => '/images/' . $rel . '-geo.' . $ext,
+                            'size' => filesize($file) >= 104858 ? round(filesize($file) / 1048576, 1) . ' MB'
+                                                                 : max(1, round(filesize($file) / 1024)) . ' kB'];
+      }
     }
   }
 

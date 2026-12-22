@@ -32,7 +32,7 @@ set -u
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 OUT="${PWD}/webpanel-test-output"
 KEEP=0
-PAGES="/ /home /passes /passes?view=timeline /satellite /about /about#changes /about#antennas /captures?page_no=1 /captures/listImages?pass_id=1 /captures/listImages?pass_id=2 /captures/listImages?pass_id=5 /captures/listImages?pass_id=GEO_ID /daily /satellite/map /admin/passes /admin/captures?page_no=1 /admin/settings /admin/scan /admin/reception /admin/analytics /admin/analytics?days=7 /admin/security /log"
+PAGES="/ /home /passes /passes?view=timeline /best /feed /satellite /about /about#changes /about#antennas /captures?page_no=1 /captures/listImages?pass_id=1 /captures/listImages?pass_id=2 /captures/listImages?pass_id=5 /captures/listImages?pass_id=GEO_ID /daily /satellite/map /admin/passes /admin/captures?page_no=1 /admin/settings /admin/scan /admin/reception /admin/analytics /admin/analytics?days=7 /admin/security /log"
 CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/sw1-webtest"
 
 while getopts ":o:kp:" opt; do
@@ -289,6 +289,17 @@ for i in range(6):
         npz = os.path.join(work, 'spectro.npz')
         np.savez_compressed(npz, t=g0 + np.arange(T) * 0.5, fft=fft, snr=snr, freq=np.zeros(T), ber=np.zeros(T),
                             vlock=lock, dlock=lock, samplerate=fs)
+        # map files (v1.6.0): a made-up swath over the eastern Mediterranean through geo_export.py
+        try:
+            from PIL import Image, ImageDraw
+            sw = Image.new('RGBA', (480, 400), (0, 0, 0, 0)); dr = ImageDraw.Draw(sw)
+            dr.polygon([(120, 0), (330, 0), (400, 400), (190, 400)], fill=(90, 120, 170, 255))
+            sw.save(os.path.join(work, 'swath.png'))
+            subprocess.run([sys.executable, '-I', os.path.join(repo, 'scripts/image_processors/geo_export.py'),
+                            os.path.join(work, 'swath.png'), '15', '48', '0.05', os.path.join(srv, 'images', fp),
+                            '--name', 'METEOR-M2 3 sample'], capture_output=True)
+        except Exception as e:
+            print('  (map files skipped: %s)' % e)
         out = os.path.join(srv, 'images', fp + '-spectrogram.png')
         r = subprocess.run([sys.executable, '-I', os.path.join(repo, 'scripts/image_processors/spectrogram.py'), 'render',
                             npz, out, 'METEOR-M2 3', tle, '37.983810', '23.727539', '15'], capture_output=True, text=True)
@@ -421,6 +432,7 @@ if os.environ.get('TEST_RECEPTION', '1') == '1':
     import math, random
     rnd = random.Random(7)
     rows = db.execute('SELECT id, pass_start FROM decoded_passes WHERE sat_type < 3 ORDER BY pass_start').fetchall()
+    sat_type_of = dict(db.execute('SELECT id, sat_type FROM decoded_passes').fetchall())
     for k, (cid, ps) in enumerate(rows):
         az0 = rnd.choice([10, 35, 160, 200, 230, 340]); top = rnd.randint(18, 85)
         sky = []
@@ -432,6 +444,14 @@ if os.environ.get('TEST_RECEPTION', '1') == '1':
             sky.append([az, el, lock, max(0, int(el / 6 + rnd.uniform(-1, 1)))])
         db.execute('UPDATE decoded_passes SET freq_offset = ?, ppm = 0, gain = ?, sky = ? WHERE id = ?',
                    (int(345 + rnd.gauss(0, 40)), [40, 44, 48][k % 3], json.dumps(sky, separators=(',', ':')), cid))
+        # steady lines (v1.6.0): one inside the signal on most passes, two outside on some
+        sp = []
+        if k % 4 != 3:
+            sp.append([137.87, round(rnd.uniform(9, 14), 1), rnd.randint(85, 100), 1])
+        if k % 2 == 0:
+            sp += [[137.69, round(rnd.uniform(6, 8), 1), 100, 0], [138.09, 7.4, 96, 0]]
+        if sat_type_of.get(cid, 0) < 2:
+            db.execute('UPDATE decoded_passes SET spurs = ? WHERE id = ?', (json.dumps(sp, separators=(',', ':')), cid))
     json.dump({'running': False, 'pid': 1, 'started': now - 300, 'made': now - 280, 'devices': [
         {'index': 0, 'serial': '00000001', 'name': 'RTL2838UHIDIR', 'role': 'meteor', 'gain': '30', 'samples': 24000000,
          'expected': 24000000, 'noise_dbfs': -42.1, 'clip_pct': 0.0, 'level_dbfs': -28.4, 'peaks': [[137.1, 14.2]],

@@ -76,17 +76,28 @@ if [ -f "$PROD" ]; then
     python3 "$IP/gis_map.py" "$GIS/${kind%%:*}-blend.png" "$GIS/${kind%%:*}.jpg" \
       --bounds "$lon0" "$lat0" "$lon1" "$lat1" --qth $QLAT $QLON >>"$GIS/log" 2>&1
   done
+  # a night pass (v1.6.0: the README's pass of 21/12/2026): its MSA is dark noise, so MCIR stands
+  # in; night = the sun below -6° over the station at the pass's time (SatDump's dataset.json)
+  frame_comp=MSA
+  if [ -s "$GIS/night.jpg" ] && python3 -c 'import sys, json, datetime, ephem
+t = json.load(open(sys.argv[1]))["timestamp"]
+o = ephem.Observer(); o.lat, o.lon = sys.argv[2], sys.argv[3]
+o.date = datetime.datetime.fromtimestamp(t, datetime.timezone.utc).replace(tzinfo=None)
+s = ephem.Sun(o); sys.exit(0 if s.alt * 57.2958 < -6 else 1)' "$(dirname "$(dirname "$PROD")")/dataset.json" "$QLAT" "$QLON" 2>/dev/null; then
+    cp "$GIS/night.jpg" "$GIS/day.jpg"; frame_comp=MCIR; NIGHT_DIR=$(dirname "$PROD")
+  fi
   [ -s "$GIS/day.jpg" ] && cp "$GIS/day.jpg" "$GIS/capitals.jpg"
-  proj MSA 19 42 0.01 1100 800 "$GIS/frame-plain.png"
+  proj "$frame_comp" 19 42 0.01 1100 800 "$GIS/frame-plain.png"
   [ -s "$GIS/frame-plain.png" ] && python3 "$IP/gis_map.py" "$GIS/frame-plain.png" "$GIS/frame.jpg" \
     --bounds 19 42 30 34 --qth $QLAT $QLON --extent box --km-per-px 1 >>"$GIS/log" 2>&1
   ls "$GIS"/*.jpg >/dev/null 2>&1 || echo "  (no GIS maps drawn - see $GIS/log)"
 fi
 
 say "Sample data"
-python3 - "$WORK" "$IMG/out/MSU-MR" "$GIS" <<'EOF'
+python3 - "$WORK" "$IMG/out/MSU-MR" "$GIS" "${NIGHT_DIR:-}" <<'EOF'
 import os, sys, glob, sqlite3, time, json, shutil
 work, real, gis = sys.argv[1], sys.argv[2], sys.argv[3]
+night = sys.argv[4] if len(sys.argv) > 4 else ''
 srv = os.path.join(work, 'srv')
 db = sqlite3.connect(os.path.join(work, 'panel.db'))
 now = int(time.time())
@@ -130,10 +141,21 @@ for js in glob.glob(os.path.join(daily, 'timelapse', '*.json')):
         json.dump(info, open(js, 'w'))
 src = {'AVHRR_221_False_Color_corrected': 'msu_mr_rgb_AVHRR_221_False_Color_corrected.png',
        'AVHRR_3a21_False_Color_corrected': 'msu_mr_rgb_AVHRR_3a21_False_Color_corrected.png'}
-if not all(os.path.isfile(os.path.join(real, f)) for f in src.values()):
+pics = {}
+if night and os.path.isfile(os.path.join(night, 'msu_mr_rgb_MCIR_corrected.png')):
+    # a night SHOT_GIS_CADU (v1.6.0): its own pictures, turned upright (northbound) like the station
+    # does, without the noisy end of the pass
+    for name, f in (('MCIR_corrected', 'msu_mr_rgb_MCIR_corrected.png'),
+                    ('3.9_um_Shortwave_IR_(Uncalibrated)_corrected', 'msu_mr_3.9_um_Shortwave_IR_(Uncalibrated)_corrected.png'),
+                    ('MSU-MR_124_False_Color_corrected', 'msu_mr_rgb_MSU-MR_124_False_Color_corrected.png')):
+        if os.path.isfile(os.path.join(night, f)):
+            im = Image.open(os.path.join(night, f)).convert('RGB').rotate(180)
+            w, h = im.size
+            pics[name] = im.crop((0, int(h * 0.075), w, int(h * 0.70)))
+    src = {}
+elif not all(os.path.isfile(os.path.join(real, f)) for f in src.values()):
     sys.exit(0)
 # the test CADU's first and last rows are noisy: keep the clean middle of the pass
-pics = {}
 for name, f in src.items():
     im = Image.open(os.path.join(real, f)).convert('RGB')
     w, h = im.size
@@ -145,12 +167,13 @@ for name in ('Natural_Colour_Enhanced_corrected', 'Snow_and_Ice_corrected', 'Clo
         im = Image.open(f).convert('RGB')
         w, h = im.size
         pics[name] = im.crop((0, 0, w, int(h * 0.80)))     # the legend is at the top
-ch = Image.open(os.path.join(real, 'MSU-MR-2.png')).convert('RGB')
-w, h = ch.size
-pics['MSU-MR_channel_2'] = ch.crop((0, int(h * 0.06), w, int(h * 0.80)))
+if not night and os.path.isfile(os.path.join(real, 'MSU-MR-2.png')):
+    ch = Image.open(os.path.join(real, 'MSU-MR-2.png')).convert('RGB')
+    w, h = ch.size
+    pics['MSU-MR_channel_2'] = ch.crop((0, int(h * 0.06), w, int(h * 0.80)))
 if os.path.isfile(os.path.join(gis, 'capitals.jpg')):
     pics['Capitals_map_projected'] = Image.open(os.path.join(gis, 'capitals.jpg')).convert('RGB')
-caps = [r[0] for r in db.execute('SELECT file_path FROM decoded_passes WHERE sat_type < 3 ORDER BY pass_start DESC')]
+caps = [r[0] for r in db.execute('SELECT file_path FROM decoded_passes WHERE sat_type < 2 ORDER BY pass_start DESC')]
 for i, fp in enumerate(caps):
     for old in glob.glob(os.path.join(srv, 'images', fp + '-*.jpg')) + glob.glob(os.path.join(srv, 'images/thumb', fp + '-*.jpg')):
         if 'polar' not in old:
@@ -161,11 +184,15 @@ for i, fp in enumerate(caps):
         im.save(os.path.join(srv, 'images', '%s-%s.jpg' % (fp, name)), quality=85)
         t = im.copy(); t.thumbnail((300, 600)); t.save(os.path.join(srv, 'images/thumb', '%s-%s.jpg' % (fp, name)), quality=85)
     # thumbnails differ a little from card to card
-    base = pics['AVHRR_221_False_Color_corrected' if i % 2 == 0 else 'AVHRR_3a21_False_Color_corrected']
+    names = list(pics)
+    base = pics[names[0] if i % 2 == 0 or len(names) < 2 else names[1]]
     bw, bh = base.size
     top = int(bh * (0.1 + 0.12 * (i % 4)))
     t = base.crop((0, top, bw, top + bw)); t.thumbnail((300, 300))
     t.save(os.path.join(srv, 'images/thumb', fp + '-website-thumbnail.jpg'), quality=85)
+    if night:     # like the station: the card thumbnail is a copy of one picture's thumb (Home's hero finds the picture by it)
+        shutil.copy(os.path.join(srv, 'images/thumb', '%s-%s.jpg' % (fp, names[0])),
+                    os.path.join(srv, 'images/thumb', fp + '-website-thumbnail.jpg'))
     db.execute('UPDATE decoded_passes SET img_count = ? WHERE file_path = ?', (len(pics), fp))
 db.commit()
 EOF
@@ -186,7 +213,7 @@ rm -f "$OUT"/*.jpg
 say "Taking screenshots into ${OUT#$REPO/}"
 # the newest Meteor capture (the full disks come first)
 METEOR_ID=$(sqlite3 "$WORK/panel.db" "SELECT d.id FROM decoded_passes d LEFT JOIN predict_passes p ON p.pass_start = d.pass_start
-  WHERE d.sat_type < 3 AND IFNULL(d.decoded, 1) = 1 AND p.fail_reason IS NULL ORDER BY d.pass_start DESC LIMIT 1" 2>/dev/null)
+  WHERE d.sat_type < 2 AND IFNULL(d.decoded, 1) = 1 AND p.fail_reason IS NULL ORDER BY d.pass_start DESC LIMIT 1" 2>/dev/null)
 # the live decode shot: a pass being recorded now (its row), the picture from the newest capture
 LIVE_PIC=$(find "$SRV/images" -path "*/thumb" -prune -o -name "*-MSU-MR_channel_2.jpg" -print 2>/dev/null | head -1)
 NODE_PATH="$CACHE/node_modules" node - "http://127.0.0.1:$PORT" "$OUT" "$CHROME" "${METEOR_ID:-3}" "$WORK/panel.db" "$LIVE_PIC" <<'EOF'

@@ -168,6 +168,19 @@ to see whether a change of gain, antenna or cable helped. Each card and each cap
 the pass's quality; the capture page also shows the peak SNR and how long the decoder was locked.
 Passes from before v1.40.0 have no quality.
 
+**A capture's page** (v1.6.0) starts with a one-line diagnosis of the pass (good, weak, low,
+interference, overload, no signal, receiver trouble, night) and, when the spectrum showed narrow
+lines that stayed put, a **Steady lines heard** row ([what they mean](troubleshooting.md#noise-level-and-interference-sources)).
+Under the recording link it offers the pass as **map files** (setting `geo_exports`, on by
+default; they come with the capitals map): a **GeoTIFF** (latitude/longitude, WGS 84) to open in
+QGIS or another GIS program, and a **KMZ** that lays the pass over the globe in Google Earth.
+
+**Best of** (`/best`, v1.6.0, linked from Captures and the footer): the three best Meteor passes of
+each of the last 12 weeks by signal quality, the best one large.
+
+**Feed** (`/feed`, v1.6.0): the newest captures as an Atom feed; add the station's address to a
+feed reader (most find it from any page) to get each new pass with its picture.
+
 Tap any image to open the viewer: zoom with the buttons, the wheel or a pinch, move
 with a drag, and step through the pass's images with the arrows.
 
@@ -248,6 +261,10 @@ the RTL-SDRs (Meteor passes come first on a shared one). See [two projects](two_
 - **Alerts:** every 10 minutes `scripts/alerts.sh` looks for trouble (failing passes, a missing
   receiver, a full disk, heat, under-voltage, old orbits, the HTTPS certificate). The Home tab shows
   it; with a Discord webhook it is posted too ([how](discord.md#alerts)).
+- **Watchdog** (v1.6.0): when no Meteor pass is scheduled for the next 18 hours or the orbits are
+  old, the alerts check reschedules by itself (at most every 6 hours). Before each pass the station
+  also checks that the RTL-SDR set for the Meteors is plugged in ([what happens if
+  not](troubleshooting.md#the-rtl-sdr-in-the-settings-is-not-plugged-in)).
 - **Full disk:** with `prune_disk_percent` (default 90) the oldest captures are deleted hourly
   whenever the image disk is fuller than that ([how](pruning.md)).
 

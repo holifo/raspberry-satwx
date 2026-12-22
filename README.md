@@ -91,6 +91,19 @@ elevation), a sky track and an elevation/azimuth graph.
 ## What is new
 
 <details open>
+<summary><b>1.6: the station explains itself</b></summary>
+
+- Each capture page starts with one line saying what went right or wrong (antenna, interference,
+  overload, a low pass, the receiver, night), and lists the steady interference lines heard in the
+  pass; Admin > Reception sums them up over 30 days.
+- Before each pass the station checks that the RTL-SDR in the settings is plugged in, uses the only
+  other one if it isn't, and warns on Home and Discord. With no passes scheduled it reschedules by itself.
+- Every pass as map files: a GeoTIFF for QGIS and a KMZ for Google Earth.
+- A Best-of page (the best passes of each week), an Atom feed of new captures and a weekly Discord summary.
+
+</details>
+
+<details>
 <summary><b>1.5: the antenna in 3D</b></summary>
 
 - About > Antennas shows the calculated antenna as a 3D model with its radiation pattern around it,

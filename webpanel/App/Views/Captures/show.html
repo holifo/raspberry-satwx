@@ -47,8 +47,41 @@
         <i class="fas fa-download"></i> {{ lang['recording']|default('Recording') }} .{{ ext }} &middot; {{ capture.recording.size }} MB
       </a>
     {% endif %}
+    {% for x in capture.exports %}
+      <a class="rec-link" href="{{ x.url }}" download
+         title="{{ x.ext == 'kmz' ? lang['geo_kmz_hint']|default('Google Earth: the pass laid over the globe') : lang['geo_tif_hint']|default('GeoTIFF for QGIS and other GIS programs: latitude/longitude, WGS 84') }}">
+        <i class="fas fa-{{ x.ext == 'kmz' ? 'globe-europe' : 'map' }}"></i> {{ x.kind }} &middot; {{ x.size }}
+      </a>
+    {% endfor %}
   </div>
 </div>
+
+{# how the pass went, in one line, and the steady lines heard (v1.6.0, Lib\Diagnose) #}
+{% if info.diag is defined and info.diag %}
+{% set dg_text = {
+  'dg_receiver': lang['dg_receiver']|default('The receiver delivered nothing: check that the RTL-SDR is plugged in and is the one set in Admin > Settings.'),
+  'dg_daylight': lang['dg_daylight']|default('Nothing wrong with the reception: at night the satellite\'s daylight channels are dark.'),
+  'dg_spur': lang['dg_spur']|default('A steady line at {f} MHz (+{db} dB) sits inside the signal: interference made near the station, which spoils the decoding. Admin > Band scan helps find where it comes from.'),
+  'dg_overload': lang['dg_overload']|default('{n} steady lines at gain {g} dB: the dongle may be overloaded. Try a lower gain (Admin > Reception, gain sweep).'),
+  'dg_low': lang['dg_low']|default('A low pass ({el}°): a weak result is normal.'),
+  'dg_antenna': lang['dg_antenna']|default('Nothing heard on a {el}° pass: check the antenna, the cable and its connectors.'),
+  'dg_weak': lang['dg_weak']|default('A weak signal (peak SNR {snr} dB): an LNA at the antenna, or a place with a clearer view of the sky, would help.'),
+  'dg_fair': lang['dg_fair']|default('Decoded with gaps ({q} % of the pass): the signal dropped out at times.'),
+  'dg_good': lang['dg_good']|default('A good pass: decoded {q} % of the time the satellite was above the minimum elevation.'),
+  'dg_good_spur': lang['dg_good_spur']|default('A good pass, though a steady line at {f} MHz sits inside the signal.'),
+} %}
+{% set dg_icon = {'good': 'check-circle', 'warn': 'exclamation-triangle', 'bad': 'times-circle', 'info': 'info-circle'} %}
+<p class="diag diag-{{ info.diag.kind }}"><i class="fas fa-{{ dg_icon[info.diag.kind] }}" aria-hidden="true"></i>
+  {{ dg_text[info.diag.key]|default(info.diag.key)|replace(info.diag.vars) }}</p>
+{% endif %}
+{% if info.spur_list is defined and info.spur_list %}
+<p class="spurs" title="{{ lang['sp_hint']|default('Narrow carriers that stayed on one frequency for most of the pass: interference made near the station, not the satellite') }}">
+  <span class="sp-title"><i class="fas fa-signal" aria-hidden="true"></i> {{ lang['sp_title']|default('Steady lines heard') }}</span>
+  {% for sp in info.spur_list|slice(0, 8) %}
+    <span class="sp{{ sp.inside ? ' sp-in' : '' }}">{{ '%.3f'|format(sp.mhz) }} MHz +{{ sp.db|round }} dB{% if sp.inside %} · {{ lang['sp_inside']|default('inside the signal') }}{% endif %}</span>
+  {% endfor %}
+</p>
+{% endif %}
 
 {% if geo %}
 <p class="cap-note geo-note"><i class="fas fa-globe-europe"></i> {{ (lang['geo_note']|default('A full-disk picture set from {sat}, a geostationary weather satellite: it stays over one point of the equator, so the station\'s dish receives it all day. Each set holds the channels that came in and the colour composites SatDump made of them; the time is the satellite\'s scan time.'))|replace({'{sat}': info.sat_name|default('')})|e }}</p>
@@ -58,6 +91,7 @@
 {% set fail_text = {
   'receiver': lang['fail_receiver']|default('Receiver problem: SatDump stopped early'),
   'no_samples': lang['fail_no_samples']|default('Receiver problem: no samples from the SDR (unplug and replug it, or reboot)'),
+  'no_sdr': lang['fail_no_sdr']|default('No receiver: the RTL-SDR set for the Meteors is not connected'),
   'no_signal': lang['fail_no_signal']|default('No signal heard'),
   'no_lock': lang['fail_no_lock']|default('Signal too weak to decode'),
   'too_short': lang['fail_too_short']|default('Decoded too briefly for a picture'),

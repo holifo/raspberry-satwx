@@ -100,28 +100,10 @@ class HomeController extends \Lib\Controller {
     }
     if (!$pick) $pick = $rows[0];
 
-    $rel = $pick['file_path'];
-    $card = Config::THUMB_PATH . '/' . $rel . '-website-thumbnail.jpg';
-    $img = null; $name = '';
-    if (is_file($card)) {
-      $size = filesize($card); $sum = null;
-      foreach (glob(Config::THUMB_PATH . '/' . $rel . '-*.jpg') ?: array() as $t) {
-        if ($t === $card || filesize($t) !== $size) continue;
-        if ($sum === null) $sum = md5_file($card);
-        if (md5_file($t) !== $sum) continue;
-        $suffix = substr($t, strlen(Config::THUMB_PATH . '/' . $rel));
-        $full = Config::IMAGE_PATH . '/' . $rel . $suffix;
-        if (is_file($full)) {
-          $img = $full;
-          $name = trim(str_replace(array('-', '_', 'msu mr', 'rgb', 'corrected', '.jpg'), ' ', strtolower($suffix)));
-          $name = trim(preg_replace('/\s+/', ' ', $name));
-          break;
-        }
-      }
-    }
-    if (!$img && !is_file($card)) return null;
+    list($img, $name, $card) = \App\Models\Capture::cardPicture($pick['file_path']);
+    if (!$img && !$card) return null;
     $pick['image'] = $img ?: $card;
-    $pick['thumb'] = is_file($card) ? $card : $pick['image'];
+    $pick['thumb'] = $card ?: $pick['image'];
     $pick['image_name'] = $name;
     return $pick;
   }

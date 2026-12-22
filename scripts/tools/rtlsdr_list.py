@@ -136,6 +136,29 @@ def resolve(want, devs):
     return None
 
 
+def meteor_check(want, by_serial, other, devs):
+    """The Meteors' RTL-SDR before a pass or in the alerts (v1.6.0): (index, state), state
+    ok = the setting names a connected dongle; fallback = it names none, but exactly one other
+    dongle is there (not Raspberry-Downlink's), which the pass then uses; none = nothing to use.
+    A setting for a dongle that isn't plugged in made SatDump stop with "Could not find a handler
+    for source type : rtlsdr" (the owner's passes of 16/12/2026: serial 1 set, serial 777 there)."""
+    if not devs:
+        return None, 'none'
+    want = (want or '').strip()
+    if by_serial:
+        idx = resolve(want, devs) if want else 0
+    else:
+        idx = int(want) if want.isdigit() and int(want) < len(devs) else (0 if not want else None)
+    if idx is not None and other and devs[idx][2] == other:
+        idx = None                    # "1" read as index 1 landed on Raspberry-Downlink's dongle
+    if idx is not None:
+        return idx, 'ok'
+    free = [i for i, d in enumerate(devs) if not (other and d[2] == other)]
+    if len(free) == 1:
+        return free[0], 'fallback'
+    return None, 'none'
+
+
 def pick(want, meteor, receiver, devs):
     if not devs:
         return None, 'none'
@@ -244,6 +267,11 @@ def main():
             meteor = 0
         idx, mode = pick(sys.argv[2], meteor, sys.argv[4], devs)
         print('{} {}'.format('-' if idx is None else idx, mode))
+        return 0
+    if sys.argv[1] == 'meteor' and len(sys.argv) in (4, 5):
+        # meteor WANT USE_DEVICE_STRING [DOWNLINK_SERIAL]: "<index> <serial> ok|fallback|none"
+        idx, state = meteor_check(sys.argv[2], sys.argv[3] == 'true', sys.argv[4] if len(sys.argv) == 5 else '', devs)
+        print('{} {} {}'.format('-' if idx is None else idx, (devs[idx][2] or '-') if idx is not None else '-', state))
         return 0
     if sys.argv[1] == 'serial' and len(sys.argv) == 3:
         # the serial number SatDump's --source_id needs for a setting ("1", "00000001", an index,

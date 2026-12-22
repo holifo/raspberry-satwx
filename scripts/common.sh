@@ -403,6 +403,7 @@ channel_products() {
 # crop_to_swath.py cuts that down to the pass (the borders and names drawn outside it don't
 # count). With capitals_map_area ("west east south north") it projects that area at 0.01°/px
 # instead. Only with a map (orbit known) and line times that fit the pass. Never fails the pass.
+# capitals_map DIR DAYLIGHT EPOCH [OUT_BASE SAT]: with OUT_BASE also the map files (geo_export.py)
 capitals_map() {
   [ "${CAPITALS_MAP:-true}" == "true" ] || return 0
   local dir=$1 comp=MCIR out="$1/msu_mr_Capitals_map_projected.png" w e s n res tmp line
@@ -438,6 +439,12 @@ capitals_map() {
         $([ -n "${CAPITALS_MAP_AREA:-}" ] && echo --keep) 2>&1)
   fi
   [ -s "$out" ] || log "Capitals map ($comp): none made" "INFO"
+  # the same projection as map files (v1.6.0, geo_exports): <base>-geo.tif and <base>-geo.kmz
+  if [ -s "$tmp" ] && [ -n "${4:-}" ] && [ "${GEO_EXPORTS:-true}" == "true" ]; then
+    while IFS= read -r line; do [ -n "$line" ] && log "$line" "INFO"; done < <(
+      nice -n 10 python3 "$SATWX_HOME/scripts/image_processors/geo_export.py" "$tmp" "$w" "$n" "$res" "$4" \
+        --name "${5:-Meteor} $(date -d "@$3" '+%d/%m/%Y %H:%M')" --when "$(date -u -d "@$3" '+%Y-%m-%dT%H:%M:%SZ')" 2>&1)
+  fi
   rm -f "$tmp"
   return 0
 }

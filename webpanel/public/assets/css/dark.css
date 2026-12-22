@@ -90,7 +90,7 @@ html[data-theme="dark"] .custom-select {
 html[data-theme="dark"] .form-control:focus { background-color: #0f1724; color: #fff; }
 
 /* site.css links that should keep the text colour, not the link blue */
-html[data-theme="dark"] a.cap-card, html[data-theme="dark"] a.cap-card:hover,
+html[data-theme="dark"] a.best-card, html[data-theme="dark"] a.best-card:hover, html[data-theme="dark"] a.cap-card, html[data-theme="dark"] a.cap-card:hover,
 html[data-theme="dark"] .pager a, html[data-theme="dark"] .pager a:hover,
 html[data-theme="dark"] .subnav a.active, html[data-theme="dark"] .subnav a:hover { color: #dbe4ee; }
 html[data-theme="dark"] .subnav a, html[data-theme="dark"] .back-link { color: #8fa3b8; }

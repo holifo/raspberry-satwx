@@ -67,8 +67,9 @@ one every few seconds. A capture whose images were already deleted is skipped.
 | `discord_sky_track` | true | Also post the sky-track graph |
 
 | `discord_alerts` | true | Also post station alerts (below) |
+| `discord_weekly` | true | Post a weekly summary on Monday mornings (below) |
 
-Change the last three in `config/settings.yml` or Admin > Settings.
+Change the last four in `config/settings.yml` or Admin > Settings.
 
 ## Alerts
 
@@ -81,10 +82,21 @@ Since v2.17.0, `scripts/alerts.sh` checks the station every 10 minutes and, with
 - the Pi is at 80 °C or more, or under-voltage (a weak power supply, which also adds noise)
 - the orbits (TLEs) are over two days old, or missing
 - the HTTPS certificate (`tls_auto`) runs out within ten days
+- the RTL-SDR set for the Meteors is not connected (v1.6.0): another one is plugged in and used
+  instead, or none is, so the passes are skipped (they show "No receiver" on the Passes page)
+- no Meteor pass is scheduled for the next 18 hours (v1.6.0): the station also reschedules by
+  itself then, at most every 6 hours
 
 Each problem is posted once, again every 24 hours while it lasts, and once more when it is fixed
 ("Fixed: …"). The same problems show on the Home tab whether Discord is set or not;
 `scripts/alerts.sh status` lists them.
+
+## Weekly summary
+
+Since v1.6.0, with a webhook and `discord_weekly: true`, the station posts on Monday at 08:53 one
+message about the last seven days: the Meteor passes, how many made pictures, the average signal
+quality and the week's best pass with its picture (and links to it and to the Best-of page when
+`discord_site_url` is set). `./scripts/weekly_summary.sh --print` shows it without posting.
 
 ## Details
 

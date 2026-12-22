@@ -50,6 +50,7 @@ class CapturesController extends \Lib\Controller {
     $capture->getGain($pass_id);
     $capture->getPassInfo($pass_id);
     $capture->getRecording();
+    $capture->getExports();
 
     $args = array_merge($args, array('page' => 'capture', 'capture' => $capture));
 

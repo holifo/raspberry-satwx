@@ -2,7 +2,8 @@
 #
 # Syntax checks for the whole repo (v2.17.0; GitHub Actions runs it, .github/workflows/checks.yml):
 # bash -n on every shell script, php -l on the web panel, py_compile on the Python, node --check on
-# the site's JavaScript, every JSON file parsed, and the settings against their schema.
+# the site's JavaScript, every JSON file parsed, the settings against their schema, and
+# scripts/dev/unit_tests.py (v1.6.0).
 #
 #   scripts/dev/check_syntax.sh      prints the failures; exit 1 if there are any
 
@@ -37,5 +38,8 @@ for f in db_migrations/[0-9]*.sql; do
   grep -q "\"$(basename "$f") " db_migrations/update_database.sh || fail "$(basename "$f") is not in db_migrations/update_database.sh"
 done
 python3 -I scripts/tools/validate_yaml.py config/settings.yml config/settings_schema.json >/dev/null || fail "config/settings.yml against the schema"
+# the quick tests of parts that broke before (rtlsdr_list.py arguments, FORM, changelog, …)
+ut=$(python3 scripts/dev/unit_tests.py 2>&1) || fail "scripts/dev/unit_tests.py"
+grep -E "^(FAIL|unit tests)" <<< "$ut"
 [ $bad -eq 0 ] && echo "All syntax checks passed"
 exit $bad

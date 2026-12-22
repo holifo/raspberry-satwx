@@ -8,6 +8,8 @@ namespace App\Models;
 # - gains():   Meteor quality and SNR per gain used, per satellite
 # - horizon(): where across the sky the Meteor decoder held lock (decoded_passes.sky), as a polar
 #              map of sectors, and per direction the lowest elevation that usually decodes
+# - spurs():   the steady lines (interference) heard on the Meteor passes (decoded_passes.spurs,
+#              v1.6.0), grouped by frequency: how many passes had each, how strong, inside LRPT
 class Reception extends \Lib\Model {
   const METEOR_MHZ = 137.9;
   const AZ_STEP = 15;
@@ -157,6 +159,31 @@ class Reception extends \Lib\Model {
     }
     return array('cells' => $cells, 'passes' => $passes, 'days' => $days, 'C' => $C, 'R' => $R,
                  'rings' => $rings, 'dirs' => $dirs);
+  }
+
+  public function spurs($days = 30) {
+    $since = time() - $days * 86400;
+    $q = $this->db_conn->query("SELECT pass_start, spurs FROM decoded_passes
+                                WHERE sat_type < 2 AND spurs IS NOT NULL AND pass_start > $since");
+    $groups = []; $passes = 0;
+    while ($q && ($r = $q->fetchArray(SQLITE3_ASSOC))) {
+      $passes++;
+      foreach (\Lib\Diagnose::spurs($r['spurs']) as $s) {
+        $k = sprintf('%.3f', round($s['mhz'] / 0.002) * 0.002);     # 2 kHz groups
+        if (!isset($groups[$k])) $groups[$k] = ['mhz' => (float) $k, 'n' => 0, 'db' => [], 'inside' => $s['inside'], 'last' => 0];
+        $groups[$k]['n']++;
+        $groups[$k]['db'][] = $s['db'];
+        $groups[$k]['last'] = max($groups[$k]['last'], (int) $r['pass_start']);
+      }
+    }
+    $rows = [];
+    foreach ($groups as $g) {
+      $g['db'] = round(array_sum($g['db']) / count($g['db']), 1);
+      $g['share'] = $passes ? (int) round(100 * $g['n'] / $passes) : 0;
+      $rows[] = $g;
+    }
+    usort($rows, function ($a, $b) { return [$b['inside'], $b['n'], $b['db']] <=> [$a['inside'], $a['n'], $a['db']]; });
+    return ['rows' => array_slice($rows, 0, 15), 'passes' => $passes, 'days' => $days];
   }
 }
 

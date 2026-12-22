@@ -156,6 +156,10 @@ capitals_map_area: ""
 #                        cross; classic: north-up latitude/longitude map cropped to the pass,
 #                        capitals in green. Both get the usual label panel (annotation.yml).
 capitals_map_style: gis
+#   geo_exports - every pass with a map also as a GeoTIFF (QGIS and other GIS programs) and a KMZ
+#                 (Google Earth), latitude/longitude (WGS 84), a few MB a pass, from the capitals
+#                 map's projection (so it needs capitals_map); download links on the pass's page
+geo_exports: true
 
 # processing settings
 #   flip_meteor_image - whether the meteor image should be flipped
@@ -228,6 +232,10 @@ backup_images_days: 2
 # station needs a look: 3 failed passes in a row, a receiver missing, a full disk, a hot Pi, or
 # orbits older than two days. One message per problem, and one when it is fixed.
 discord_alerts: true
+
+# Weekly Discord summary (scripts/weekly_summary.sh, Mondays 08:53): with a discord_webhook, the last
+# seven days' Meteor passes, how many made pictures, the average quality and the week's best picture
+discord_weekly: true
 
 # delete the oldest captures when the image disk is fuller than this many percent (0 = never),
 # on top of delete_older_than_n (scripts/prune_disk.sh, hourly)

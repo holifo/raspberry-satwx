@@ -18,6 +18,18 @@ if [ "${1:-}" = status ]; then
   exit 0
 fi
 msg=$(python3 "$SATWX_HOME/scripts/tools/alerts.py" check 2>>"$SATWX_LOG") || exit 1
+
+# the watchdog (v1.6.0): no pass scheduled ahead, or orbits that stopped updating, start a fresh
+# schedule (new orbits, every pass redone) in the background, at most every 6 hours
+if grep -qE '"key": "(schedule|orbits)"' "$STATUS_DIR/alerts.json" 2>/dev/null; then
+  stamp="$SATWX_HOME/tmp/watchdog.stamp"
+  if [ ! -f "$stamp" ] || [ $(( $(date +%s) - $(stat -c %Y "$stamp") )) -ge 21600 ]; then
+    touch "$stamp"
+    log "Watchdog: no pass scheduled ahead or old orbits - rescheduling" "WARN" > /dev/null
+    (flock -n "$SATWX_HOME/tmp/settings-schedule.lock" "$SATWX_HOME/scripts/schedule.sh" -t -x \
+       >> "$SATWX_LOG" 2>&1 &)
+  fi
+fi
 [ -n "$msg" ] || exit 0
 while read -r line; do log "Alert: $line" "WARN" > /dev/null; done <<< "$msg"
 if [ "${DISCORD_ALERTS:-false}" = "true" ] && [ -n "${DISCORD_WEBHOOK:-}" ]; then

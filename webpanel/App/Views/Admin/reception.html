@@ -97,6 +97,32 @@
     <p class="rx-note">{{ lang['rx_gain_note']|default('Weather: the median quality (share of the pass above the minimum elevation with the decoder locked) and SNR per gain, from passes above 25° only, so low passes don\'t hide the difference. A gain needs 3 passes to be called best. Fixed gain is right for the Meteors: automatic gain hunts on the signal\'s own level.') }}</p>
   </section>
 
+  {# ---- interference (v1.6.0): the steady lines heard on the passes, Models\Reception::spurs ---- #}
+  <section class="set-sec rx-sec" id="spurs">
+    <h2>{{ lang['rx_sp_title']|default('Interference') }} <small>{{ (lang['rx_sp_sub']|default('{n} Meteor passes, last {d} days'))|replace({'{n}': spurs.passes, '{d}': spurs.days}) }}</small></h2>
+    {% if spurs.rows %}
+      <table class="rx-table rx-spurs">
+        <thead><tr><th>{{ lang['rx_sp_freq']|default('Frequency') }}</th><th>{{ lang['rx_sp_level']|default('Above the noise') }}</th>
+          <th>{{ lang['rx_sp_seen']|default('Heard on') }}</th><th>{{ lang['rx_sp_last']|default('Last') }}</th></tr></thead>
+        <tbody>
+        {% for r in spurs.rows %}
+          <tr class="{{ r.inside ? 'rx-sp-in' : '' }}">
+            <td>{{ '%.3f'|format(r.mhz) }} MHz{% if r.inside %} <span class="rx-bad">{{ lang['sp_inside']|default('inside the signal') }}</span>{% endif %}</td>
+            <td>+{{ r.db }} dB</td>
+            <td>{{ r.n }} ({{ r.share }} %)</td>
+            <td>{{ r.last|date(constant('Config\\Config::PASSES_DATE_FORMAT')) }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      <p class="rx-note">{{ lang['rx_sp_note']|default('Narrow lines that stayed on one frequency for most of a pass, found in each pass\'s spectrum. A satellite\'s signal is wide and slides with the Doppler shift; these are carriers made near the station: the dongle, the Pi or its power supply, a USB hub, another dongle on the same antenna, or overload at a high gain. One inside the signal (137.84–137.96 MHz) spoils the decoding. To find the source, run a Meteor-band scan in Admin > Band scan with one thing changed at a time.') }}</p>
+    {% elseif spurs.passes %}
+      <p class="rx-advice rx-good">{{ lang['rx_sp_none']|default('No steady lines heard on the recent passes.') }}</p>
+    {% else %}
+      <p class="rx-advice">{{ lang['rx_sp_wait']|default('No Meteor passes recorded since this update yet: each new pass is checked.') }}</p>
+    {% endif %}
+  </section>
+
   {# ---- horizon ----------------------------------------------------------------------------- #}
   <section class="set-sec rx-sec" id="horizon">
     <h2>{{ lang['rx_hz_title']|default('Horizon map') }} <small>{{ (lang['rx_hz_sub']|default('{n} Meteor passes, last {d} days'))|replace({'{n}': horizon.passes, '{d}': horizon.days}) }}</small></h2>

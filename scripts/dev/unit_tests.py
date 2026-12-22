@@ -1,0 +1,259 @@
+#!/usr/bin/env python3
+"""Quick tests of the parts that broke before (v1.6.0; run by scripts/dev/check_syntax.sh).
+
+    python3 scripts/dev/unit_tests.py      prints the failures; exit 1 if there are any
+
+- every call of rtlsdr_list.py (shell lines, Python subprocess lists, Python calls of its functions)
+  gives a number of arguments the script accepts (v1.3.1: band_scan's roles() passed one too many,
+  rtlsdr_list.py printed nothing and Reception said "No RTL-SDR found")
+- every setting in the schema has a line in settings_form.py's FORM, and FORM/WHEN/CHOICES name only
+  real settings
+- the changelog parser (webpanel/Lib/Changelog.php) finds this repo's releases (v1.3.2: it looked
+  for the wrong heading and About > Changes was empty)
+- rtlsdr_list.py's meteor check with fake dongles (v1.6.0)
+- spectrogram.py's interference finder on a made-up waterfall (v1.6.0)
+- Diagnose::pass on a few made-up passes (v1.6.0), when php is there
+"""
+import ast
+import inspect
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+TOOLS = os.path.join(ROOT, 'scripts', 'tools')
+sys.path.insert(0, TOOLS)
+sys.path.insert(0, os.path.join(ROOT, 'scripts', 'image_processors'))
+
+FAILS = []
+
+
+def check(ok, what):
+    if not ok:
+        FAILS.append(what)
+        print('FAIL', what)
+
+
+def files(*exts):
+    out = subprocess.run(['git', 'ls-files'] + [f'*{e}' for e in exts], cwd=ROOT,
+                         capture_output=True, text=True).stdout.split()
+    return [f for f in out if f.startswith(('scripts/', 'install_and_upgrade.sh', 'ansible/'))]
+
+
+# ---- rtlsdr_list.py: what each command accepts (the length of sys.argv after the script name)
+def rtlsdr_arities():
+    src = open(os.path.join(TOOLS, 'rtlsdr_list.py')).read()
+    found = {}
+    for cmd, cond in re.findall(r"sys\.argv\[1\] == '(\w+)' and len\(sys\.argv\) (== \d+|in \([\d, ]+\))", src):
+        nums = [int(n) for n in re.findall(r'\d+', cond)]
+        found[cmd] = {n - 1 for n in nums}        # without the script name: command + its arguments
+    return found
+
+
+def shell_words(text):
+    """Words of a shell command up to the first unquoted ) | ; < > & at the top level, keeping
+    "$(…)" and "${…}" (with their own quotes inside) as parts of one word."""
+    words, cur, i, quote, depth, have = [], '', 0, None, 0, False
+    while i < len(text):
+        c = text[i]
+        if depth == 0 and quote is None and c in ' \t\n':
+            if have:
+                words.append(cur)
+            cur, have = '', False
+            i += 1
+            continue
+        if depth == 0 and quote is None and c in ')|;<>&':
+            break
+        if depth == 0 and quote is None and c == '2' and text[i:i + 2] == '2>':
+            break
+        have = True
+        if quote is None and depth == 0 and c in '"\'':
+            quote = c
+        elif quote == c and depth == 0:
+            quote = None
+        elif quote != "'" and text.startswith('$(', i):
+            depth += 1
+            cur += '$('
+            i += 2
+            continue
+        elif quote != "'" and depth and c == ')':
+            depth -= 1
+        cur += c
+        i += 1
+    if have:
+        words.append(cur)
+    return words
+
+
+def test_rtlsdr_callers():
+    ar = rtlsdr_arities()
+    check({'pick', 'meteor', 'serial', 'geo', 'gain', 'roles', 'claims', 'holders'} <= set(ar),
+          f'rtlsdr_list.py commands not all found by the test: {sorted(ar)}')
+    n = 0
+    for f in files('.sh'):
+        lines = open(os.path.join(ROOT, f)).read().replace('\\\n', ' ').split('\n')
+        for no, line in enumerate(lines, 1):
+            if line.lstrip().startswith('#'):
+                continue
+            for m in re.finditer(r'rtlsdr_list\.py"?\s', line):
+                words = shell_words(line[m.end():])
+                if not words or words[0] not in ar:
+                    continue
+                n += 1
+                check(len(words) in ar[words[0]],
+                      f'{f}: rtlsdr_list.py {words[0]} with {len(words) - 1} arguments (accepts {sorted(a - 1 for a in ar[words[0]])}): {line.strip()[:120]}')
+    import rtlsdr_list
+    for f in files('.py'):
+        if f.endswith('rtlsdr_list.py') or f.startswith('scripts/dev/'):
+            continue
+        tree = ast.parse(open(os.path.join(ROOT, f)).read())
+        for node in ast.walk(tree):
+            if isinstance(node, ast.List) and any(isinstance(e, ast.Constant) and e.value == 'rtlsdr_list.py'
+                                                  for e in ast.walk(node)):
+                # [python, path(…'rtlsdr_list.py'), 'cmd', args…]
+                at = next(i for i, e in enumerate(node.elts) if 'rtlsdr_list.py' in ast.dump(e))
+                rest = node.elts[at + 1:]
+                if rest and isinstance(rest[0], ast.Constant) and rest[0].value in ar:
+                    n += 1
+                    check(len(rest) in ar[rest[0].value],
+                          f'{f}:{node.lineno}: rtlsdr_list.py {rest[0].value} with {len(rest) - 1} arguments')
+            if (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+                    and isinstance(node.func.value, ast.Name) and node.func.value.id == 'rtlsdr_list'):
+                fn = getattr(rtlsdr_list, node.func.attr, None)
+                check(fn is not None, f'{f}:{node.lineno}: rtlsdr_list.{node.func.attr} does not exist')
+                if fn:
+                    n += 1
+                    try:
+                        inspect.signature(fn).bind(*[None] * len(node.args),
+                                                   **{k.arg: None for k in node.keywords})
+                    except TypeError as e:
+                        check(False, f'{f}:{node.lineno}: rtlsdr_list.{node.func.attr}(): {e}')
+    check(n >= 10, f'only {n} rtlsdr_list.py calls found (the test lost track of them)')
+    return n
+
+
+def test_meteor_check():
+    import rtlsdr_list as R
+    one = [(0, 'RTLSDRBlog', 'Blog V4', '00000777')]
+    two = one + [(1, 'Nooelec', 'NESDR', '00000001')]
+    devs = lambda rows: [{'index': i, 'maker': m, 'model': mo, 'serial': s} for i, m, mo, s in rows]
+    try:
+        d1, d2 = devs(one), devs(two)
+        R.meteor_check('1', True, '', d1)
+    except Exception:                       # devices() returns another shape: build it the script's way
+        os.environ['SW1_FAKE_RTLSDR'] = 'RTLSDRBlog|Blog V4|00000777'
+        d1 = R.devices()
+        os.environ['SW1_FAKE_RTLSDR'] = 'RTLSDRBlog|Blog V4|00000777;Nooelec|NESDR|00000001'
+        d2 = R.devices()
+    check(R.meteor_check('1', True, '', d1)[1] == 'fallback', 'meteor_check: one other dongle is not the fallback')
+    check(R.meteor_check('777', True, '', d1)[1] == 'ok', 'meteor_check: serial 777 not found')
+    check(R.meteor_check('1', True, '', [])[1] == 'none', 'meteor_check: no dongle is not none')
+    check(R.meteor_check('1', True, '00000001', d2)[1] == 'fallback',
+          "meteor_check: Raspberry-Downlink's dongle taken for the Meteors")
+
+
+def test_form_coverage():
+    import settings_form as F
+    schema = json.load(open(os.path.join(ROOT, 'config', 'settings_schema.json')))
+    props = set(schema['properties'])
+    in_form = {row[0] for _, rows in F.FORM for row in rows} | set(getattr(F, 'PAIRS', {}).values())
+    for p in sorted(props - in_form):
+        check(False, f'setting {p} has no line in settings_form.py FORM')
+    for p in sorted(in_form - props):
+        check(False, f'settings_form.py FORM names {p}, which is not in the schema')
+    for name in ('WHEN', 'CHOICES', 'PAIRS'):
+        for k, v in (getattr(F, name, {}) or {}).items():
+            if name == 'PAIRS':
+                check(v in props, f'settings_form.py PAIRS: {k} has no {v} in the schema')
+            check(k in props, f'settings_form.py {name} names {k}, which is not in the schema')
+            if name == 'WHEN':
+                check(v[0] in props, f'settings_form.py WHEN: {k} depends on {v[0]}, which is not in the schema')
+
+
+def test_changelog():
+    php = shutil.which('php')
+    if not php:
+        return
+    code = ("require 'webpanel/Lib/Changelog.php'; $r = \\Lib\\Changelog::releases('https://example.org');"
+            "echo json_encode(array_map(function ($x) { return $x['version'] ?? ($x['v'] ?? ''); }, $r ?: []));")
+    tmp = os.path.join(ROOT, 'webpanel', 'CHANGELOG.md')
+    made = not os.path.exists(tmp)
+    if made:
+        shutil.copy(os.path.join(ROOT, 'CHANGELOG.md'), tmp)
+    try:
+        out = subprocess.run([php, '-r', code], cwd=ROOT, capture_output=True, text=True, timeout=30)
+    finally:
+        if made:
+            os.remove(tmp)
+    try:
+        rel = json.loads(out.stdout or '[]')
+    except ValueError:
+        rel = []
+    version = open(os.path.join(ROOT, 'VERSION')).read().strip()
+    check(len(rel) >= 3, f'Changelog::releases found {len(rel)} releases in CHANGELOG.md ({out.stderr.strip()[:200]})')
+    check(not rel or version in json.dumps(rel), f'Changelog::releases does not list VERSION {version}')
+
+
+def test_spurs():
+    try:
+        import numpy as np
+        import spectrogram as S
+    except Exception as e:                  # numpy/matplotlib missing: the Pi has them, CI may not
+        print(f'skip find_spurs ({e})')
+        return
+    rng = np.random.default_rng(1)
+    rows, n, fs, f0 = 300, 4096, 1.024e6, 137.9
+    fft = rng.normal(-60, 1.5, (rows, n))
+    hz = (np.arange(n) - n // 2) * fs / n
+    for off in (-30e3, 200e3):              # steady lines
+        fft[:, np.argmin(abs(hz - off))] += 18
+    fft[: rows // 3, np.argmin(abs(hz + 300e3))] += 18     # a third of the time only: not steady
+    fft[:, n // 2] += 25                    # DC spike
+    sig = abs(hz) < 55e3
+    fft[100:200, sig] += 8                  # the LRPT signal itself
+    found = S.find_spurs(fft, fs, f0)
+    mhz = sorted(round(s[0], 3) for s in found)
+    check(round(f0 - 0.03, 3) in mhz and round(f0 + 0.2, 3) in mhz, f'find_spurs missed a steady line: {mhz}')
+    check(round(f0 - 0.3, 3) not in mhz, f'find_spurs took a part-time line: {mhz}')
+    check(round(f0, 3) not in mhz, f'find_spurs took the DC spike: {mhz}')
+    inside = [s for s in found if round(s[0], 3) == round(f0 - 0.03, 3)]
+    check(inside and inside[0][3], 'find_spurs: the line 30 kHz off is not marked inside the signal')
+
+
+def test_diagnose():
+    php = shutil.which('php')
+    if not php:
+        return
+    cases = [
+        ({'fail_reason': 'no_sdr'}, 'dg_receiver'),
+        ({'quality': 90, 'snr_peak': 9, 'max_elev': 60}, 'dg_good'),
+        ({'quality': 20, 'snr_peak': 1.5, 'max_elev': 70}, 'dg_antenna'),
+        ({'quality': 30, 'snr_peak': 5, 'max_elev': 18}, 'dg_low'),
+        ({'quality': 50, 'snr_peak': 5, 'max_elev': 50,
+          'spurs': json.dumps([[137.88, 9, 90, True]])}, 'dg_spur'),
+    ]
+    code = ("require 'webpanel/Lib/Diagnose.php'; $c = json_decode(stream_get_contents(STDIN), true);"
+            "echo json_encode(array_map(function ($i) { $d = \\Lib\\Diagnose::pass($i); return $d['key'] ?? null; }, $c));")
+    out = subprocess.run([php, '-r', code], cwd=ROOT, input=json.dumps([c for c, _ in cases]),
+                         capture_output=True, text=True, timeout=30)
+    try:
+        got = json.loads(out.stdout)
+    except ValueError:
+        check(False, f'Diagnose::pass failed: {out.stdout[:200]} {out.stderr[:200]}')
+        return
+    for (info, want), key in zip(cases, got):
+        check(key == want, f'Diagnose::pass({info}) = {key}, expected {want}')
+
+
+if __name__ == '__main__':
+    n = test_rtlsdr_callers()
+    test_meteor_check()
+    test_form_coverage()
+    test_changelog()
+    test_spurs()
+    test_diagnose()
+    print(f'unit tests: {n} rtlsdr_list.py calls checked, {len(FAILS)} failures')
+    sys.exit(1 if FAILS else 0)

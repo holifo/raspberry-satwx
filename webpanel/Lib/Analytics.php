@@ -22,6 +22,7 @@ class Analytics {
     'daily'     => ['index'],
     'satellite' => ['index'],
     'log'       => ['index'],
+    'best'      => ['index'],
     'about'     => ['index'],
   ];
   const BOTS = '/bot|crawl|spider|slurp|facebookexternalhit|embedly|preview|whatsapp|telegram|discord|skype|curl|wget|python|httpclient|okhttp|go-http|java\/|libwww|headless|lighthouse|monitor|uptime|scan/i';

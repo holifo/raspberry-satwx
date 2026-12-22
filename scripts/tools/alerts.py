@@ -6,7 +6,9 @@
 
 Problems: the last three Meteor passes failed, an RTL-SDR from sdr.json missing on USB, a disk 95 %
 full, the Pi at 80 °C or more, under-voltage now, orbits (tmp/orbit.tle) older than two days, the
-HTTPS certificate (tls_auto) running out within ten days. Each new problem is posted once and
+HTTPS certificate (tls_auto) running out within ten days, the Meteors' RTL-SDR setting naming a
+dongle that isn't connected, and no Meteor pass scheduled for the next 18 hours (v1.6.0; alerts.sh
+then reschedules). Each new problem is posted once and
 again every 24 hours while it lasts; a message says when it is fixed. State in tmp/alerts-state.json.
 Settings come from the environment (alerts.sh sources ~/.raspberry-satwx.conf with set -a).
 """
@@ -119,8 +121,54 @@ def certificate():
     return None if out.returncode == 0 else 'The HTTPS certificate runs out within 10 days: renewal is failing (see the Live log).'
 
 
+def meteors_on():
+    return E.get('METEOR_M2_3_SCHEDULE', 'true') == 'true' or E.get('METEOR_M2_4_SCHEDULE', 'true') == 'true'
+
+
+def meteor_sdr():
+    """The Meteors' RTL-SDR setting against the dongles plugged in (rtlsdr_list.py meteor)."""
+    if not meteors_on() or E.get('RECEIVER_TYPE', 'rtlsdr') != 'rtlsdr':
+        return None
+    want = E.get('METEOR_M2_3_SDR_DEVICE_ID', '0')
+    other = ''
+    try:
+        claims = json.load(open(os.path.join(os.path.expanduser('~/.ground-station'), 'claims-downlink.json')))
+        other = next((x['serial'] for x in claims.get('dongles', []) if x.get('serial')), '')
+    except (OSError, ValueError, AttributeError):
+        pass
+    try:
+        out = subprocess.run([sys.executable, os.path.join(HOME, 'scripts/tools/rtlsdr_list.py'), 'meteor', want,
+                              E.get('USE_DEVICE_STRING', 'false'), other],
+                             capture_output=True, text=True, timeout=20).stdout.split()
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if len(out) != 3:
+        return None
+    idx, serial, state = out
+    if state == 'fallback':
+        return ("The Meteor RTL-SDR '%s' is not connected: passes use the one that is (serial %s) instead. "
+                "Pick it in Admin > Settings." % (want, serial))
+    if state == 'none':
+        return "No RTL-SDR for the Meteors: '%s' is not connected. Passes are skipped until one is." % want
+    return None
+
+
+def schedule_gap():
+    """No active Meteor pass in the next 18 hours (two satellites give several a day)."""
+    if not meteors_on() or not os.path.isfile(os.path.join(HOME, 'tmp', 'orbit.tle')):
+        return None
+    try:
+        db = sqlite3.connect('file:%s?mode=ro' % E.get('DB_FILE', os.path.join(HOME, 'db/panel.db')), uri=True, timeout=10)
+        n = db.execute("""SELECT COUNT(*) FROM predict_passes WHERE sat_name LIKE 'METEOR%'
+                          AND is_active = 1 AND pass_end > ? AND pass_start < ?""", (NOW, NOW + 18 * 3600)).fetchone()[0]
+    except sqlite3.Error:
+        return None
+    return None if n else 'No Meteor pass is scheduled for the next 18 hours: the station reschedules.'
+
+
 CHECKS = [('passes', failed_passes), ('sdr', sdr_missing), ('disk', disk_full), ('hot', hot),
-          ('power', power), ('orbits', orbits), ('cert', certificate)]
+          ('power', power), ('orbits', orbits), ('cert', certificate), ('meteor_sdr', meteor_sdr),
+          ('schedule', schedule_gap)]
 
 
 def main():

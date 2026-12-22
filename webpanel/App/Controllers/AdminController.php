@@ -377,6 +377,7 @@ class AdminController extends \Lib\Controller {
     $args = array_merge($args, array('ppm' => $rec->ppm(),
                                      'gains' => $rec->gains(),
                                      'horizon' => $rec->horizon(),
+                                     'spurs' => $rec->spurs(),
                                      'selftest' => is_array($test) ? $test : null,
                                      'receiver' => Config::RECEIVER_TYPE,
                                      'result' => (isset($args['r']) && in_array($args['r'], self::RECEPTION_RESULTS, true)) ? $args['r'] : null,

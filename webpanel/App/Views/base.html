@@ -56,6 +56,8 @@
     <link rel="shortcut icon" href="/assets/web_img/favicon.ico" type="image/x-icon"/>
     {# the phone app (v2.17.0): manifest, icons, the bar colour; notify.js registers /sw.js #}
     <link rel="manifest" href="/home/manifest">
+    {# the captures as an Atom feed (v1.6.0, FeedController) #}
+    <link rel="alternate" type="application/atom+xml" title="{{ constant('Config\\Config::STATION_TITLE') }}" href="/feed">
     <link rel="apple-touch-icon" href="/assets/web_img/apple-touch-icon.png">
     <meta name="theme-color" content="#343a40">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -141,6 +143,8 @@
           {{ lang['based_on']|default('Based on') }}
           <a href="https://github.com/jekhokie/raspberry-noaa-v2" rel="noopener">raspberry-noaa-v2</a>
           <span class="footer-version">· <a href="{{ satwx_repo }}" rel="noopener" target="_blank" title="{{ lang['about_repo_title']|default('Source code on GitHub') }}"><i class="fab fa-github"></i> Raspberry-SatWX{% if satwx_version %} v{{ satwx_version }}{% endif %}</a></span>
+          <span class="footer-version">· <a href="/feed" title="{{ lang['feed_title']|default('Captures as a feed (Atom), for feed readers') }}"><i class="fas fa-rss"></i> {{ lang['feed']|default('Feed') }}</a></span>
+          <span class="footer-version">· <a href="/best" title="{{ lang['best_title']|default('The best pass of each week') }}"><i class="fas fa-star"></i> {{ lang['best']|default('Best of') }}</a></span>
           {% if satwx_update and satwx_update.status == 'update' %}<a class="footer-update" href="/about#station"><i class="fas fa-arrow-circle-up"></i> {{ (lang['upd_footer']|default('v{v} available'))|replace({'{v}': satwx_update.latest}) }}</a>{% endif %}
         </div>
       </div>

@@ -418,3 +418,42 @@ input[type="checkbox"], input[type="radio"], input[type="range"], progress { acc
 a.cap-card:hover { box-shadow: 0 4px 14px rgba(16, 24, 40, .10); }
 html[data-theme="dark"] a.cap-card:hover { box-shadow: none; }
 html[data-theme="dark"] .btn-primary:hover, html[data-theme="dark"] .btn-primary:focus { background-color: #3f86ec; border-color: #3f86ec; }
+
+/* how a pass went, in one line, and the steady lines heard (v1.6.0, Captures/show.html) */
+.diag { margin: 0 0 10px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--pl-line); background: var(--pl-card);
+  display: flex; gap: 9px; align-items: baseline; }
+.diag i { flex: none; }
+.diag-good i { color: #2fbf71; } .diag-warn i { color: #f0b429; } .diag-bad i { color: var(--rec); } .diag-info i { color: var(--brand); }
+.diag-bad { border-color: rgba(229, 72, 77, .45); } .diag-warn { border-color: rgba(240, 180, 41, .5); }
+.spurs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 12px; font-size: .85rem; }
+.sp-title { color: var(--pl-dim); font-weight: 600; margin-inline-end: 4px; }
+.sp { padding: 2px 9px; border-radius: 999px; background: var(--pl-hover); border: 1px solid var(--pl-line); font-variant-numeric: tabular-nums; }
+.sp.sp-in { border-color: var(--rec); color: var(--rec); font-weight: 600; }
+
+/* /best (v1.6.0): each week's best passes, the best one large */
+.best-star { color: #f0b429; }
+.best-week { margin: 0 0 22px; }
+.best-wh { font-size: 1.05rem; font-weight: 700; margin: 0 0 8px; }
+.best-wh small { color: var(--pl-dim); font-weight: 400; font-size: .85rem; margin-inline-start: 6px; }
+.best-grid { display: grid; grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; gap: 12px; }
+.best-card { display: flex; flex-direction: column; border: 1px solid var(--pl-line); border-radius: 12px; overflow: hidden;
+  background: var(--pl-card); color: inherit; box-shadow: var(--shadow); min-height: 0; }
+.best-card:hover { color: inherit; text-decoration: none; box-shadow: 0 4px 14px rgba(16, 24, 40, .12); }
+.best-card.is-top { grid-row: span 2; }
+.best-img { position: relative; flex: 1; min-height: 150px; background: var(--pl-img); overflow: hidden; }
+.best-card.is-top .best-img { min-height: 320px; }
+.best-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 40%; }
+.best-rank { position: absolute; top: 10px; left: 10px; width: 32px; height: 32px; border-radius: 50%; display: flex;
+  align-items: center; justify-content: center; background: rgba(5, 10, 20, .6); color: #f6c560; }
+.best-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; padding: 8px 12px; font-size: .88rem; }
+.best-when { font-variant-numeric: tabular-nums; }
+.best-nums { color: var(--pl-dim); margin-inline-start: auto; }
+@media (max-width: 767.98px) {
+  .best-grid { grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
+  .best-card.is-top { grid-column: 1 / -1; grid-row: auto; }
+  .best-card.is-top .best-img { min-height: 220px; }
+  .best-nums { margin-inline-start: 0; }
+}
+.best-links { margin-inline-start: 14px; margin-inline-end: auto; } .best-link { margin-inline-end: 12px; } .best-link .fa-star { color: #f0b429; } .best-link .fa-rss { color: #f08a29; }
+.best-grid.n-1 { grid-template-columns: minmax(0, 720px); grid-template-rows: auto; }
+.best-grid.n-1 .best-card.is-top { grid-row: auto; }
