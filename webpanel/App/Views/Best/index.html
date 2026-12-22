@@ -27,7 +27,8 @@
           <span class="sat-chip sat-{{ col }}">{{ p.sat_name|replace({'METEOR-': ''}) }}</span>
           <span class="best-when">{{ p.pass_start|weekday }} {{ p.pass_start|date(df ~ ' H:i') }}</span>
           <span class="best-nums"><span class="q-val q-{{ q >= 70 ? 'good' : (q >= 40 ? 'fair' : 'poor') }}">{{ q }} %</span>
-            · {{ p.max_elev }}° · <i class="fas fa-{{ p.daylight_pass == 1 ? 'sun' : 'moon' }} dn" aria-hidden="true"></i></span>
+            · {{ p.max_elev }}° · <i class="fas fa-{{ p.daylight_pass == 1 ? 'sun' : 'moon' }} dn" aria-hidden="true"></i>
+            {% set nl = like_totals[p.file_path]|default(0) %}{% if nl > 0 %}· <span class="cap-likes" title="{{ (lang['likes_n']|default('{n} likes on its pictures'))|replace({'{n}': nl}) }}"><i class="fas fa-heart" aria-hidden="true"></i> {{ nl }}</span>{% endif %}</span>
         </span>
       </a>
       {% endfor %}

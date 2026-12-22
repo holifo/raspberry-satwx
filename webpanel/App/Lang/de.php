@@ -1077,4 +1077,9 @@ return array(
   "rx_sp_note" => "Schmale Linien, die den größten Teil eines Überflugs auf einer Frequenz blieben, gefunden im Spektrum jedes Überflugs. Das Signal eines Satelliten ist breit und wandert mit dem Doppler; diese Träger entstehen nahe der Station: Dongle, Pi oder Netzteil, ein USB-Hub, ein zweiter Dongle an derselben Antenne oder Übersteuerung bei hoher Verstärkung. Eine Linie im Signal (137,84–137,96 MHz) verdirbt die Dekodierung. Zur Suche einen Meteor-Bandscan in Admin > Bandscan machen und jeweils nur eine Sache ändern.",
   "home_a_meteor_sdr" => "Der RTL-SDR der Meteors ist nicht der eingestellte",
   "home_a_schedule" => "Keine Meteor-Überflüge geplant",
+  "like" => "Dieses Bild liken",
+  "unlike" => "Dir gefällt dieses Bild: klicken, um es zurückzunehmen",
+  "like_busy" => "Gerade zu viele Likes von hier: später noch einmal versuchen",
+  "like_failed" => "Das Like konnte nicht gespeichert werden: Seite neu laden und erneut versuchen",
+  "likes_n" => "{n} Likes für seine Bilder",
 );

@@ -91,6 +91,14 @@ elevation), a sky track and an elevation/azimuth graph.
 ## What is new
 
 <details open>
+<summary><b>1.7: likes</b></summary>
+
+- Visitors can like each picture of a capture, once per browser, on its page and in the viewer;
+  the totals show on the Captures and Best-of cards.
+
+</details>
+
+<details>
 <summary><b>1.6: the station explains itself</b></summary>
 
 - Each capture page starts with one line saying what went right or wrong (antenna, interference,

@@ -203,6 +203,9 @@
     "space_weather": {
       "type": "boolean"
     },
+    "image_likes": {
+      "type": "boolean"
+    },
     "page_analytics": {
       "type": "boolean"
     },
@@ -547,6 +550,7 @@
     "geo_interval",
     "geo_keep_days",
     "page_analytics",
+    "image_likes",
     "live_log_public",
     "tls_auto",
     "letsencrypt_email",

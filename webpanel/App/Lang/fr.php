@@ -1077,4 +1077,9 @@ return array(
   "rx_sp_note" => "Raies étroites restées sur une fréquence pendant presque tout un passage, trouvées dans le spectre de chaque passage. Le signal d’un satellite est large et glisse avec l’effet Doppler ; ces porteuses sont produites près de la station : la clé, le Pi ou son alimentation, un hub USB, une autre clé sur la même antenne, ou une saturation à gain élevé. Une raie dans le signal (137,84–137,96 MHz) gâche le décodage. Pour trouver la source, lancez un balayage de la bande Meteor dans Admin > Balayage en changeant une chose à la fois.",
   "home_a_meteor_sdr" => "Le RTL-SDR des Meteor n’est pas celui choisi",
   "home_a_schedule" => "Aucun passage Meteor planifié",
+  "like" => "Aimer cette image",
+  "unlike" => "Vous aimez cette image : cliquez pour annuler",
+  "like_busy" => "Trop de « j’aime » depuis ici pour l’instant : réessayez plus tard",
+  "like_failed" => "Le « j’aime » n’a pas pu être enregistré : rechargez la page et réessayez",
+  "likes_n" => "{n} « j’aime » sur ses images",
 );

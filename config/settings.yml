@@ -217,6 +217,10 @@ space_weather: false
 # database. No address is stored and nothing leaves the Pi; visitors are counted once a day.
 page_analytics: true
 
+# likes on the pictures (v1.7.0): visitors can like each picture of a capture once per browser (a
+# random cookie; only a hash of it is kept). The totals show on the Captures and Best-of cards.
+image_likes: true
+
 # the Live log page (/log): false = only after signing in to Admin (v2.20.0), true = anyone can read it
 live_log_public: false
 

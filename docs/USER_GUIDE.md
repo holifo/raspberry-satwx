@@ -175,6 +175,12 @@ Under the recording link it offers the pass as **map files** (setting `geo_expor
 default; they come with the capitals map): a **GeoTIFF** (latitude/longitude, WGS 84) to open in
 QGIS or another GIS program, and a **KMZ** that lays the pass over the globe in Google Earth.
 
+**Likes** (v1.7.0, setting `image_likes`): every picture on a capture's page, and in the full-screen
+viewer, has a heart. A visitor can like each picture once per browser; a second click takes it
+back. The browser is told apart by a random cookie, and the station keeps only a hash of it, no
+address. The totals show on the Captures and Best-of cards. One address can add at most 120 likes
+an hour.
+
 **Best of** (`/best`, v1.6.0, linked from Captures and the footer): the three best Meteor passes of
 each of the last 12 weeks by signal quality, the best one large.
 

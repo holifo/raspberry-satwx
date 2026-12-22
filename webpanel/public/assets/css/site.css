@@ -457,3 +457,24 @@ html[data-theme="dark"] .btn-primary:hover, html[data-theme="dark"] .btn-primary
 .best-links { margin-inline-start: 14px; margin-inline-end: auto; } .best-link { margin-inline-end: 12px; } .best-link .fa-star { color: #f0b429; } .best-link .fa-rss { color: #f08a29; }
 .best-grid.n-1 { grid-template-columns: minmax(0, 720px); grid-template-rows: auto; }
 .best-grid.n-1 .best-card.is-top { grid-row: auto; }
+
+/* likes on pictures (v1.7.0, likes.js): a heart on each card of a capture page and in the viewer */
+.cap-grid[data-likes] .cap-body { display: flex; flex-direction: row; align-items: flex-start; gap: 6px; }
+.cap-grid[data-likes] .cap-body .cap-label { flex: 1; min-width: 0; }
+.cap-body .like-btn { order: 2; flex: none; margin: -2px -6px 0 0; }
+.like-btn { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px;
+  color: var(--pl-dim); cursor: pointer; user-select: none; font-size: .9rem; line-height: 1.5;
+  transition: color .15s, background .15s; }
+.like-btn:hover, .like-btn:focus-visible { color: #e0245e; background: rgba(224, 36, 94, .08); outline: none; }
+.like-btn.is-liked { color: #e0245e; }
+.like-btn.is-busy { opacity: .6; pointer-events: none; }
+.like-btn.is-error { color: #d97706; }
+.like-btn .like-n { font-variant-numeric: tabular-nums; font-size: .82rem; min-width: .5em; }
+.like-btn.pop i { animation: like-pop .35s ease-out; }
+@keyframes like-pop { 0% { transform: scale(1); } 40% { transform: scale(1.45); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .like-btn.pop i { animation: none; } }
+.iv .iv-like { color: #e5e7eb; background: rgba(255, 255, 255, .08); margin-inline-end: 6px; }
+.iv .iv-like.is-liked, .iv .iv-like:hover { color: #ff5c8a; background: rgba(255, 92, 138, .15); }
+.iv .iv-like[hidden] { display: none; }
+.cap-likes { color: #e0245e; white-space: nowrap; margin-inline-start: 6px; }
+.cap-likes .fa-heart { font-size: .8em; }

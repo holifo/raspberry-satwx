@@ -1076,4 +1076,9 @@ return array(
   "rx_sp_note" => "Narrow lines that stayed on one frequency for most of a pass, found in each pass's spectrum. A satellite's signal is wide and slides with the Doppler shift; these are carriers made near the station: the dongle, the Pi or its power supply, a USB hub, another dongle on the same antenna, or overload at a high gain. One inside the signal (137.84–137.96 MHz) spoils the decoding. To find the source, run a Meteor-band scan in Admin > Band scan with one thing changed at a time.",
   "home_a_meteor_sdr" => "The Meteors' RTL-SDR is not the one set",
   "home_a_schedule" => "No Meteor passes scheduled",
+  "like" => "Like this picture",
+  "unlike" => "You like this picture: click to take it back",
+  "like_busy" => "Too many likes from here for now: try again later",
+  "like_failed" => "The like could not be saved: reload the page and try again",
+  "likes_n" => "{n} likes on its pictures",
 );

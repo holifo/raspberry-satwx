@@ -1077,4 +1077,9 @@ return array(
   "rx_sp_note" => "Líneas estrechas que se quedaron en una frecuencia casi todo un pase, halladas en el espectro de cada pase. La señal de un satélite es ancha y se desliza con el Doppler; estas portadoras se generan cerca de la estación: el dongle, la Pi o su fuente, un hub USB, otro dongle en la misma antena, o saturación con ganancia alta. Una dentro de la señal (137,84–137,96 MHz) estropea la decodificación. Para encontrar el origen, haga un barrido de la banda Meteor en Admin > Barrido de banda cambiando una cosa cada vez.",
   "home_a_meteor_sdr" => "El RTL-SDR de los Meteor no es el elegido",
   "home_a_schedule" => "No hay pases Meteor programados",
+  "like" => "Me gusta esta imagen",
+  "unlike" => "Te gusta esta imagen: haz clic para retirarlo",
+  "like_busy" => "Demasiados «me gusta» desde aquí por ahora: inténtalo más tarde",
+  "like_failed" => "No se pudo guardar el «me gusta»: recarga la página e inténtalo de nuevo",
+  "likes_n" => "{n} «me gusta» en sus imágenes",
 );

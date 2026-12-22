@@ -20,10 +20,12 @@ class CapturesController extends \Lib\Controller {
 
     $capture->getList($page_number, Config::CAPTURES_PER_PAGE);
     $capture->getHistory(self::HISTORY_DAYS);
+    $like_totals = \Lib\Likes::totals(array_column($capture->list ?: [], 'file_path'));
     $args = array_merge($args, array('page' => 'captures', 'capture' => $capture,
                                      # the geostationary dish's state line
                                      'geo' => self::geoStatus(),
                                      'history_days' => self::HISTORY_DAYS,
+                                     'like_totals' => $like_totals,
                                      'cur_page' => $page_number,
                                      'page_count' => $total_pages));
 
@@ -52,7 +54,9 @@ class CapturesController extends \Lib\Controller {
     $capture->getRecording();
     $capture->getExports();
 
-    $args = array_merge($args, array('page' => 'capture', 'capture' => $capture));
+    $args = array_merge($args, array('page' => 'capture', 'capture' => $capture,
+                                     'pass_id' => (int) ($pass_id ?? 0),
+                                     'likes' => \Lib\Likes::on() ? \Lib\Likes::forPass($capture->image_path) : null));
 
     View::renderTemplate('Captures/show.html', $args);
   }

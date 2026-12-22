@@ -23,6 +23,7 @@
   box.innerHTML =
     '<div class="iv-stage"><img class="iv-img" alt=""><div class="iv-spin"></div></div>' +
     '<div class="iv-top"><span class="iv-title"></span><span class="iv-count"></span>' +
+      '<span class="like-btn iv-like" role="button" tabindex="0" hidden><i class="far fa-heart"></i><span class="like-n"></span></span>' +
       '<a class="iv-btn iv-raw" target="_blank" rel="noopener"><i class="fas fa-external-link-alt"></i></a>' +
       '<button type="button" class="iv-btn iv-close"><i class="fas fa-times"></i></button></div>' +
     '<div class="iv-zoom">' +
@@ -102,8 +103,24 @@
     img.onerror = function () { box.classList.remove('loading'); };
     img.src = a.href;
     img.alt = box.querySelector('.iv-title').textContent;
+    likeSync();
     box.querySelector('.iv-prev').hidden = box.querySelector('.iv-next').hidden = links.length < 2;
   }
+  // the viewer's heart mirrors the shown card's (likes.js, v1.7.0)
+  var ivLike = box.querySelector('.iv-like');
+  function cardLike() { return index >= 0 ? links[index].querySelector('.like-btn') : null; }
+  function likeSync() {
+    var c = cardLike();
+    ivLike.hidden = !c || !window.SW1_LIKES;
+    if (ivLike.hidden) { return; }
+    ivLike.setAttribute('data-image', c.getAttribute('data-image'));
+    var n = c.querySelector('.like-n');
+    window.SW1_LIKES.paint(ivLike, c.classList.contains('is-liked'), n ? parseInt(n.textContent, 10) || 0 : 0);
+  }
+  function likeHit(ev) { ev.preventDefault(); var c = cardLike(); if (c && window.SW1_LIKES) { window.SW1_LIKES.toggle(c); } }
+  ivLike.addEventListener('click', likeHit);
+  ivLike.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { likeHit(ev); } });
+
   function open(i) {
     lastFocus = document.activeElement;
     box.hidden = false;

@@ -479,6 +479,14 @@ if os.environ.get('TEST_SECURITY', '1') == '1':
         db.execute('INSERT INTO login_fails (ts, ip, user, counted) VALUES (?,?,?,0)', (now - i * 900, ip, user))
     db.execute('INSERT INTO bans (ip, until, strikes, last, reason) VALUES (?,?,?,?,?)', ('203.0.113.7', now + 21600, 2, now - 600, '10 wrong sign-ins'))
     db.execute('INSERT INTO bans (ip, until, strikes, last, reason) VALUES (?,?,?,?,?)', ('198.51.100.20', now - 3600, 1, now - 86400, '10 wrong sign-ins'))
+# likes on pictures (v1.7.0): a few on the newest Meteor captures, TEST_LIKES=0 leaves them out
+if os.environ.get('TEST_LIKES', '1') == '1':
+    _lrows = db.execute("SELECT file_path FROM decoded_passes WHERE sat_type < 2 AND img_count > 0 ORDER BY pass_start DESC LIMIT 6").fetchall()
+    for _lk, (_lfp,) in enumerate(_lrows):
+        for _lj, _limg in enumerate(['-MSA_corrected.jpg', '-MCIR_corrected.jpg', '-AVHRR_221_False_Color_corrected.jpg'][: 3 - _lk % 3]):
+            for _lv in range(1 + (_lk * 5 + _lj * 3) % 9):
+                db.execute('INSERT OR IGNORE INTO image_likes (pass, image, viewer, ts, ipk) VALUES (?,?,?,?,?)',
+                           (_lfp, _limg, 'test%02d%02d' % (_lk, _lv), now - _lv * 3600, 'test'))
 # Admin > Analytics (v2.18.0): a month of page views, TEST_ANALYTICS=0 leaves them out
 if os.environ.get('TEST_ANALYTICS', '1') == '1':
     import random, time as _t

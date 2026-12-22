@@ -153,6 +153,7 @@ FORM = [
     ('maintenance_hour', '', 'Reboot from (hour)', 'Local hour from which that reboot may happen; it waits up to six hours for a gap.'),
     ('update_check', '', 'Update check', 'Look for a newer Raspberry-SatWX on GitHub once a day (it never updates by itself).'),
     ('live_log_public', '', 'Live log for everyone', 'Let anyone read the Live log page (/log). Off: only after signing in to Admin; the Home tab\'s station status stays public.'),
+    ('image_likes', '', 'Likes on pictures', 'Visitors can like each picture of a capture, once per browser (a random cookie; only a hash of it is kept). Totals show on the Captures and Best-of cards.'),
     ('page_analytics', '', 'Page analytics', 'Count the public pages\' views for Admin > Analytics, in the station\'s own database: no addresses kept, nothing sent anywhere.'),
     ('space_weather', '', 'Space weather', 'Fetch the planetary K index from NOAA SWPC (services.swpc.noaa.gov) once an hour for the Home tab.'),
     ('log_level', '', 'Log level', 'How much the scripts write to the Live log.'),

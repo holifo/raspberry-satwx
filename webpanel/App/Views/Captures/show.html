@@ -143,7 +143,7 @@
 </details>
 {% endif %}
 
-<div class="cap-grid" data-viewer>
+<div class="cap-grid" data-viewer{% if likes is not null %} data-likes="{{ pass_id }}" data-csrf="{{ csrf_token }}"{% endif %}>
   {% for enhancement in capture.enhancements %}
     {% set key = enhancement|trim('-', side='left')|split('.')|slice(0, -1)|join('.') %}
     {% set graph = key starts with 'polar' or key in ['spectrogram', 'spectrogram-full', 'spectrogram-channel', 'histogram'] %}
@@ -152,6 +152,12 @@
         <img src="{{ constant('Config\\Config::THUMB_PATH') }}/{{ capture.image_path }}{{ enhancement }}" alt="{{ key }}" loading="lazy">
       </div>
       <div class="cap-body">
+        {% if likes is not null and not graph %}
+          {% set n = likes.counts[enhancement]|default(0) %}
+          {% set mine = likes.mine[enhancement] is defined %}
+          <span class="like-btn{{ mine ? ' is-liked' : '' }}" role="button" tabindex="0" data-image="{{ enhancement }}"
+                aria-pressed="{{ mine ? 'true' : 'false' }}" title="{{ mine ? lang['unlike']|default('You like this picture: click to take it back') : lang['like']|default('Like this picture') }}"><i class="{{ mine ? 'fas' : 'far' }} fa-heart" aria-hidden="true"></i><span class="like-n">{{ n > 0 ? n : '' }}</span></span>
+        {% endif %}
         <span class="cap-label">{{ names[key]|default(key|replace({'_corrected': '', '_projected': ' (map)', '_': ' '})|replace({'.9 um ': '.9 µm ', 'um ': 'µm '})) }}</span>
       </div>
     </a>
@@ -163,6 +169,7 @@
 {% endblock %}
 
 {% block js_includes %}
+  {% if likes is not null %}<script src="{{ asset('/assets/js/likes.js') }}"></script>{% endif %}
   <script src="{{ asset('/assets/js/viewer.js') }}"></script>
   <script src="{{ asset('/assets/js/compare.js') }}"></script>
 {% endblock %}

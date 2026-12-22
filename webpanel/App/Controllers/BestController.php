@@ -11,7 +11,10 @@ class BestController extends \Lib\Controller {
 
   public function indexAction($args) {
     $cap = $this->loadModel('Capture');
-    $args = array_merge($args, ['weeks' => $cap->bestByWeek(self::WEEKS, 3), 'page' => 'best']);
+    $weeks = $cap->bestByWeek(self::WEEKS, 3);
+    $paths = [];
+    foreach ($weeks as $w) { foreach ($w['top'] as $p) { $paths[] = $p['file_path']; } }
+    $args = array_merge($args, ['weeks' => $weeks, 'page' => 'best', 'like_totals' => \Lib\Likes::totals($paths)]);
     View::renderTemplate('Best/index.html', $args);
   }
 }

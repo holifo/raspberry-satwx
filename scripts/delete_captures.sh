@@ -60,6 +60,8 @@ for id in $ids; do
   fi
 
   sqlite3 "$DB_FILE" "DELETE FROM decoded_passes WHERE id = $id;"
+  # its pictures' likes (v1.7.0; $fp holds no quote, checked above)
+  sqlite3 "$DB_FILE" "DELETE FROM image_likes WHERE pass = '$fp';" 2>/dev/null
   # a geostationary picture set (sat_type 2) has no pass of its own and no daily map
   [ "$sat_type" == "2" ] && start=""
   [[ "$start" =~ ^[0-9]+$ ]] && sqlite3 "$DB_FILE" "DELETE FROM predict_passes WHERE pass_start = $start;"

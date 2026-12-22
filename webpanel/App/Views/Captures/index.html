@@ -233,6 +233,7 @@
             {% if c.direction == 'Northbound' %}<i class="fas fa-arrow-up"></i>{% elseif c.direction == 'Southbound' %}<i class="fas fa-arrow-down"></i>{% endif %}
             {{ c.direction == 'Northbound' ? lang['northbound']|default('Northbound') : (c.direction == 'Southbound' ? lang['southbound']|default('Southbound') : c.direction) }}{% if c.gain != '' %} · {{ lang['gain'] }} {{ c.gain == '0' ? lang['auto']|default('auto') : c.gain }}{% endif %}
             {% endif %}
+            {% set nl = like_totals[c.file_path]|default(0) %}{% if nl > 0 %}<span class="cap-likes" title="{{ (lang['likes_n']|default('{n} likes on its pictures'))|replace({'{n}': nl}) }}"><i class="fas fa-heart" aria-hidden="true"></i> {{ nl }}</span>{% endif %}
           </div>
         </div>
       </a>

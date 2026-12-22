@@ -2,6 +2,15 @@
 
 All notable changes to Raspberry-SatWX. Releases are `## Raspberry-SatWX vX (date)`.
 
+## Raspberry-SatWX v1.7.0 (2026-12-22)
+
+### Added
+- **Likes on pictures:** every picture of a capture, on its page and in the full-screen viewer, has
+  a heart. Visitors can like each one once per browser and take it back with a second click. The
+  totals show on the Captures and Best-of cards. A browser is told apart by a random cookie (only a
+  hash of it is kept, no address); one address can add at most 120 likes an hour. Setting
+  `image_likes` (on); deleting a capture deletes its likes.
+
 ## Raspberry-SatWX v1.6.0 (2026-12-22)
 
 ### Added

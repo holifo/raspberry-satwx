@@ -1077,4 +1077,9 @@ return array(
   "rx_sp_note" => "Righe strette rimaste su una frequenza per quasi tutto un passaggio, trovate nello spettro di ogni passaggio. Il segnale di un satellite è largo e scorre con l’effetto Doppler; queste portanti nascono vicino alla stazione: il dongle, il Pi o il suo alimentatore, un hub USB, un altro dongle sulla stessa antenna, o saturazione a guadagno alto. Una riga dentro il segnale (137,84–137,96 MHz) rovina la decodifica. Per trovarne l’origine, fai una scansione della banda Meteor in Admin > Scansione banda cambiando una cosa alla volta.",
   "home_a_meteor_sdr" => "L’RTL-SDR dei Meteor non è quello impostato",
   "home_a_schedule" => "Nessun passaggio Meteor in programma",
+  "like" => "Mi piace questa immagine",
+  "unlike" => "Ti piace questa immagine: clicca per annullare",
+  "like_busy" => "Troppi «mi piace» da qui per ora: riprova più tardi",
+  "like_failed" => "Il «mi piace» non è stato salvato: ricarica la pagina e riprova",
+  "likes_n" => "{n} «mi piace» alle sue immagini",
 );
