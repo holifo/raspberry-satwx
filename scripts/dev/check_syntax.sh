@@ -41,5 +41,8 @@ python3 -I scripts/tools/validate_yaml.py config/settings.yml config/settings_sc
 # the quick tests of parts that broke before (rtlsdr_list.py arguments, FORM, changelog, …)
 ut=$(python3 scripts/dev/unit_tests.py 2>&1) || fail "scripts/dev/unit_tests.py"
 grep -E "^(FAIL|unit tests)" <<< "$ut"
+# the admin sign-in, and what the uninstall leaves for the sibling projects (v1.8.1)
+if php -m 2>/dev/null | grep -q '^sqlite3$'; then php scripts/dev/test_security.php || fail "scripts/dev/test_security.php"; fi
+scripts/dev/test_uninstall.sh || fail "scripts/dev/test_uninstall.sh"
 [ $bad -eq 0 ] && echo "All syntax checks passed"
 exit $bad

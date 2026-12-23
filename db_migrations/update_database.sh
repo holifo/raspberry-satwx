@@ -35,6 +35,7 @@ MIGRATIONS=(
   "20_add_stations.sql               decoded_passes  stations"
   "21_add_spurs.sql                  decoded_passes  spurs"
   "22_add_likes.sql                  image_likes     viewer"
+  "23_add_secrets.sql                secrets         value"
 )
 
 applied=0

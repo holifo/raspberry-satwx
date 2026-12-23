@@ -13,6 +13,8 @@
 - rtlsdr_list.py's meteor check with fake dongles (v1.6.0)
 - spectrogram.py's interference finder on a made-up waterfall (v1.6.0)
 - Diagnose::pass on a few made-up passes (v1.6.0), when php is there
+- the hand-over of the Meteor dongle from Raspberry-AeroLink (v1.8.0): shared_free_dongle ends its
+  dumpvdl2 before a pass, and scans and self-tests ask for the dongle and wait for it
 """
 import ast
 import inspect
@@ -248,6 +250,77 @@ def test_diagnose():
         check(key == want, f'Diagnose::pass({info}) = {key}, expected {want}')
 
 
+# ---- Raspberry-AeroLink on this project's dongle (v1.8.0)
+def test_aerolink_handover():
+    import tempfile
+    import threading
+    import time
+    src = open(os.path.join(ROOT, 'scripts', 'common.sh')).read()
+    m = re.search(r'^shared_free_dongle\(\) \{.*?^\}', src, re.M | re.S)
+    alive = lambda q: q.poll() is None
+    with tempfile.TemporaryDirectory() as d:
+        os.mkdir(os.path.join(d, 'holds'))
+
+        def free(index):
+            return subprocess.run(['bash', '-c', 'SHARED_DIR=$1; log() { echo "$1"; }\n' + m.group(0) + '\nshared_free_dongle "$2"',
+                                   '-', d, str(index)], capture_output=True, text=True, timeout=20).stdout
+
+        def hold(name, third):
+            q = subprocess.Popen(['bash', '-c', 'exec -a "$1" sleep 60', '-', name])
+            time.sleep(0.2)
+            with open(os.path.join(d, 'holds', str(q.pid)), 'w') as f:
+                f.write('0 777' + third + '\n')
+            return q
+        q = hold('dumpvdl2', ' aerolink')
+        free(1)
+        check(alive(q), 'shared_free_dongle 1 leaves the dumpvdl2 on dongle 0')
+        said = free(0)
+        try:
+            q.wait(1)
+        except subprocess.TimeoutExpired:
+            pass
+        check(not alive(q) and 'Raspberry-AeroLink' in said, 'shared_free_dongle 0 ends the dumpvdl2 on dongle 0 and says so')
+        q.kill(); q.wait()
+        other = hold('something-else', ' aerolink')          # its number was used again by another program
+        free(0)
+        check(alive(other), 'shared_free_dongle ends nothing but dumpvdl2')
+        other.kill(); other.wait()
+        for h in os.listdir(os.path.join(d, 'holds')):
+            os.remove(os.path.join(d, 'holds', h))
+        two = hold('receive_sat', '')
+        said = free(0)
+        check(alive(two) and 'Raspberry-Downlink' in said, 'a two-field hold is still Raspberry-Downlink\'s')
+        two.kill(); two.wait()
+        for h in os.listdir(os.path.join(d, 'holds')):
+            os.remove(os.path.join(d, 'holds', h))
+
+        # the setting names a dongle that isn't connected (serial 1, with only 777 there): the pass
+        # records with 777, so the pass list and the hand-over must say 777 / #0 too
+        fns = '\n'.join(re.search(r'^' + n + r'\(\) \{.*?^\}', src, re.M | re.S).group(0)
+                        for n in ('meteor_sdr_index', 'downlink_dongle', 'shared_passes'))
+        env = dict(os.environ, SATWX_HOME=ROOT, SHARED_DIR=d, USE_DEVICE_STRING='true', METEOR_M2_3_SDR_DEVICE_ID='1',
+                   RECEIVER_TYPE='rtlsdr', SW1_FAKE_RTLSDR='RTLSDRBlog|Blog V4|777', SATWX_LOG='/dev/null')
+        said = subprocess.run(['bash', '-c', fns + '\nSQLITE3=true; meteor_sdr_index; shared_passes'], env=env,
+                              capture_output=True, text=True).stdout.split()
+        check(said[:1] == ['0'], f'meteor_sdr_index gives the dongle the pass will use ({said})')
+        check(json.load(open(os.path.join(d, 'satwx-passes.json')))['serial'] == '777', 'the pass list names the dongle the passes will use')
+
+        import sharing
+        note = os.path.join(d, 'satwx-scan.json')
+        with sharing.borrowed(0, 60, d):
+            j = json.load(open(note))
+            check(str(j['index']) == '0' and j['pid'] == os.getpid() and 0 < j['end'] - time.time() <= 61, 'a scan says which dongle it uses and until when')
+        check(not os.path.exists(note), 'a scan that ended takes its note away')
+        q = hold('dumpvdl2', ' aerolink')
+        h = os.path.join(d, 'holds', str(q.pid))
+        threading.Timer(1, lambda: os.remove(h)).start()
+        t = time.time()
+        with sharing.borrowed(0, 60, d):
+            took = time.time() - t
+        check(0.8 < took < 3, f'a scan waits until Raspberry-AeroLink has let go ({took:.1f} s)')
+        q.kill(); q.wait()
+
+
 if __name__ == '__main__':
     n = test_rtlsdr_callers()
     test_meteor_check()
@@ -255,5 +328,6 @@ if __name__ == '__main__':
     test_changelog()
     test_spurs()
     test_diagnose()
+    test_aerolink_handover()
     print(f'unit tests: {n} rtlsdr_list.py calls checked, {len(FAILS)} failures')
     sys.exit(1 if FAILS else 0)

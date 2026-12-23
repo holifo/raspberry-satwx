@@ -2,6 +2,29 @@
 
 All notable changes to Raspberry-SatWX. Releases are `## Raspberry-SatWX vX (date)`.
 
+## Raspberry-SatWX v1.8.1 (2026-12-23)
+
+### Security
+- **The admin password can't be guessed offline any more.** The forms on public pages carried a
+  token made from the admin login, so anyone could try passwords against it without the bans
+  noticing. Tokens and sign-in cookies are now signed with a random secret made on your station.
+  **Everyone has to sign in once more after the update. Change the admin password if it was short
+  or used elsewhere** (`./install_and_upgrade.sh`, answer n to "Keep these settings?").
+- **Without an admin password nobody can sign in.** An empty one used to be accepted.
+
+## Raspberry-SatWX v1.8.0 (2026-12-23)
+
+### Added
+- **Raspberry-AeroLink on the same Pi:** the new sibling project listens to aircraft data messages on
+  the Meteor dongle between passes. It lets go of it by itself two minutes before a pass; as a
+  second safeguard, a Meteor pass now ends its decoder when it is still there. Band scans,
+  self-tests and gain sweeps ask it for the dongle (docs/two_projects.md).
+
+### Fixed
+- When the settings name an RTL-SDR that isn't connected and a pass uses the only other one, the
+  sibling projects are now told about that one.
+- The uninstall keeps nginx, PHP and the RTL-SDR driver when Raspberry-AeroLink is on the Pi.
+
 ## Raspberry-SatWX v1.7.1 (2026-12-22)
 
 ### Fixed

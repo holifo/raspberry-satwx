@@ -30,6 +30,8 @@ import subprocess
 import sys
 import time
 
+import sharing      # scripts/tools/sharing.py: Raspberry-AeroLink on the same Pi
+
 HOME = os.environ.get('SATWX_HOME', os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 IMAGE_OUTPUT = os.environ.get('IMAGE_OUTPUT', '/srv/satwx/images')
 SCAN_DIR = os.environ.get('SCAN_DIR', os.path.join(os.path.dirname(IMAGE_OUTPUT.rstrip('/')), 'scans'))
@@ -322,28 +324,29 @@ def run(sid):
     log('Band scan {} ({}-{} MHz) for {} min on RTL-SDR #{}'.format(p['name'], p['start'], p['stop'], info['minutes'],
                                                                      info['device']))
     errf = os.path.join(SCAN_DIR, sid + '.err')
-    with open(errf, 'w') as ef:
-        proc = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=ef)
-    info['runner'] = os.getpid()
-    info['rtl_power'] = proc.pid
-    write_state(info)
-    signal.signal(signal.SIGTERM, lambda *a: proc.terminate())
-    # live preview for the admin page: the waterfall so far, redrawn while rtl_power runs, in a
-    # niced child so the drawing never slows the recording (or a pass on the other dongle)
-    deadline = time.time() + secs + 120
-    pause, next_live = LIVE_EVERY, time.time() + min(LIVE_EVERY, max(6, interval * 3))
-    while proc.poll() is None and time.time() < deadline:
-        time.sleep(1)
-        if time.time() >= next_live and os.path.exists(csv):
-            t0 = time.time()
-            subprocess.run(['nice', '-n', '15', sys.executable, os.path.abspath(__file__), 'live', sid],
-                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=300)
-            took = time.time() - t0
-            pause = max(LIVE_EVERY, 3 * took)       # a slow drawing on a big scan waits longer
-            next_live = time.time() + pause
-    if proc.poll() is None:
-        proc.terminate()
-    proc.wait()
+    with sharing.borrowed(info['device'], secs + 60):       # Raspberry-AeroLink on the same Pi lets go of it
+        with open(errf, 'w') as ef:
+            proc = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=ef)
+        info['runner'] = os.getpid()
+        info['rtl_power'] = proc.pid
+        write_state(info)
+        signal.signal(signal.SIGTERM, lambda *a: proc.terminate())
+        # live preview for the admin page: the waterfall so far, redrawn while rtl_power runs, in a
+        # niced child so the drawing never slows the recording (or a pass on the other dongle)
+        deadline = time.time() + secs + 120
+        pause, next_live = LIVE_EVERY, time.time() + min(LIVE_EVERY, max(6, interval * 3))
+        while proc.poll() is None and time.time() < deadline:
+            time.sleep(1)
+            if time.time() >= next_live and os.path.exists(csv):
+                t0 = time.time()
+                subprocess.run(['nice', '-n', '15', sys.executable, os.path.abspath(__file__), 'live', sid],
+                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=300)
+                took = time.time() - t0
+                pause = max(LIVE_EVERY, 3 * took)       # a slow drawing on a big scan waits longer
+                next_live = time.time() + pause
+        if proc.poll() is None:
+            proc.terminate()
+        proc.wait()
     try:
         with open(errf) as ef:
             err = ef.read()

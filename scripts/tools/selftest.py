@@ -32,6 +32,7 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import band_scan as bs      # roles(), conflicts(), recording(), running(), gain_for(), env()
+import sharing  # noqa: E402
 
 RATE = 2400000
 SECONDS = 10
@@ -157,7 +158,8 @@ def run():
         state['sweep'] = read()['sweep']          # the last gain sweep stays
     write(state)
     for d in devs:
-        state['devices'].append(test_one(d))
+        with sharing.borrowed(d.get('index', 0), SECONDS + 30):        # Raspberry-AeroLink lets go of it
+            state['devices'].append(test_one(d))
         write(state)
     state.update(running=False, made=int(time.time()))
     write(state)
@@ -238,7 +240,8 @@ def run_sweep():
     cur['sweep'] = sw
     write(cur)
     for d in devs:
-        sw['devices'].append(sweep_one(d))
+        with sharing.borrowed(d.get('index', 0), len(GAINS) * (SWEEP_SECONDS + 5) + 30):
+            sw['devices'].append(sweep_one(d))
         cur = read() or {}
         cur['sweep'] = sw
         write(cur)

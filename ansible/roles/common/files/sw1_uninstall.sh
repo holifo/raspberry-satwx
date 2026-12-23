@@ -26,13 +26,13 @@ esac
 WEB_PACKAGES="nginx php${PHP}-intl php${PHP}-sqlite3 php${PHP}-mbstring php${PHP}-fpm"
 WEB_SERVICES="phpsessionclean.service phpsessionclean.timer nginx.service"
 PATHS="/srv/satwx $HOME/.config/satdump $HOME/raspberry-satwx $HOME/.raspberry-satwx.conf /usr/local/share/raspberry-satwx /var/log/raspberry-satwx /etc/logrotate.d/raspberry-satwx /etc/sudoers.d/020_sw1-www-data-atrm /etc/sudoers.d/030_sw1-www-data /etc/sudoers.d/040_sw1-sdrplay-restart /etc/sudoers.d/050_sw1-maintenance-reboot /var/www/satwx /usr/share/satdump/resources/lut/cal/sw1_rain.png $HOME/.sw1_utils /usr/local/sbin/sw1-tls /etc/sw1-tls $HOME/.ground-station/claims-satwx.json $HOME/.ground-station/satwx-passes.json $HOME/.ground-station/satwx-live.json"
-# software and folders Raspberry-Downlink also uses: only removed when it isn't on this Pi
+# software and folders the sibling projects also use: only removed when none is on this Pi
 SHARED_PATHS="$HOME/.config/composer $HOME/.config/gmic $HOME/.config/matplotlib $HOME/.predict /usr/local/bin/rtl_* /tmp/rtl-sdr /etc/modprobe.d/rtlsdr.conf"
-DOWNLINK=false
-[ -f "$HOME/.raspberry-downlink.conf" ] && DOWNLINK=true
-if $DOWNLINK; then
-  PACKAGES="satdump"
-else
+DOWNLINK=false; SIBLING=""
+[ -f "$HOME/.raspberry-aerolink.conf" ] && SIBLING="Raspberry-AeroLink"      # uses nginx, PHP and the driver
+[ -f "$HOME/.raspberry-downlink.conf" ] && { DOWNLINK=true; SIBLING="Raspberry-Downlink"; }
+$DOWNLINK && PACKAGES="satdump"
+if [ -z "$SIBLING" ]; then
   PATHS="$PATHS $SHARED_PATHS"
 fi
 SITES=${NGINX_SITES:-/etc/nginx/sites-available}
@@ -49,12 +49,12 @@ echo "Raspberry-SatWX uninstall: the station's programs, folders, settings and c
 echo "Two kinds of software may also be used by other programs on this Pi:"
 echo ""
 REMOVE_WEB=false
-if $DOWNLINK; then
-  echo "Raspberry-Downlink is on this Pi too: nginx, PHP, predict and the RTL-SDR driver stay."
+if [ -n "$SIBLING" ]; then
+  echo "$SIBLING is on this Pi too: nginx, PHP and the RTL-SDR driver stay."
 elif ask_remove "Remove the web server too (nginx and PHP)? Other websites on this Pi would stop."; then
   REMOVE_WEB=true; PACKAGES="${PACKAGES} ${WEB_PACKAGES}"
 fi
-if ! $DOWNLINK && dpkg -s rtl-sdr >/dev/null 2>&1 && ask_remove "Remove the RTL-SDR driver package (rtl-sdr)? Other SDR programs use it."; then
+if [ -z "$SIBLING" ] && dpkg -s rtl-sdr >/dev/null 2>&1 && ask_remove "Remove the RTL-SDR driver package (rtl-sdr)? Other SDR programs use it."; then
   PACKAGES="${PACKAGES} rtl-sdr"
 fi
 echo ""

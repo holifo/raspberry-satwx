@@ -79,9 +79,15 @@ METEOR_M2_3_FREQ="137.9000"
 METEOR_M2_4_FREQ="137.9000"
 ELEKTRO_L3_FREQ="1691.0000"
 
-# meteor_sdr_index: the Meteors' RTL-SDR as "<index> <shared|none>" (for the pass plans)
+# meteor_sdr_index: the Meteors' RTL-SDR as "<index> <shared|none>" (for the pass plans); when the
+# setting names one that isn't connected, the one the pass falls back to (v1.8.0)
 meteor_sdr_index() {
-  local meteor=0
+  local meteor=0 idx state
+  if [ "${RECEIVER_TYPE:-rtlsdr}" == "rtlsdr" ]; then
+    read -r idx _ state < <(python3 "$SATWX_HOME/scripts/tools/rtlsdr_list.py" meteor \
+      "${METEOR_M2_3_SDR_DEVICE_ID:-0}" "${USE_DEVICE_STRING:-false}" "$(downlink_dongle)" 2>/dev/null)
+    [ "$state" == "fallback" ] && { echo "$idx shared"; return; }
+  fi
   [ "$USE_DEVICE_STRING" == "true" ] && meteor="${METEOR_M2_3_SDR_DEVICE_ID:-0}"
   python3 "$SATWX_HOME/scripts/tools/rtlsdr_list.py" pick "$meteor" "$meteor" "${RECEIVER_TYPE:-rtlsdr}" 2>> "${SATWX_LOG:-/dev/null}" ||
     echo "- none"
@@ -481,7 +487,9 @@ pass_fail_reason() {
 #   claims-<project>.json   the RTL-SDRs each one records with ({"dongles": [{"role","serial"}]})
 #   satwx-passes.json       the Meteor passes this project scheduled (start, end, serial)
 #   satwx-live.json         a Meteor recording holding its dongle now (serial, end)
-#   holds/<pid>             Raspberry-Downlink recording on this project's dongle: "<index> <serial>"
+#   satwx-scan.json         a band scan or self-test on a dongle (tools/sharing.py)
+#   holds/<pid>             Raspberry-Downlink recording on this project's dongle: "<index> <serial>",
+#                           or Raspberry-AeroLink's dumpvdl2: "<index> <serial> aerolink"
 # Each project schedules and removes only its own `at` jobs (own_jobs).
 SHARED_DIR="${HOME}/.ground-station"
 [ -d "$SHARED_DIR/holds" ] || mkdir -p "$SHARED_DIR/holds" 2>/dev/null
@@ -516,8 +524,14 @@ print(next((x["serial"] for x in d.get("dongles", []) if x.get("serial")), ""))'
 
 # shared_passes: the Meteor passes scheduled from now on, with the dongle's serial
 shared_passes() {
-  local serial
+  local serial idx state
   serial=$(python3 "$SATWX_HOME/scripts/tools/rtlsdr_list.py" serial "$( [ "$USE_DEVICE_STRING" == "true" ] && echo "${METEOR_M2_3_SDR_DEVICE_ID:-0}" || echo 0)" 2>/dev/null)
+  # the setting names no connected dongle: the one the passes fall back to (v1.8.0)
+  if [ -z "$serial" ] && [ "${RECEIVER_TYPE:-rtlsdr}" == "rtlsdr" ]; then
+    read -r idx serial state < <(python3 "$SATWX_HOME/scripts/tools/rtlsdr_list.py" meteor \
+      "${METEOR_M2_3_SDR_DEVICE_ID:-0}" "${USE_DEVICE_STRING:-false}" "$(downlink_dongle)" 2>/dev/null)
+    [ "$state" == "fallback" ] && [ "$serial" != "-" ] || serial=""
+  fi
   $SQLITE3 -json "$DB_FILE" "SELECT sat_name AS sat, pass_start AS start, pass_end AS end FROM predict_passes
      WHERE sat_name LIKE 'METEOR%' AND is_active = 1 AND pass_end > strftime('%s','now') ORDER BY pass_start;" 2>/dev/null |
     python3 -c 'import json,sys,time
@@ -527,14 +541,24 @@ print(json.dumps({"serial": sys.argv[1], "made": int(time.time()), "passes": row
 }
 
 # shared_free_dongle INDEX: before a Meteor recording, stop Raspberry-Downlink's recordings that
-# borrowed this dongle (it may lend it between Meteor passes); Meteor passes come first
+# borrowed this dongle (it may lend it between Meteor passes) and Raspberry-AeroLink's dumpvdl2
+# (v1.8.0; it lets go by itself two minutes before a pass, this is for when it didn't)
 shared_free_dongle() {
-  local h idx
+  local h idx who pid
   for h in "$SHARED_DIR"/holds/*; do
     [ -f "$h" ] || continue
-    read -r idx _ < "$h"
+    read -r idx _ who < "$h"
     if ! kill -0 "$(basename "$h")" 2>/dev/null; then rm -f "$h"; continue; fi
     [ "$idx" == "$1" ] || continue
+    if [ "$who" == "aerolink" ]; then
+      pid=$(basename "$h")
+      grep -qa dumpvdl2 "/proc/$pid/cmdline" 2>/dev/null || { rm -f "$h"; continue; }   # the number was used again
+      log "Stopping Raspberry-AeroLink's dumpvdl2 on RTL-SDR #${idx} for the Meteor pass" "WARN"
+      kill "$pid" 2>/dev/null
+      for _ in 1 2 3 4 5 6; do grep -qa dumpvdl2 "/proc/$pid/cmdline" 2>/dev/null || break; sleep 0.5; done
+      grep -qa dumpvdl2 "/proc/$pid/cmdline" 2>/dev/null && kill -9 "$pid" 2>/dev/null
+      continue
+    fi
     log "Stopping Raspberry-Downlink's recording on RTL-SDR #${idx} for the Meteor pass" "INFO"
     pkill -f "(rtl_fm -f [0-9.]+M -M fm|rtl_sdr -s [0-9]+ -f [0-9]+) .*-d ${idx} " 2>/dev/null
   done

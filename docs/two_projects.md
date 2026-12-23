@@ -47,7 +47,9 @@ Both projects run as the same user and meet in `~/.ground-station`:
   Each picks its own automatically from the rest, or by serial in its settings.
 - `satwx-passes.json`: the Meteor passes Raspberry-SatWX has scheduled, and its dongle.
   `satwx-live.json`: a Meteor recording holding that dongle now.
-- `holds/<pid>`: a Raspberry-Downlink recording on Raspberry-SatWX's dongle.
+- `holds/<pid>`: a Raspberry-Downlink recording (or Raspberry-AeroLink's decoder) on
+  Raspberry-SatWX's dongle.
+- `satwx-scan.json`: a band scan, self-test or gain sweep using a dongle now.
 
 With two dongles there is nothing to share: one for the Meteors (and the dish, if any, on a third),
 one for Raspberry-Downlink. Give each its own antenna, or share one through an LNA and a proper
@@ -55,6 +57,14 @@ splitter, not a plain Y cable ([why](hardware.md#one-antenna-two-dongles)). When
 between Meteor passes, its recording is cut short or skipped before a Meteor pass, and a Meteor pass
 that starts stops it (Meteor passes come first, as they always did). Raspberry-SatWX's Live log and
 settings show Raspberry-Downlink's dongle as "Raspberry-Downlink".
+
+### Raspberry-AeroLink on the same Pi
+
+[Raspberry-AeroLink](https://github.com/holifo/raspberry-aerolink) listens to aircraft data messages
+(VDL Mode 2, near 137 MHz) on the Meteor dongle and antenna between the passes. It reads
+`satwx-passes.json` and lets go of the dongle two minutes before each Meteor pass; if it is still
+there when the pass starts, Raspberry-SatWX ends its decoder. Band scans, self-tests and gain sweeps
+ask for the dongle and get it within a few seconds.
 
 Maintenance reboots, re-processing and band scans wait for both projects' passes.
 

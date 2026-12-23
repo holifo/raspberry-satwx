@@ -219,8 +219,8 @@ polar_direction=0
 #---------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 band_scan_yield meteor     # a band scan (Admin > Band scan) on the Meteors' dongle stops
-# Meteor passes come first: Raspberry-Downlink on the same Pi may have borrowed this dongle; that
-# recording stops (docs/two_projects.md)
+# Meteor passes come first: Raspberry-Downlink or Raspberry-AeroLink on the same Pi may have
+# borrowed this dongle; that recording stops (docs/two_projects.md)
 read -r METEOR_IDX _ <<< "$(meteor_sdr_index)"
 if [ "$receiver" == "rtlsdr" ] && [ -n "$METEOR_IDX" ] && [ "$METEOR_IDX" != "-" ]; then
   shared_free_dongle "$METEOR_IDX"
@@ -263,7 +263,7 @@ printf '{"sat":"%s","start":%s,"end":%s,"samplerate":%s,"frequency":%s,"max_elev
   "$SAT_NAME" "$(date +%s)" "$(( $(date +%s) + CAPTURE_TIME ))" "$(awk -v s="$samplerate" 'BEGIN { printf "%d", s }')" \
   "${METEOR_FREQUENCY}" "${SAT_MAX_ELEVATION:-0}" "$SPECTRO_PORT" "$preview_on" > "$LIVE_FILE" 2>/dev/null
 chmod 644 "$LIVE_FILE" 2>/dev/null
-# for Raspberry-Downlink on the same Pi: this dongle is busy until "end"
+# for the other projects on the same Pi: this dongle is busy until "end"
 printf '{"index":"%s","start":%s,"end":%s}\n' "${METEOR_IDX:--}" "$(date +%s)" "$(( $(date +%s) + CAPTURE_TIME ))" \
   > "$SHARED_DIR/satwx-live.json" 2>/dev/null
 # live preview (live_preview): a small picture of the frames decoded so far, for the live panel
