@@ -1114,4 +1114,12 @@ return array(
   "exp_hint_sat" => "Esperado de los últimos {n} pases de este satélite a esta altura: calidad {q} %, imágenes en el {ok} % de ellos",
   "exp_hint_all" => "Esperado de los últimos {n} pases Meteor a esta altura: calidad {q} %, imágenes en el {ok} % de ellos",
   "og_desc" => "Una estación terrena de satélites meteorológicos: imágenes Meteor de día y de noche, mapas diarios y time-lapses.",
+  "zip_all" => "Todas las imágenes",
+  "zip_hint" => "Todas las imágenes y gráficos de este pase en un archivo zip",
+  "share" => "Compartir",
+  "share_hint" => "Compartir un enlace a este pase",
+  "share_copied" => "Enlace copiado",
+  "rx_el_title" => "Elevación mínima",
+  "rx_el_text" => "Ninguno de los {n} pases por debajo de {to}° de los últimos {days} días dio imágenes. Subir la elevación mínima de {from}° a {to}° no cuesta nada y deja el RTL-SDR libre para otros proyectos.",
+  "rx_el_link" => "Admin > Ajustes, satélites Meteor",
 );

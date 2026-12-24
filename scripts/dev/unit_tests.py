@@ -368,6 +368,80 @@ def test_expect():
     check(c is None, f'Stats::expect at an elevation band without passes gave {c}')
 
 
+
+def test_zipout():
+    """Lib\\ZipOut (v1.11.0): the streamed zip opens cleanly and holds the files unchanged."""
+    php = shutil.which('php')
+    if not php:
+        return
+    import tempfile, zipfile, io
+    with tempfile.TemporaryDirectory() as d:
+        files = {}
+        for i, size in enumerate([0, 1, 70000]):
+            path = os.path.join(d, f'f{i}.jpg')
+            with open(path, 'wb') as f:
+                f.write(os.urandom(size))
+            files[f'PASS-20261224-101010-pic_{i}.jpg'] = path
+        files['missing.jpg'] = os.path.join(d, 'nope.jpg')
+        code = ("require 'webpanel/Lib/ZipOut.php'; $f = json_decode(stream_get_contents(STDIN), true);"
+                "\\Lib\\ZipOut::send('t.zip', $f);")
+        out = subprocess.run([php, '-r', code], cwd=ROOT, input=json.dumps(files).encode(),
+                             capture_output=True, timeout=30)
+        try:
+            z = zipfile.ZipFile(io.BytesIO(out.stdout))
+            bad = z.testzip()
+            names = sorted(z.namelist())
+            same = all(z.read(n) == open(files[n], 'rb').read() for n in names)
+        except Exception as e:
+            check(False, f'ZipOut: not a zip ({e}; {out.stderr[:200]!r})')
+            return
+        check(bad is None, f'ZipOut: bad CRC in {bad}')
+        check(names == sorted(k for k in files if k != 'missing.jpg'), f'ZipOut: names {names}')
+        check(same, 'ZipOut: contents differ')
+
+
+def test_elevation_advice():
+    """Stats::minElevationAdvice (v1.11.0): raise the minimum past the lowest bands that never gave pictures."""
+    php = shutil.which('php')
+    if not php:
+        return
+    code = r"""
+    namespace Lib { abstract class Model { protected $db_conn; function __construct($d) { $this->db_conn = $d; } } }
+    namespace {
+    require 'webpanel/App/Models/Stats.php';
+    function run($plan, $min) {
+      $db = new SQLite3(':memory:');
+      $db->exec("CREATE TABLE predict_passes (sat_name text, pass_start int, pass_end int, max_elev int, is_active int, fail_reason text)");
+      $db->exec("CREATE TABLE decoded_passes (id integer primary key, pass_start int, file_path text, quality int, img_count int, decoded int, daylight_pass int, sat_type int, spurs text)");
+      $t = time() - 30 * 86400; $i = 0;
+      foreach ($plan as list($elev, $count, $pics)) {
+        for ($k = 0; $k < $count; $k++) {
+          $t += 3600; $i++; $q = $pics ? 70 : 0;
+          $db->exec("INSERT INTO predict_passes VALUES ('METEOR-M2 3', $t, " . ($t + 600) . ", $elev, 1, " . ($pics ? 'NULL' : "'no_lock'") . ")");
+          $db->exec("INSERT INTO decoded_passes (pass_start, file_path, quality, img_count, decoded, sat_type) VALUES ($t, 'p$i', $q, " . ($pics ? 5 : 0) . ", " . ($pics ? 1 : 0) . ", 0)");
+        }
+      }
+      return (new App\Models\Stats($db))->minElevationAdvice($min);
+    }
+    echo json_encode([
+      run([[20, 8, false], [30, 7, false], [40, 5, true]], 15),   // 15-25 and 25-35 empty: to 35
+      run([[20, 8, false], [30, 3, false], [40, 5, true]], 15),   // 25-35 too few passes: to 25
+      run([[20, 8, true], [30, 8, false]], 15),                   // the lowest band gives pictures: none
+      run([[20, 8, false]], 25),                                  // already above it: none
+    ]);
+    }
+    """
+    out = subprocess.run([php, '-r', code], cwd=ROOT, capture_output=True, text=True, timeout=30)
+    try:
+        a, b, c, d = json.loads(out.stdout)
+    except ValueError:
+        check(False, f'minElevationAdvice failed: {out.stdout[:200]} {out.stderr[:300]}')
+        return
+    check(a and a['to'] == 35 and a['n'] == 15, f'minElevationAdvice: two empty bands gave {a}')
+    check(b and b['to'] == 25, f'minElevationAdvice: thin second band gave {b}')
+    check(c is None, f'minElevationAdvice: a band with pictures gave {c}')
+    check(d is None, f'minElevationAdvice: a minimum above the band gave {d}')
+
 if __name__ == '__main__':
     n = test_rtlsdr_callers()
     test_meteor_check()
@@ -377,5 +451,7 @@ if __name__ == '__main__':
     test_diagnose()
     test_expect()
     test_aerolink_handover()
+    test_zipout()
+    test_elevation_advice()
     print(f'unit tests: {n} rtlsdr_list.py calls checked, {len(FAILS)} failures')
     sys.exit(1 if FAILS else 0)

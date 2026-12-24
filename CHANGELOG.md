@@ -2,6 +2,20 @@
 
 All notable changes to Raspberry-SatWX. Releases are `## Raspberry-SatWX vX (date)`.
 
+## Raspberry-SatWX v1.11.0 (2026-12-24)
+
+### Added
+- **All the pictures of a pass in one download:** "All pictures .zip" on a capture's page gives
+  every picture and graph of the pass in one zip file, made as it downloads (nothing is stored).
+- **Share** on a capture's page: the phone's share menu, or on a computer the link is copied.
+- **The newest good picture at a fixed address**, for another website, a dashboard or a smart
+  display: `/latest` (the pass as JSON: satellite, time, elevation, quality, the picture's and the
+  page's addresses) and `/latest/image` (the picture itself; `?size=thumb` for the small one).
+  It is the best-quality pass of the last 7 days with quality 50 % or more, else the newest.
+- **Advice on the minimum elevation** in Admin > Reception: when the lowest passes the station
+  records (at least 6 of them in 60 days) never gave pictures, it says how high to set the
+  minimum, so the RTL-SDR stays free for Raspberry-Downlink or Raspberry-AeroLink then.
+
 ## Raspberry-SatWX v1.10.0 (2026-12-24)
 
 ### Added

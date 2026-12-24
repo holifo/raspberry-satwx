@@ -94,6 +94,23 @@ class Stats extends \Lib\Model {
   }
 
   # adds 'expect' to every pass row that hasn't ended (sat_name, max_elev, pass_end)
+  # Admin > Reception (v1.11.0): when the lowest heights the station records have given no pictures
+  # at all over EXPECT_DAYS (each band from the bottom with at least ADVICE_MIN passes tried), the
+  # minimum elevation it could be raised to, so the RTL-SDR is free for the sibling projects then.
+  # ['from' => current, 'to' => suggested, 'n' => passes tried below it] or null.
+  const ADVICE_MIN = 6;
+  public function minElevationAdvice($current) {
+    $t = $this->expectTable()['*'] ?? [];
+    $to = null; $n = 0;
+    foreach (self::BANDS as $i => $b) {
+      if ($b[1] <= $current) { continue; }        # wholly below the minimum: not recorded anyway
+      $e = $t[$i] ?? null;
+      if (!$e || $e['n'] < self::ADVICE_MIN || $e['ok'] > 0) { break; }
+      $to = $b[1]; $n += $e['n'];
+    }
+    return ($to !== null && $to > $current) ? ['from' => (int) $current, 'to' => (int) $to, 'n' => $n, 'days' => self::EXPECT_DAYS] : null;
+  }
+
   public function annotate(array $rows) {
     $now = time();
     foreach ($rows as $i => $r) {

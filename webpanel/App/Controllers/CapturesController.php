@@ -43,6 +43,31 @@ class CapturesController extends \Lib\Controller {
     return $g;
   }
 
+  # GET /captures/zip?pass_id=N (v1.11.0, "Download all" on a capture's page): every picture and
+  # graph of the pass in one zip (Lib\ZipOut, stored), named after the pass
+  public function zipAction($args) {
+    $pass_id = (int) ($args['pass_id'] ?? 0);
+    $capture = $this->loadModel('Capture');
+    $rel = '';
+    if ($pass_id > 0 && $this->db_conn->querySingle('SELECT COUNT(*) FROM decoded_passes WHERE id = ' . $pass_id)) {
+      $capture->getEnhancements($pass_id);
+      $capture->getImagePath($pass_id);
+      $rel = (string) ($capture->image_path ?? '');
+    }
+    if ($rel === '' || !preg_match('#^[A-Za-z0-9_./-]+$#', $rel) || strpos($rel, '..') !== false) {
+      http_response_code(404);
+      header('Content-Type: text/plain');
+      echo "No such capture\n";
+      return;
+    }
+    $base = basename($rel);
+    $files = [];
+    foreach ($capture->enhancements ?? [] as $e) {
+      $files[$base . $e] = \Config\Config::IMAGE_PATH . '/' . $rel . $e;
+    }
+    \Lib\ZipOut::send($base . '.zip', $files);
+  }
+
   public function listImagesAction($args) {
     $capture = $this->loadModel('Capture');
     if (array_key_exists('pass_id', $args) and $args['pass_id'] > 0) $pass_id = $args['pass_id'];

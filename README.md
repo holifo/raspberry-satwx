@@ -92,6 +92,16 @@ elevation), a sky track and an elevation/azimuth graph.
 ## What is new
 
 <details open>
+<summary><b>1.11: take the pictures with you</b></summary>
+
+- One zip of every picture of a pass, and a Share button on its page.
+- `/latest` and `/latest/image`: the newest good picture at a fixed address, for another website or
+  a smart display.
+- Admin > Reception says when the lowest passes never give pictures, and how high to set the minimum.
+
+</details>
+
+<details>
 <summary><b>1.10: the station in numbers</b></summary>
 
 - A Statistics page: success rate and quality per satellite, quality against the height of the

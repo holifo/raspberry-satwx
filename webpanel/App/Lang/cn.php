@@ -1114,4 +1114,12 @@ return array(
   "exp_hint_sat" => "根据该卫星在此高度最近 {n} 次过境预计：质量 {q} %，其中 {ok} % 有图像",
   "exp_hint_all" => "根据此高度最近 {n} 次 Meteor 过境预计：质量 {q} %，其中 {ok} % 有图像",
   "og_desc" => "气象卫星地面站：Meteor 昼夜图像、每日地图和延时动画。",
+  "zip_all" => "全部图片",
+  "zip_hint" => "本次过境的所有图片和图表，打包为一个 zip 文件",
+  "share" => "分享",
+  "share_hint" => "分享本次过境的链接",
+  "share_copied" => "链接已复制",
+  "rx_el_title" => "最低仰角",
+  "rx_el_text" => "过去 {days} 天里低于 {to}° 的 {n} 次过境都没有得到图片。把最低仰角从 {from}° 提高到 {to}° 不会有损失，还能让 RTL-SDR 空出来给其他项目使用。",
+  "rx_el_link" => "管理 > 设置，Meteor 卫星",
 );

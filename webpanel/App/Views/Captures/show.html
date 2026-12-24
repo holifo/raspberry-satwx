@@ -54,6 +54,16 @@
         <i class="fas fa-download"></i> {{ lang['recording']|default('Recording') }} .{{ ext }} &middot; {{ capture.recording.size }} MB
       </a>
     {% endif %}
+    {% if capture.enhancements|length > 1 %}
+      <a class="rec-link" href="/captures/zip?pass_id={{ pass_id }}" download
+         title="{{ lang['zip_hint']|default('Every picture and graph of this pass in one zip file') }}">
+        <i class="fas fa-file-archive"></i> {{ lang['zip_all']|default('All pictures') }} .zip
+      </a>
+    {% endif %}
+    <button type="button" class="rec-link share-btn" data-title="{{ info.sat_name|default('') }} {{ info.pass_start is defined ? info.pass_start|date(constant('Config\\Config::PASSES_DATE_FORMAT') ~ ' H:i') : '' }}"
+            data-copied="{{ lang['share_copied']|default('Link copied') }}" title="{{ lang['share_hint']|default('Share a link to this pass') }}" hidden>
+      <i class="fas fa-share-alt"></i> {{ lang['share']|default('Share') }}
+    </button>
     {% for x in capture.exports %}
       <a class="rec-link" href="{{ x.url }}" download
          title="{{ x.ext == 'kmz' ? lang['geo_kmz_hint']|default('Google Earth: the pass laid over the globe') : lang['geo_tif_hint']|default('GeoTIFF for QGIS and other GIS programs: latitude/longitude, WGS 84') }}">
@@ -179,4 +189,5 @@
   {% if likes is not null %}<script src="{{ asset('/assets/js/likes.js') }}"></script>{% endif %}
   <script src="{{ asset('/assets/js/viewer.js') }}"></script>
   <script src="{{ asset('/assets/js/compare.js') }}"></script>
+  <script src="{{ asset('/assets/js/share.js') }}"></script>
 {% endblock %}

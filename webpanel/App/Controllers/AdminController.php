@@ -378,6 +378,7 @@ class AdminController extends \Lib\Controller {
                                      'gains' => $rec->gains(),
                                      'horizon' => $rec->horizon(),
                                      'spurs' => $rec->spurs(),
+                                     'elev_advice' => $this->loadModel('Stats')->minElevationAdvice((int) Config::SAT_MIN_ELEV),
                                      'selftest' => is_array($test) ? $test : null,
                                      'receiver' => Config::RECEIVER_TYPE,
                                      'result' => (isset($args['r']) && in_array($args['r'], self::RECEPTION_RESULTS, true)) ? $args['r'] : null,

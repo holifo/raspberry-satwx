@@ -1114,4 +1114,12 @@ return array(
   "exp_hint_sat" => "Erwartet aus den letzten {n} Überflügen dieses Satelliten in dieser Höhe: Qualität {q} %, Bilder bei {ok} % davon",
   "exp_hint_all" => "Erwartet aus den letzten {n} Meteor-Überflügen in dieser Höhe: Qualität {q} %, Bilder bei {ok} % davon",
   "og_desc" => "Eine Bodenstation für Wettersatelliten: Meteor-Bilder bei Tag und Nacht, Tageskarten und Zeitraffer.",
+  "zip_all" => "Alle Bilder",
+  "zip_hint" => "Alle Bilder und Grafiken dieses Überflugs in einer ZIP-Datei",
+  "share" => "Teilen",
+  "share_hint" => "Einen Link zu diesem Überflug teilen",
+  "share_copied" => "Link kopiert",
+  "rx_el_title" => "Mindesthöhe",
+  "rx_el_text" => "Keiner der {n} Überflüge unter {to}° gab in den letzten {days} Tagen Bilder. Die Mindesthöhe von {from}° auf {to}° anzuheben kostet nichts und lässt den RTL-SDR dann für andere Projekte frei.",
+  "rx_el_link" => "Admin > Einstellungen, Meteor-Satelliten",
 );

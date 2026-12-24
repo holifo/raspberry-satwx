@@ -29,6 +29,16 @@
   {% endif %}
   <p class="set-intro">{{ lang['rx_intro']|default('What the station\'s own passes say about its receiver: the frequency correction to set, the gain that decodes best, and where across the sky the signal is lost. The more passes, the surer the advice.') }}</p>
 
+  {# ---- low passes that never give pictures (v1.11.0, Stats::minElevationAdvice) -------------- #}
+  {% if elev_advice %}
+  <section class="set-sec rx-sec" id="elevation">
+    <h2>{{ lang['rx_el_title']|default('Minimum elevation') }}</h2>
+    <p class="rx-advice"><i class="fas fa-wrench" aria-hidden="true"></i>
+      {{ (lang['rx_el_text']|default('None of the {n} passes lower than {to}° in the last {days} days gave pictures. Raising the minimum elevation from {from}° to {to}° costs nothing and leaves the RTL-SDR free for other projects then.'))|replace({'{n}': elev_advice.n, '{to}': elev_advice.to, '{from}': elev_advice.from, '{days}': elev_advice.days}) }}
+      <a href="/admin/settings#meteor">{{ lang['rx_el_link']|default('Admin > Settings, Meteor satellites') }}</a></p>
+  </section>
+  {% endif %}
+
   {# ---- frequency correction ------------------------------------------------------------- #}
   <section class="set-sec rx-sec" id="ppm">
     <h2>{{ lang['rx_ppm_title']|default('Frequency correction (PPM)') }}</h2>

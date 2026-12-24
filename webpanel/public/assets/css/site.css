@@ -485,3 +485,8 @@ html[data-theme="dark"] .btn-primary:hover, html[data-theme="dark"] .btn-primary
 html[data-theme="dark"] .q-exp.q-good { color: #4ade80; }
 html[data-theme="dark"] .q-exp.q-fair { color: #fbbf24; }
 html[data-theme="dark"] .q-exp.q-poor { color: #f87171; }
+
+/* the Share button (v1.11.0, share.js) looks like the download links beside it */
+button.rec-link { background: none; font: inherit; line-height: inherit; cursor: pointer; }
+button.rec-link[hidden] { display: none; }
+.share-btn.is-done { border-color: var(--brand); color: var(--brand); }

@@ -1113,4 +1113,12 @@ return array(
   "exp_hint_sat" => "Expected from the last {n} passes of this satellite at this height: quality {q} %, pictures from {ok} % of them",
   "exp_hint_all" => "Expected from the last {n} Meteor passes at this height: quality {q} %, pictures from {ok} % of them",
   "og_desc" => "A weather-satellite ground station: Meteor pictures of the day and night, daily maps and time-lapses.",
+  "zip_all" => "All pictures",
+  "zip_hint" => "Every picture and graph of this pass in one zip file",
+  "share" => "Share",
+  "share_hint" => "Share a link to this pass",
+  "share_copied" => "Link copied",
+  "rx_el_title" => "Minimum elevation",
+  "rx_el_text" => "None of the {n} passes lower than {to}° in the last {days} days gave pictures. Raising the minimum elevation from {from}° to {to}° costs nothing and leaves the RTL-SDR free for other projects then.",
+  "rx_el_link" => "Admin > Settings, Meteor satellites",
 );
