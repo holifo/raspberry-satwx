@@ -1,14 +1,16 @@
-# Two projects: Raspberry-SatWX and Raspberry-Downlink
+# The sibling projects: Raspberry-SatWX, Raspberry-Downlink and Raspberry-AeroLink
 
 Until December 2026 one project, **Raspberry-Downlink** (v2.x), recorded everything: the Meteor
-weather satellites, a geostationary dish and the amateur satellites. It is now two:
+weather satellites, a geostationary dish and the amateur satellites. It is now two, and a third,
+Raspberry-AeroLink, listens to aircraft:
 
 | Project | Records | Repository |
 |---|---|---|
 | **Raspberry-SatWX** | Meteor-M LRPT (137.9 MHz), a geostationary satellite's LRIT / HRIT (1.7 GHz, on a dish) | [holifo/raspberry-satwx](https://github.com/holifo/raspberry-satwx) |
 | **Raspberry-Downlink** | The amateur satellites (see its own README) | [holifo/raspberry-downlink](https://github.com/holifo/raspberry-downlink) |
+| **Raspberry-AeroLink** | Aircraft data messages: VDL Mode 2 (near 137 MHz) and classic ACARS (near 131 MHz) | [holifo/raspberry-aerolink](https://github.com/holifo/raspberry-aerolink) |
 
-Each one is a complete station: install only the one you want, on its own Pi, or both on the
+Each one is a complete station: install only the one you want, on its own Pi, or several on the
 same Pi.
 
 ## On their own Pis
