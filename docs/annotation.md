@@ -91,6 +91,5 @@ draws the label with example pass details. To look at it from another computer, 
 (`scp pi@<your_pi>:/tmp/label.png .`) or into the web panel's folder
 (`cp /tmp/label.png /var/www/satwx/public/assets/` and open `http://<your_pi>/assets/label.png`).
 
-Before v1.24.0 the label was an HTML template (`annotation.html.j2`) rendered with wkhtmltoimage,
-which Debian Trixie no longer has. If you had changed that template, put the same text in
-`annotation.yml`.
+Coming from raspberry-noaa-v2: its label was an HTML template (`annotation.html.j2`). If you had
+changed it, put the same text in `annotation.yml`.

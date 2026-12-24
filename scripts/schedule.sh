@@ -47,6 +47,9 @@ while getopts ":tx" opt; do
   esac
 done
 
+# a computer without a clock battery starts at the time it was switched off: wait for the right time
+wait_for_clock
+
 # download the orbits anyway (as with -t) when there are none yet, when they are broken, or when
 # they are over a day old: a first install whose download failed, or a Pi that was off at 00:01,
 # would otherwise wait for the nightly run with nothing scheduled (public issue #2)
@@ -154,7 +157,7 @@ shared_claims
 # that added satellites, the switch, the gains), schedule everything again. Without this
 # a station whose days were already scheduled kept the old list until those days had passed.
 SCHED_SIG_FILE="${SATWX_HOME}/tmp/schedule.sig"
-sched_sig="satwx1|${SDR_GAINS:-}|${METEOR_M2_3_SCHEDULE}|${METEOR_M2_4_SCHEDULE}|${DAYS_TO_SCHEDULE_PASSES}|rot:${ROTATOR_ENABLE:-false}:${ROTATOR_LEAD:-60}|${SATWX_HOME}"
+sched_sig="satwx1|${SDR_GAINS:-}|${METEOR_M2_3_SCHEDULE}|${METEOR_M2_4_SCHEDULE}|${DAYS_TO_SCHEDULE_PASSES}|rot:${ROTATOR_ENABLE:-false}:${ROTATOR_LEAD:-60}:${ROTATOR_SATS:-}|${SATWX_HOME}"
 if [ "${wipe_existing}" != "1" ] && [ "$(cat "$SCHED_SIG_FILE" 2>/dev/null)" != "$sched_sig" ]; then
   log "The satellites to record changed since the last schedule - scheduling every pass again" "INFO"
   wipe_existing=1

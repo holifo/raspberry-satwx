@@ -30,12 +30,21 @@ class RotatorController extends \Lib\Controller {
       if (self::SKIP !== '') { $q->bindValue(':skip', self::SKIP, SQLITE3_TEXT); }
       $res = $q ? $q->execute() : false;
       while ($res && ($r = $res->fetchArray(SQLITE3_ASSOC))) {
+        if (!self::uses($r['sat_name'])) { continue; }     # not in rotator_sats: it never needs the rotator
         $out['passes'][] = array('sat' => $r['sat_name'], 'start' => (int) $r['pass_start'],
                                  'end' => (int) $r['pass_end'], 'max_elev' => (float) $r['max_elev'],
                                  'lead' => (int) Config::ROTATOR_LEAD);
       }
     }
     $this->json($out, 60);
+  }
+
+  # does this satellite use the rotator (rotator_sats, empty = every one)? As rotator.py's uses():
+  # any case, a dash for a space
+  private static function uses($sat) {
+    $key = function ($s) { return preg_replace('/\s+/', '-', strtoupper(trim($s))); };
+    $list = preg_split('/[\s,]+/', Config::ROTATOR_SATS, -1, PREG_SPLIT_NO_EMPTY);
+    return !$list || in_array($key($sat), array_map($key, $list), true);
   }
 
   public function liveAction($args) {

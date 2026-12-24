@@ -109,7 +109,8 @@ while [ "$(date --date="@${end_epoch_time}" +"%s")" -le "${END_TIME_MS}" ]; do
       # the antenna rotator (rotator_enable, docs/rotator.md): its own job ROTATOR_LEAD s before the
       # pass, to turn to the rise point in time; scripts/rotator.sh decides then whether this pass
       # gets the rotator (not when it was deleted, or a higher pass of either project overlaps it)
-      if [ "${ROTATOR_ENABLE:-false}" == "true" ]; then
+      if [ "${ROTATOR_ENABLE:-false}" == "true" ] &&       # and only for the satellites in ROTATOR_SATS
+         [ "$("${SATWX_HOME}/scripts/rotator.sh" uses "${OBJ_NAME}")" != "no" ]; then
         rot_at=$((start_epoch_time - ${ROTATOR_LEAD:-60}))
         printf -v rot_cmd '%q ' "${SATWX_HOME}/scripts/rotator.sh" track "${TLE_FILE}" "${OBJ_NAME}" "${start_epoch_time}" "${end_epoch_time}"
         if ! echo "${rot_cmd}" | at "$(date --date="@${rot_at}" +"%H:%M %D")" ${mail_arg} >/dev/null 2>&1; then

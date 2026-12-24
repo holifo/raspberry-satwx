@@ -1160,6 +1160,7 @@ return array(
   "rot_coming" => "Próximos pases",
   "rot_use_track" => "Lo sigue",
   "rot_use_clash" => "No: {sat} es más alto",
+  "rot_use_off" => "No se usa para este satélite",
   "rot_none" => "Ningún pase en las próximas 36 horas.",
   "dm_left" => "Fuera de los mapas:",
   "dm_why_clock" => "el reloj del propio satélite estaba mal, así que sus líneas no se pueden situar en un mapa",

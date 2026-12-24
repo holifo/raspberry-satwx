@@ -1159,6 +1159,7 @@ return array(
   "rot_coming" => "Coming passes",
   "rot_use_track" => "Follows it",
   "rot_use_clash" => "No: {sat} is higher",
+  "rot_use_off" => "Not used for this satellite",
   "rot_none" => "No passes in the next 36 hours.",
   "dm_left" => "Left off the maps:",
   "dm_why_clock" => "the satellite's own clock was wrong, so its lines can't be placed on a map",

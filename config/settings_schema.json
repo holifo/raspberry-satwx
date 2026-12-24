@@ -507,6 +507,11 @@
     "rotator_enable": {
       "type": "boolean"
     },
+    "rotator_sats": {
+      "type": "string",
+      "maxLength": 200,
+      "pattern": "^[A-Za-z0-9 ,()/_.+-]*$"
+    },
     "rotator_host": {
       "type": "string",
       "maxLength": 253,
@@ -697,6 +702,7 @@
     "capitals_map_style",
     "geo_exports",
     "rotator_enable",
+    "rotator_sats",
     "rotator_host",
     "rotator_port",
     "rotator_model",

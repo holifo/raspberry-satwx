@@ -43,8 +43,8 @@ The install builds the [RTL-SDR Blog driver](https://github.com/rtlsdrblog/rtl-s
 own Debian packaging into `librtlsdr0` and `rtl-sdr` packages, from a pinned commit, and installs
 them with apt (about a minute on a Pi). It supports every RTL2832U stick, including the RTL-SDR
 Blog V4, on Bookworm and Trixie. Their version starts with `1:` so apt keeps them over Debian's own
-librtlsdr. `dpkg -l librtlsdr0` shows it (`1:0.7.0~rtlsdrblog1+git…`). Stations from before v1.24.0
-had a build in `/usr/local`; the install removes it.
+librtlsdr. `dpkg -l librtlsdr0` shows it (`1:0.7.0~rtlsdrblog1+git…`). An older hand-made build
+in `/usr/local` is removed by the install.
 
 ## SDRplay
 
@@ -58,7 +58,7 @@ SDRplay receivers need SDRplay's own API, which is closed source, so:
   `/usr/local/share/doc/sdrplay_api/`.
 - The SatDump package has no SDRplay plugin, so the install builds it on the Pi from SatDump's
   source (the same commit as the package) in a minute or two, with a small fix of ours
-  (`ansible/roles/common/files/sw1_sdrplay_plugin.patch`, since v2.4.1): it locks SDRplay's API
+  (`ansible/roles/common/files/sw1_sdrplay_plugin.patch`): it locks SDRplay's API
   while it asks for the receivers, as SDRplay's documentation says to, and when the service lists
   none yet it asks again for up to about 15 seconds. It is rebuilt when the SatDump version or our
   fix changes.
@@ -74,16 +74,16 @@ still come out empty, go through these in order.
 
 **"Could not find a handler for source type : sdrplay"** in the log, right after "SDRPlay API is
 ready!", means SatDump loaded SDRplay's API but the API listed no receiver, so the pass stopped at
-once. **Since v2.4.1 the main cause is fixed:** SatDump 1.2.3 asked SDRplay's service for its
-receivers once, without locking the API, and gave up when the service had none to list at that
+once. **The main cause is fixed here:** SatDump 1.2.3 by itself asks SDRplay's service for its
+receivers once, without locking the API, and gives up when the service has none to list at that
 moment (it had just been started, or the station's own check before the pass had only just let go
 of the receiver). The plugin the install builds now locks the API and asks again for up to about
 15 seconds; the log then shows "SDRPlay API lists 1 receiver(s)" or, while it waits, "SDRPlay API
 lists no receiver yet (1/3)". Run `./install_and_upgrade.sh` after updating so the plugin is
 rebuilt; `cat /usr/local/share/raspberry-satwx/sdrplay_plugin.commit` then ends in `+sw1.1`.
-The checks below stay as a second line of defence. Since v1.50.3 each capture checks this first: when SatDump finds no SDRplay receiver it
+The checks below stay as a second line of defence. Each capture checks this first: when SatDump finds no SDRplay receiver it
 restarts SDRplay's service and looks again, and the log says what it found ("SDRplay receiver
-found: RSP1A …") or what to do next. Since v1.57.2, when the probe found the receiver and SatDump still
+found: RSP1A …") or what to do next. When the probe found the receiver and SatDump still
 stopped with this message seconds later, the capture restarts the service and starts SatDump
 again (twice at most) for the rest of the pass; the log says "trying again (1/2)". That restart needs a sudo rule the install adds, so run
 `./install_and_upgrade.sh` once after updating. The same message also came when
@@ -91,7 +91,7 @@ again (twice at most) for the rest of the pass; the log says "trying again (1/2)
 receivers 0, 1, … instead, so use `0` for the first one (a capture now falls back to the first
 receiver and says so in the log).
 
-1. **Is it seen?** The Live log's SDR card should show it as connected (since v1.31.2). Then:
+1. **Is it seen?** The Live log's SDR card should show it as connected. Then:
 
    ```bash
    lsusb | grep -i 1df7                       # the receiver on USB (e.g. "1df7:3000 SDRplay RSP1a")

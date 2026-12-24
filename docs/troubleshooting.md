@@ -6,7 +6,7 @@ script, `~/raspberry-satwx/support.sh`, and paste its output (also saved to `sup
 # Log Output
 
 The `at` jobs log their output and you will receive a linux mail in the `pi` user's mailbox with the script
-results after the pass and processing completes. Use the `mail` application on the command line to view the mail
+results after the pass and processing completes (unless `disable_at_mail` is on). Use the `mail` application on the command line to view the mail
 messages and investigate the log outputs for any indications of errors.
 
 In addition, all detailed log output is now captured in the directory `/var/log/raspberry-satwx/` as well - check
@@ -73,7 +73,7 @@ a pass that starts stops it, and the partial scan is still drawn.
 where steady ones come from. Two dongles on one antenna through a plain SMA Y cable are a common cause:
 see [one antenna, two dongles](hardware.md#one-antenna-two-dongles).
 
-**Each pass is checked too** (v1.6.0): the spectrum recorded during every Meteor pass is searched
+**Each pass is checked too:** the spectrum recorded during every Meteor pass is searched
 for narrow lines that stay on one frequency for most of the pass. The capture page lists them under
 **Steady lines heard** (red when one sits inside the signal, 137.84–137.96 MHz), the one-line
 diagnosis at the top of the page says when one probably spoiled the pass, and **Admin > Reception >
@@ -82,7 +82,7 @@ station itself.
 
 # Why a pass went wrong
 
-Since v1.6.0 every capture page starts with one line that says what most likely happened, from the
+Every capture page starts with one line that says what most likely happened, from the
 numbers the station measured: no data from the receiver, a night pass (the daylight channels are
 dark), interference inside the signal, many steady lines at a high gain (overload), a low pass, no
 signal at all on a high pass (antenna or cable), a weak signal, gaps, or a good pass.
@@ -90,7 +90,7 @@ signal at all on a high pass (antenna or cable), a weak signal, gaps, or a good 
 # The RTL-SDR in the settings is not plugged in
 
 Before each Meteor pass the station checks that the RTL-SDR named in Admin > Settings is
-connected (v1.6.0). When it isn't but exactly one other RTL-SDR is (not Raspberry-Downlink's), the
+connected. When it isn't but exactly one other RTL-SDR is (not Raspberry-Downlink's), the
 pass uses that one and the log says so with a WARN; set the right serial to make it go away. With
 none to use, the pass is skipped, the Passes page says "No receiver", and the Home tab (and
 Discord, with alerts on) says so. `python3 scripts/tools/rtlsdr_list.py` lists the dongles with
@@ -101,7 +101,8 @@ their serials.
 This project uses [crontab](https://crontab.guru/) to schedule pass collections. To view the schedule of the scheduler,
 run `crontab -l`, which will show the frequency of scheduling using the `schedule.sh` script (by default, midnight each
 day). This script also downloads the kepler elements from the internet and creates [at](https://linux.die.net/man/1/at)
-jobs for each pass for the current day.
+jobs for each pass of the coming days (`days_to_schedule_passes`, 7 by default).
+With an [antenna rotator](rotator.md) each pass has a second job, a minute earlier, that points the antenna.
 
 To view the jobs created for each of the passes, execute the `atq` command. This will list all of the jobs and their
 respective job ID. You can get specific details about the job (such as the command being executed) by running
@@ -111,18 +112,18 @@ start time of the pass.
 `atrm <job_id>` will remove a pass.
 
 When no Meteor pass is scheduled for the next 18 hours, or the orbits are old, the alerts check
-(every 10 minutes) runs `schedule.sh` again by itself, at most once every 6 hours (v1.6.0), and
+(every 10 minutes) runs `schedule.sh` again by itself, at most once every 6 hours, and
 says so in the log.
 
 # Setting Gain
 
-`rtl_test`
-
-will output all of your SDRs available gain settings. Pick one that works, start in the middle if you don't have a reference,
-and put it into your `config/settings.yml` file, then re-run `./install_and_upgrade.sh`. Setting gain to 0 will enable autogain
-settings.
+**Admin > Reception > Run the gain sweep** measures every gain step on each RTL-SDR and suggests the best one, with a
+button that saves it ([gain](gain.md)). To set it by hand, use Admin > Settings: *Gain per receiver*, or the Meteors' own
+gains. An RTL-SDR takes 0 to 49.6 dB; `rtl_test` lists its steps.
 
 # Setting PPM
+
+**Admin > Reception** measures the correction on every Meteor pass and says what to set. By hand:
 
 PPM is the error rate measured in Parts Per Million of your RTL-SDR device. While most RTL-SDR have a low PPM, they no two devices have the same PPM. 
 To evaluate what your device's PPM is you can do so at the command line as follows:
@@ -173,49 +174,30 @@ Images are stored in `/srv/satwx/images`, one folder per category, satellite and
 (`meteor/<SAT>/<date>/`, `geo/<SAT>/<date>/`, thumbnails the same under `thumb/`), and recordings in
 `/srv/satwx/audio` ([folders](folders.md)). nginx serves them to the web panel.
 
-A capture whose page says "no images" although its images show (v2.8.0 and v2.8.1 stored good Meteor
-passes that way) is put right by the next `./install_and_upgrade.sh`. To redraw the images of the
+A capture whose page says "no images" although its images show is put right by the next `./install_and_upgrade.sh`. To redraw the images of the
 passes whose recordings are still kept, run `./scripts/reprocess_meteor.sh`; to redo everything
 the station still has data for, `./scripts/reprocess_all.sh`.
 
-Audio may not exist depending on how you configured your installation. By default, the framework will delete audio files
-after images are created to preserve space on your Raspberry Pi. If you disabled deleting audio, the audio should obviously
-still remain in its directory after image processing completes.
+Meteor passes have no audio: SatDump decodes them live and the station keeps the decoded frames (`.cadu`) of the newest
+`keep_recordings` passes.
 
-# Completely White Meteor-M 2 Images
+# White, yellow or Black Images
 
-It's possible that you received a good Meteor-M 2 audio capture but the processing appears to have produced a completely
-white/blank image output. In these cases, it's likely that the calculated sun angle for the time of capture was below the
-threshold of your `SUN_MIN_ELEV` parameter, resulting in processing the image using values assuming a night capture and
-washing out the actual detail in the image. You can check whether this was the case by getting the epoch time at the start
-of the capture (convert your local capture start time to epoch time using a tool such as
-[epoch calculator](https://www.epochconverter.com/)) and passing it to the `sun.py` script to see what the sun angle was
-(according to the script) at that time of capture:
-
-```bash
-$ python3 ./scripts/tools/sun.py 1613063493
-
-33
-```
-
-If the output value (in the above case, 33 degrees) was less than your `SUN_MIN_ELEV` threshold, night processing of the
-image occurred and, if the sun was actually bright enough in your area at that time, the image would be almost completely
-white. To adjust this, lower your `SUN_MIN_ELEV` threshold.
+Channels 1 to 3 need sunlight. At night the images made from them come out white, yellow or black, so the station deletes
+them (`drop_dark_images`, on by default) and shows the infrared ones. If you turned that setting off, such images on a
+night pass are normal. When a satellite sends only daylight channels, a night pass gives no pictures at all, and the
+Passes page says so ([Meteor](meteor.md#channels-and-the-images-they-give)).
 
 # Images Not Showing for Captures
 
-If you are missing images for captures you are fairly certain should have produced images (high elevation, for example),
-it's possible you may be running into an issue where some versions of `rtl_fm` do not have a Bias-Tee option (`-T`) when
-attempting to enable Bias-Tee. This framework specifically installs a version of `rtl_fm` that is compatible with the
-Bias-Tee option, but if you are using another distribution that has the binary pre-installed and/or install another version
-yourself, it's possible this may be causing the recording to crash when attempting to use the `-T` option if it's not
-available in the version being used. To check if your `rtl_fm` version supports the Bias-Tee option, you can run the command
-`rtl_fm -h`. This command will display all available flags for your version, which should indicate a `-T` option available if
-supported.
+The capture's page starts with the most likely reason ([above](#why-a-pass-went-wrong)), and the Passes page shows one under
+each pass that gave nothing. If a high pass gives nothing, check in this order:
 
-It's recommended you use the binary installed with this framework. However, if you must install or use another version and
-the version does not support enabling Bias-Tee, there are ways to force Bias-Tee to be on through the SDR drivers for some
-SDR devices (see your device official documentation).
+1. **The receiver:** Admin > Reception's self-test, and `python3 scripts/tools/rtlsdr_list.py` for the serial in the settings.
+2. **The bias tee**, if an LNA at the antenna gets its power through the cable: *Bias tee* in Admin > Settings, *Meteor
+   satellites*.
+3. **The antenna and its cable:** the pass's spectrogram shows whether any signal arrived.
+4. **The log** (`/log`, or `/var/log/raspberry-satwx/output.log`) around the pass's time.
 
 # Logs and settings files
 
@@ -233,22 +215,20 @@ Below are some useful commands in a more summary fashion:
 
 # Webpanel Expired Certificate
 
-If you have enabled TLS for your webpanel and when visiting your webpanel the browser blocks you due to an expired certificate,
-simply re-run the `install_and_upgrade.sh` script. This script has the ability to detect expired certificates (or expiring
-within the next 24 hours) and will automatically remediate the problem by creating new certificates and installing them
-appropriately. After running this script, you should be able to resume accessing the webpanel, but you will also likely need
-to follw the instructions in the [TLS Webserver](tls_webserver.md) document regarding bypassing self-signed blocks in certain
-browsers the very first time you access the webpanel since the certificate will be brand new to the browser.
+With *HTTPS done for you* (`tls_auto`) the station renews its certificate by itself, daily at 03:41 when under 30 days are
+left. `sudo sw1-tls status` shows the end date and `sudo sw1-tls renew` tries again now; the reason for a failure is in the
+Live log, on the line `HTTPS certificate:`. A certificate you made yourself (`enable_tls`) is yours to renew. See
+[HTTPS](tls_webserver.md).
 
-# ngix Debugging Shortcuts
+# nginx Debugging Shortcuts
 
 * Access log: `/var/log/nginx/access.log`
 * Error log: `/var/log/nginx/error.log`
-* FPM log: `/var/log/php8.2-fpm.log`
+* FPM log: `/var/log/php8.2-fpm.log` (8.4 on Trixie, here and below)
 * Check for PHP-FPM: `sudo ps aux | grep 'php'`
 * Check if the FPM service is installed: `sudo systemctl list-unit-files | grep -E 'php[^fpm]*fpm'`
-* Check if the FPM service is running: `sudo systemctl is-active php7.4-fpm.service`
-* Restart FPM service: `systemctl restart php7.4-fpm.service`
+* Check if the FPM service is running: `sudo systemctl is-active php8.2-fpm.service`
+* Restart FPM service: `sudo systemctl restart php8.2-fpm.service`
 * Detailed check on the service: `systemctl status nginx`
 * Start service: `systemctl start nginx`
 * Check syntax `sudo nginx -t`

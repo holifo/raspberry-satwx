@@ -2,6 +2,26 @@
 
 All notable changes to Raspberry-SatWX. Releases are `## Raspberry-SatWX vX (date)`.
 
+## Raspberry-SatWX v1.13.0 (2026-12-24)
+
+### Added
+- **Choose which satellites use the antenna rotator** (asked for in Raspberry-Downlink's issue #13):
+  *Satellites that use it* in Admin > Settings, *Antenna rotator*. Empty = both Meteors, as before. A
+  satellite left off records without turning the antenna and never takes the rotator from another
+  pass, of either project; Admin > Rotator says so in its list.
+
+### Fixed
+- **After a boot the schedule waits for the right time.** A computer without a clock battery, such as
+  a Raspberry Pi 4, starts at the time it was switched off, so its passes could be scheduled for days
+  gone by. Scheduling now waits, up to ten minutes, until the time is set from the network.
+
+### Documentation
+- Every page brought up to date with this version: the user guide covers the timeline, comparing
+  pictures, passes left off the daily maps and the rotator; the list of what the install changes has
+  the rotator service and `station-update`; the troubleshooting page no longer describes tools the
+  station stopped using; version numbers from before the split from Raspberry-Downlink are gone.
+- New screenshots, with the Timeline, Best of, Statistics and Rotator pages added.
+
 ## Raspberry-SatWX v1.12.1 (2026-12-24)
 
 ### Fixed

@@ -1160,6 +1160,7 @@ return array(
   "rot_coming" => "Prochains passages",
   "rot_use_track" => "Le suit",
   "rot_use_clash" => "Non : {sat} est plus haut",
+  "rot_use_off" => "Pas utilisé pour ce satellite",
   "rot_none" => "Aucun passage dans les 36 prochaines heures.",
   "dm_left" => "Absent des cartes :",
   "dm_why_clock" => "l'horloge du satellite était fausse, ses lignes ne peuvent donc pas être placées sur une carte",

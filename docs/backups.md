@@ -1,6 +1,6 @@
 # Backups
 
-Since v2.17.0 the station backs itself up every night at 02:47 (`scripts/backup.sh`), once you tell
+The station backs itself up every night at 02:47 (`scripts/backup.sh`), once you tell
 it where to.
 
 ## Turning it on

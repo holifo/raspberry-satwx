@@ -4,10 +4,11 @@
 > the admin login travels with every request, so use it over HTTPS ([TLS](tls_webserver.md)) if the
 > web panel can be reached from the internet, and keep `lock_admin_page: true`.
 
-`/admin/settings` shows every setting of `config/settings.yml` in ten tabs, one per section:
-Station, Receiver, Weather (Meteor and the dish), Images, Image label, Maps, Web panel, Discord and
-Housekeeping. Each section folds its rarely used settings (test scripts, SDR indexes, frequency
-offsets, ...) under **Advanced**. The search box finds a setting by its name, key or help text.
+`/admin/settings` shows every setting of `config/settings.yml` in eleven tabs, one per
+section: Station, Receiver, Meteor satellites, Geostationary dish, Images, Image label, Maps, Web
+panel, Discord, Antenna rotator and Housekeeping. Each section folds its rarely used settings (test scripts, SDR indexes, frequency
+offsets, ...) under **Advanced**, and settings that only matter when another one is on are greyed
+out until it is. The search box finds a setting by its name, key or help text.
 
 ## Saving
 
@@ -30,7 +31,8 @@ it is marked in red with what you typed. Otherwise:
 Some settings change things only the install can: the receiver's drivers (`receiver_type`,
 `sdrplay_licence_accepted`), nginx (`web_port`, `enable_tls`, ...), the clock (`ntp_server`),
 predict's and SatDump's location (`latitude`, `longitude`, `altitude`), SatDump's map labels
-(`map_capitals`), the RAM disk (`storage`) and `disable_wifi_power_mgmt`. They are marked
+(`map_capitals`), the rain images (`rain_images`), a rotator plugged in here (`rotator_model`,
+`rotator_device`, `rotator_speed`), the RAM disk (`storage`) and `disable_wifi_power_mgmt`. They are marked
 **needs the install**. They are saved, but the station keeps using the installed values until you run
 
 ```bash
@@ -59,10 +61,9 @@ browser out of Admin.
 
 ## Signing in and out
 
-Since v2.19.0 the admin pages have their own sign-in page (`/admin/login`) instead of the browser's
-password box. Tick "Keep me signed in" to stay signed in on that device for 30 days; otherwise
+The admin pages have their own sign-in page (`/admin/login`). Tick "Keep me signed in" to stay signed in on that device for 30 days; otherwise
 the sign-in lasts 12 hours or until the browser closes. **Sign out** is at the right end of the
-admin tabs.
+admin tabs. Without an admin password set, nobody can sign in.
 
 ## Wrong sign-ins and bans
 
@@ -79,8 +80,9 @@ sqlite3 ~/raspberry-satwx/db/panel.db "UPDATE bans SET until = 0 WHERE ip = '1.2
 
 ## How it runs
 
-The web server (www-data) may run exactly two commands as the station user, through the sudo rule
-in `/etc/sudoers.d/030_sw1-www-data`: `scripts/settings_web.sh show` and
+For this page the web server (www-data) may run exactly two commands as the station user, through
+the sudo rule in `/etc/sudoers.d/030_sw1-www-data` (the other admin pages have a few of their own
+there): `scripts/settings_web.sh show` and
 `scripts/settings_web.sh apply` (the changes come as JSON on standard input). The page only
 accepts posts from its own site (Origin / Referer check). Values with line breaks or control
 characters are refused, and the templates quote every text value, so text such as a station name

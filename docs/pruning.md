@@ -1,6 +1,6 @@
 ## When the disk fills up (automatic)
 
-Since v2.17.0, `scripts/prune_scripts/prune_disk.sh` runs every hour (no cron job to add): when the
+`scripts/prune_scripts/prune_disk.sh` runs every hour (no cron job to add): when the
 disk with the pictures is fuller than `prune_disk_percent` (default 90; 0 = never), it deletes the
 oldest captures with all their files, ten at a time, until it is under the limit again. The last
 24 hours are never touched; if deleting everything older is still not enough, it removes old
@@ -18,8 +18,7 @@ Make sure this is what you want as once the script has run and the captures are 
 
 They delete each pruned capture's own files (its pictures and thumbnails in its folder under
 `/srv/satwx/images/meteor/…` or `/srv/satwx/images/geo/…`, see [folders](folders.md)) and then any folder
-left empty. `prune_oldest.sh` picks the captures with the oldest pass times (before v2.8.0 it could
-delete the newest pictures instead). `prune_older_than.sh` also removes daily maps and
+left empty. `prune_oldest.sh` picks the captures with the oldest pass times. `prune_older_than.sh` also removes daily maps and
 time-lapses older than the limit.
 
 ## Prune Oldest n Captures

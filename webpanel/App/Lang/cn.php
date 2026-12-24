@@ -1160,6 +1160,7 @@ return array(
   "rot_coming" => "即将到来的过境",
   "rot_use_track" => "跟踪",
   "rot_use_clash" => "否：{sat} 更高",
+  "rot_use_off" => "此卫星不使用",
   "rot_none" => "未来 36 小时内没有过境。",
   "dm_left" => "未放入地图：",
   "dm_why_clock" => "卫星自身的时钟出错，因此它的扫描行无法放到地图上",

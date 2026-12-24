@@ -201,6 +201,7 @@ EOF
 PORT=$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1])')
 # the same environment as test_webpanel.sh's server, so the Admin pages find the scans and self-test
 (cd "$WORK/wp" && SCAN_DIR="$WORK/srv/scans" DB_FILE="$WORK/panel.db" IMAGE_OUTPUT="$WORK/srv/images" \
+  ROTATOR_ENABLE=true \
   SW1_FAKE_RTLSDR="Realtek|RTL2838UHIDIR|00000001;RTLSDRBlog|Blog V4|00000002" \
   exec php -d date.timezone=Europe/Athens -S "127.0.0.1:$PORT" -t public router.php >"$WORK/php.log" 2>&1) &
 PHP_PID=$!
@@ -271,6 +272,7 @@ const [base, out, exe, METEOR_ID, DB, LIVE_PIC] = process.argv.slice(2);
       await p.waitForTimeout(500); } });
     execFileSync('sqlite3', [DB, `DELETE FROM predict_passes WHERE pass_start = ${now - 300}`]);
   }
+  await page({ name: 'passes-timeline', url: '/passes?view=timeline' });
   await page({ name: 'passes-phone', url: '/passes', viewport: { width: 390, height: 844 }, scale: 2, mobile: true });
   await page({ name: 'satellites', url: '/satellite', viewport: { width: 1680, height: 900 }, wait: 4000, before: async p => {
     await p.click('.sat-pass >> nth=1'); await p.waitForTimeout(1200); } });
@@ -282,7 +284,10 @@ const [base, out, exe, METEOR_ID, DB, LIVE_PIC] = process.argv.slice(2);
   await page({ name: 'image-viewer', url: '/captures/listImages?pass_id=' + METEOR_ID, before: async p => {
     await p.click('.cap-card >> nth=0'); await p.waitForTimeout(1200);
     await p.click('.iv [data-z="in"]'); await p.waitForTimeout(500); } });
+  await page({ name: 'best', url: '/best', viewport: { width: 1280, height: 1000 } });
+  await page({ name: 'stats', url: '/stats', viewport: { width: 1280, height: 1100 } });
   await page({ name: 'meteor', url: '/about', viewport: { width: 1280, height: 1100 } });
+  await page({ name: 'about-antennas', url: '/about#antennas', viewport: { width: 1280, height: 1100 }, wait: 6000 });
   await page({ name: 'daily', url: '/daily', viewport: { width: 1400, height: 900 } });
   await page({ name: 'live-log', url: '/log', wait: 4000 });
   await page({ name: 'live-log-light', url: '/log', theme: 'light', wait: 4000 });
@@ -292,6 +297,7 @@ const [base, out, exe, METEOR_ID, DB, LIVE_PIC] = process.argv.slice(2);
   await page({ name: 'admin-reception', url: '/admin/reception', viewport: { width: 1280, height: 1000 }, before: async p => {
     await p.evaluate(() => { const s = document.getElementById('sweep'); if (s) window.scrollTo(0, s.getBoundingClientRect().top + window.scrollY - 140); });
     await p.waitForTimeout(300); } });
+  await page({ name: 'admin-rotator', url: '/admin/rotator', viewport: { width: 1280, height: 1000 } });
   await browser.close();
 })().catch(e => { console.error(e); process.exit(1); });
 EOF

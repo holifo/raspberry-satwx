@@ -37,9 +37,8 @@ while a dongle records or a pass of its is due within two minutes.
 What it measures, per step: the noise floor (the median of the spectrum), the overall level and
 how many samples clip. How it chooses:
 
-- It starts at 0.9 dB, not 0: for `rtl_sdr` a gain of 0 means *automatic* gain, which made the
-  first sweeps (v2.23.0–v2.23.2) measure the dongle's own noise far too loud and suggest too much
-  gain. Run it again if you used one of those.
+- It starts at 0.9 dB, not 0: for `rtl_sdr` a gain of 0 means *automatic* gain, which would
+  make the dongle's own noise look far too loud.
 - At low gain the noise you see is the dongle's own (its converter's). Once the antenna's noise
   (the sky, an LNA) reaches the converter, the floor rises dB for dB with the gain. From there on
   more gain makes every signal and the noise louder together: nothing gained, and strong signals

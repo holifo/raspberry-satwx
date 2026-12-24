@@ -1160,6 +1160,7 @@ return array(
   "rot_coming" => "Prossimi passaggi",
   "rot_use_track" => "Lo segue",
   "rot_use_clash" => "No: {sat} è più alto",
+  "rot_use_off" => "Non usato per questo satellite",
   "rot_none" => "Nessun passaggio nelle prossime 36 ore.",
   "dm_left" => "Escluso dalle mappe:",
   "dm_why_clock" => "l'orologio del satellite era sbagliato, quindi le sue righe non si possono collocare su una mappa",

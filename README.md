@@ -92,11 +92,20 @@ elevation), a sky track and an elevation/azimuth graph.
 ## What is new
 
 <details open>
+<summary><b>1.13: choose who turns the antenna</b></summary>
+
+- Pick which satellites use the antenna rotator; the others record without turning it.
+- After a boot, scheduling waits until the computer's time is right.
+
+</details>
+
+<details>
 <summary><b>1.12: an antenna rotator</b></summary>
 
 - With a rotator (any one Hamlib drives) the antenna turns to every pass, follows the satellite and parks.
 - One rotator can be shared with Raspberry-Downlink, on one computer or two: the higher pass gets it.
 - Admin > Rotator moves it by hand; the Passes page shows where it points during a pass.
+- The Daily page lists the passes left off its maps, with the reason (1.12.1).
 
 </details>
 
@@ -118,6 +127,24 @@ elevation), a sky track and an elevation/azimuth graph.
 - Every pass still to come shows the quality to expect, learned from the station's own passes at
   that height.
 - A capture's link shared in a chat app or on social media shows the pass's picture.
+
+</details>
+
+<details>
+<summary><b>1.9: one command to update</b></summary>
+
+- `station-update` updates every Raspberry project on the computer, and waits for a pass being recorded.
+
+</details>
+
+<details>
+<summary><b>1.8: beside Raspberry-AeroLink</b></summary>
+
+- [Raspberry-AeroLink](https://github.com/holifo/raspberry-aerolink) can use the Meteor RTL-SDR between
+  passes and hands it back before each one.
+- Admin sign-ins are signed with a random secret made on your station, and nobody can sign in while
+  no admin password is set.
+- The pages call your computer by its name (a Raspberry Pi, a BRIX, a NUC, else a PC).
 
 </details>
 
@@ -292,15 +319,17 @@ cd ~ && git clone https://github.com/holifo/raspberry-aerolink && cd raspberry-a
 **Recording and decoding**
 - Schedules every METEOR-M2 3 / M2 4 pass above 15° with `at`, from CelesTrak orbits (backups: the TLE API, AMSAT, the SatNOGS DB).
 - Records and decodes each pass live with SatDump and makes every image the satellite's channels allow, annotated with the station's details.
-- Drops the images of channels the satellite didn't send, and keeps the decoded frames (`.cadu`) of the last passes for re-processing.
+- Points an [antenna rotator](docs/rotator.md) at every pass, if you have one; it can be shared with Raspberry-Downlink.
+- Drops the images of channels that carry no picture, and keeps the decoded frames (`.cadu`) of the last passes for re-processing.
 
 **The web panel** (nine languages: English, Deutsch, Français, Italiano, Español, Ελληνικά, 中文, हिन्दी, العربية; light or dark)
-- **Home:** status, the next passes, the best pass of the day, the newest pictures and maps, sun and moon, notes and, if you switch it on, the space weather (Kp index).
-- **Passes:** passes by day with frequency, receiver and gain, and a live decode panel while a pass is recorded.
-- **Captures:** a 30-day overview and every pass by day, with a zoomable image viewer; the dish's full disks sit with the Meteor passes.
-- **Daily map:** every pass of a day on one map (day and night) and a time-lapse, in a GIS look.
+- **Home:** a recent good pass across the top, status, the next passes, the best pass of the day, the newest pictures and maps, sun and moon, notes and, if you switch it on, the space weather (Kp index).
+- **Passes:** passes by day, as a list or a 24-hour timeline, with frequency, receiver, gain and the quality to expect, and a live decode panel while a pass is recorded.
+- **Captures:** a 30-day overview and every pass by day, with a zoomable image viewer, a slider to compare two pictures, likes, sharing and one zip per pass; the dish's full disks sit with the Meteor passes.
+- **Daily map:** every pass of a day on one map (day and night) and a time-lapse, in a GIS look; a pass left off the maps is listed with the reason.
+- **Statistics** and **Best of:** success rate and quality per satellite, by height, day and hour, and the best passes of each week.
 - **Satellites:** a live ground-track map of every satellite the station records, its details and the coming passes.
-- **About:** the station and its version, the Meteor-M satellites, an **Antennas** tab with calculators for ten antennas (live drawing, cut list, printable build sheet, coax connection, gain pattern, feed line and front end), the changes and the sources.
+- **About:** the station and its version, the Meteor-M satellites, an **Antennas** tab with calculators for ten antennas (3D model, live drawing, cut list, printable build sheet, coax connection, gain pattern, feed line and front end), the changes and the sources.
 - **Phone app:** install the panel on a phone's home screen, with notifications before a pass and for new pictures (HTTPS).
 
 **The Admin panel** (`/admin/passes`, behind a sign-in)
@@ -308,6 +337,7 @@ cd ~ && git clone https://github.com/holifo/raspberry-aerolink && cd raspberry-a
 - **Band scan:** a waterfall and spectrum of four bands or a range you set, with a guide to the lines it shows ([how](docs/band_scan.md)).
 - **Reception:** PPM, best gain, a horizon map, a self-test of each RTL-SDR and a gain sweep that
   suggests each receiver's gain ([gain](docs/gain.md)).
+- **Rotator:** where the antenna points, and moving it by hand (with a rotator set up).
 - **Analytics:** page views per day and hour, pages, countries on a world map, counted on the Pi.
 - **Security:** wrong sign-ins and banned addresses. **Live log:** CPU, temperature, memory, SDR, disk and the station log, live.
 
@@ -350,8 +380,7 @@ station-update
 ```
 
 It installs only what is new, waits for a pass that is being recorded and never reboots;
-`station-update --check` only says what is new. The command comes with this version: to get it, update
-once with
+`station-update --check` only says what is new. Every install since v1.9.0 adds the command; an older station updates once with
 
 ```bash
 cd ~/raspberry-satwx && git pull && ./install_and_upgrade.sh

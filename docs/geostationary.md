@@ -1,7 +1,7 @@
 # Geostationary weather satellites (extra)
 
-Since v2.21.0 the station can also receive one **geostationary** weather satellite's LRIT or HRIT
-broadcast (public issue #8). These satellites stay over one point of the equator, so a small dish
+The station can also receive one **geostationary** weather satellite's LRIT or HRIT
+broadcast. These satellites stay over one point of the equator, so a small dish
 pointed at one of them once receives it all day: full-disk pictures of the Earth, several times an
 hour to every few hours depending on the satellite, in several channels, plus colour composites.
 
@@ -42,8 +42,8 @@ Positions change now and then (a satellite is moved or retired). The list is in
   or a ready-made 1.7 GHz kit all work. Fix it firmly: the beam is only a few degrees wide.
 - **An LNA at the dish**, for 1.7 GHz (a "GOES" LNA with a filter is best). Power it through the
   cable with the receiver's bias tee (`geo_bias_tee: true`) or its own supply.
-- **A receiver of its own**: an RTL-SDR (Blog V3/V4 or similar) other than the Meteors' and the
-  a Raspberry-Downlink dongle on the same Pi, or an Airspy, HackRF, SDRplay or MiriSDR. An RTL-SDR takes every LRIT and GOES, Elektro
+- **A receiver of its own**: an RTL-SDR (Blog V3/V4 or similar) other than the Meteors' and
+  Raspberry-Downlink's on the same Pi, or an Airspy, HackRF, SDRplay or MiriSDR. An RTL-SDR takes every LRIT and GOES, Elektro
   and FY-4A HRIT; GK-2A HRIT needs 6 MS/s (Airspy Mini, R2, HackRF, SDRplay).
 
 ## Setting it up
@@ -54,7 +54,7 @@ scripts/geo.sh                     # what it is doing: dish direction, receiver,
 scripts/geo.sh --off               # stop
 ```
 
-or Admin > Settings > Weather satellites. The settings (`config/settings.yml`):
+or Admin > Settings > Geostationary dish. The settings (`config/settings.yml`):
 
 | Setting | What |
 |---|---|
@@ -91,7 +91,7 @@ Captures and Satellites pages (updated every 30 s). A few dB of SNR with the dec
   equator with the area that can see it, and the Passes, Captures and Satellites
   pages have a line with the dish's state, signal and direction. The Home tab shows the newest full
   disk and a warning when the dish stops receiving. The Live log shows the dish's RTL-SDR, Admin >
-  Captures can delete the sets, and Admin > Settings has the dish under "Weather satellites".
+  Captures can delete the sets, and Admin > Settings has the dish in a tab of its own, "Geostationary dish".
 
 ## Not tested on the air
 

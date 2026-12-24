@@ -156,6 +156,31 @@ throttle() {
   while [ "$(jobs -rp | wc -l)" -ge "$PARALLEL_JOBS" ]; do wait -n 2>/dev/null || break; done
 }
 
+# clock_unset: has this computer just started (under 30 min ago) without its time set from the network
+# yet? A Raspberry Pi switched off overnight starts at yesterday evening's time: the schedule would
+# then cover yesterday and today only (Raspberry-Downlink's issue #12). Without systemd's timedatectl it says no.
+clock_unset() {
+  local up
+  up=$(cut -d. -f1 /proc/uptime 2>/dev/null)
+  [ "${up:-999999}" -lt 1800 ] || return 1
+  [ "$(timedatectl show -p NTPSynchronized --value 2>/dev/null)" == "no" ]
+}
+# wait_for_clock [MAX_S]: wait (default up to 10 min) after a boot until the clock is set from the
+# network (clock_unset); with no network by then, the clock is used as it is
+wait_for_clock() {
+  local max=${1:-600} waited=0
+  while clock_unset; do
+    if [ $waited -ge "$max" ]; then
+      log "The time is not set from the network after ${waited} s (timedatectl) - scheduling with the clock as it is" "WARN"
+      return 0
+    fi
+    [ $waited -eq 0 ] && log "Just started, the time is not set from the network yet - waiting for it before scheduling" "INFO"
+    sleep 10; waited=$((waited + 10))
+  done
+  [ $waited -gt 0 ] && log "The time is set after ${waited} s" "INFO"
+  return 0
+}
+
 # tle_file_ok FILE: true when FILE holds TLEs for both Meteors (name line, then lines 1 and 2)
 # band_scan_yield ROLE: a pass needs its dongle (ROLE meteor): stop a band scan running on
 # it (Admin > Band scan). What the scan recorded is still drawn.

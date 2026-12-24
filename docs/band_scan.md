@@ -2,7 +2,7 @@
 
 `/admin/scan` lets you look at a band for a while with one of the station's RTL-SDRs, without
 SSH. It is behind the admin login, and its pictures are shown **only** there: they are kept in
-`/srv/scans`, which the web server does not serve, and the page hands them out after the login.
+`/srv/satwx/scans`, which the web server does not serve, and the page hands them out after the login.
 
 ## The four bands
 
@@ -13,7 +13,7 @@ SSH. It is behind the admin login, and its pictures are shown **only** there: th
 | **VHF overview** | 108–175 MHz, 25 kHz | Airband, weather satellites, 2 m, marine and AIS at once: find what disturbs reception |
 | **FM broadcast band** | 87.5–108 MHz, 10 kHz | Strong FM stations, the most common cause of an overloaded dongle and missed passes |
 
-**Manual range** (v1.48.0): any range from 24 to 1766 MHz (what an R820T/R828D dongle tunes), up
+**Manual range**: any range from 24 to 1766 MHz (what an R820T/R828D dongle tunes), up
 to 300 MHz wide, with a resolution of 250 Hz to 100 kHz a point, or **Automatic** (the finest that
 keeps it under about 3,000 points across). A scan may have at most 12,000 points across. The
 station's known frequencies inside the range are marked. Ranges wider than 2 MHz hop the tuner
@@ -24,7 +24,7 @@ Durations: 2, 5, 10, 30 or 60 minutes. The three wide bands (L-band, VHF, FM) ho
 
 ## What you get
 
-**While it runs** (v1.49.0): the running scan's box shows a live waterfall of the newest rows,
+**While it runs**: the running scan's box shows a live waterfall of the newest rows,
 redrawn about every 15 seconds (less often on very big scans, so drawing never slows the
 recording). It appears after the first sweeps; tap it to open it full size.
 
@@ -70,5 +70,5 @@ supply, the second dongle or Y cable removed, nearby devices off one at a time.
 user (the web server may run only those four commands, `/etc/sudoers.d/030_sw1-www-data`).
 `rtl_power` records the sweep to a CSV; when it ends, the CSV is drawn
 (`spectrogram.full_waterfall`, matplotlib for the spectrum) and deleted. `receive_meteor.sh` and
-`receive_geo.sh` call `band_scan_yield` before they record. Run `./install_and_upgrade.sh` once after
-updating: it adds the permission and the `/srv/scans` folder.
+`receive_geo.sh` call `band_scan_yield` before they record. The install adds the permission and the
+`/srv/satwx/scans` folder.

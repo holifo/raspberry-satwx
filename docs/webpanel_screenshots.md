@@ -6,7 +6,7 @@ from the verification tool's test recording. They are made by `scripts/dev/make_
 
 ## Home
 
-The start page (v2.15.0): the station's status, the next pass with a countdown and the ones after it,
+The start page: a recent good pass, the station's status, the next pass with a countdown and the ones after it,
 the best pass of the day, the newest pictures and daily maps, today's results, sun and moon, notes,
 and the space weather when it is switched on.
 
@@ -35,6 +35,11 @@ The language menu in the top bar (English, German, French, Italian, Spanish, Gre
 In Greek:
 
 ![Passes in Greek](assets/screenshots/passes-greek.jpg)
+
+The Timeline view: one 24-hour strip per day, night and twilight shaded, each pass as tall as its
+highest elevation.
+
+![Passes, timeline](assets/screenshots/passes-timeline.jpg)
 
 On a phone:
 
@@ -85,7 +90,8 @@ Captures grouped by day:
 
 ![Captures](assets/screenshots/captures.jpg)
 
-One capture: the pass details, a download link for its recording, every image SatDump made, the
+One capture: what most likely went right or wrong, the pass details, download links for its
+recording, map files and all pictures as one zip, a Share button, every image SatDump made, the
 spectrogram, the elevation/azimuth graph and the sky track.
 
 ![One capture](assets/screenshots/capture.jpg)
@@ -94,10 +100,21 @@ Clicking an image opens the viewer (zoom, pan, previous/next):
 
 ![Image viewer](assets/screenshots/image-viewer.jpg)
 
+Best of: the best passes of each week.
+
+![Best of](assets/screenshots/best.jpg)
+
+## Statistics
+
+The station in numbers: success rate and quality per satellite, quality against the height of the
+pass, half a year of days, the best hours, interference and the most-liked pictures.
+
+![Statistics](assets/screenshots/stats.jpg)
+
 ## Daily map
 
 Each day's day and night maps and its time-lapse, newest day open, older days folded with a
-summary and thumbnails.
+summary and thumbnails. A pass left off the maps is listed under them with the reason.
 
 ![Daily map](assets/screenshots/daily.jpg)
 
@@ -127,3 +144,8 @@ changes, and "Find a setting" searches them all ([how](admin_settings.md)).
 signal is lost, the self-test and the gain sweep ([gain](gain.md)).
 
 ![Admin, reception](assets/screenshots/admin-reception.jpg)
+
+**Rotator**, once an antenna rotator is set up: where the antenna points, a sky to click for a
+direction, and the coming passes it will follow ([rotator](rotator.md)).
+
+![Admin, rotator](assets/screenshots/admin-rotator.jpg)

@@ -41,6 +41,7 @@ They stay out of each other's way:
 | Web panel | nginx site `satwx` (`/var/www/satwx`); port 8080 when the other has 80 | nginx site `default` (`/var/www/wx-new`) |
 | Scheduled passes | its own `at` jobs and database | its own `at` jobs and database |
 | Cron jobs | named `Raspberry-SatWX: …` | Raspberry-Downlink's own |
+| Antenna rotator | one `ground-station-rotctld` service for both, on the computer it is plugged into | the same service |
 
 `station-update` updates every project on the computer, one after the other (`--check` only looks).
 
@@ -57,7 +58,9 @@ Both projects run as the same user and meet in `~/.ground-station`:
   `satwx-live.json`: a Meteor recording holding that dongle now.
 - `holds/<pid>`: a Raspberry-Downlink recording (or Raspberry-AeroLink's decoder) on
   Raspberry-SatWX's dongle.
+- `downlink-passes.json`: Raspberry-Downlink's scheduled passes, which reboots and updates wait for.
 - `satwx-scan.json`: a band scan, self-test or gain sweep using a dongle now.
+- `installed-<project>`: the version each install last finished, for `station-update`.
 
 With two dongles there is nothing to share: one for the Meteors (and the dish, if any, on a third),
 one for Raspberry-Downlink. Give each its own antenna, or share one through an LNA and a proper

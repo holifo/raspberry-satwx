@@ -24,8 +24,8 @@ the install shows it for review before it runs. Nothing is deleted: the backup f
 ## The station already runs Bookworm or Trixie, 64-bit
 
 Raspberry-SatWX needs Raspberry Pi OS **Bookworm or Trixie, 64-bit**. Check with
-`cat /etc/os-release`. If it says bookworm or trixie and `uname -m` says aarch64 (on Trixie, build
-the SatDump package first: [Trixie](trixie.md)):
+`cat /etc/os-release`. If it says bookworm or trixie and `uname -m` says aarch64 (the
+SatDump packages for both are included):
 
 ```bash
 cd ~ && git clone https://github.com/holifo/raspberry-satwx raspberry-satwx
@@ -69,7 +69,7 @@ cd ~ && git clone https://github.com/holifo/raspberry-satwx raspberry-satwx
 
 ## After the upgrade
 
-- Updates: `cd ~/raspberry-satwx && git pull && ./install_and_upgrade.sh`.
+- Updates: `station-update` ([updating](../README.md#update)).
 - The receivers are the same as raspberry-noaa-v2's; see [receivers.md](receivers.md). An SDRplay
   station is asked to accept SDRplay's licence during the install.
 - The image lists changed: raspberry-noaa-v2's Meteor enhancement names (`MSA`, `221`, …) are

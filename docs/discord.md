@@ -65,15 +65,14 @@ one every few seconds. A capture whose images were already deleted is skipped.
 | `discord_site_url` | empty | The web panel's public address, for the link to the capture (empty = no link) |
 | `discord_images` | 2 | How many images to post (0–9), picked in the order of the day or night thumbnail list, then the day or night image list |
 | `discord_sky_track` | true | Also post the sky-track graph |
-
 | `discord_alerts` | true | Also post station alerts (below) |
 | `discord_weekly` | true | Post a weekly summary on Monday mornings (below) |
 
-Change the last four in `config/settings.yml` or Admin > Settings.
+Change all but the webhook in `config/settings.yml` or Admin > Settings.
 
 ## Alerts
 
-Since v2.17.0, `scripts/alerts.sh` checks the station every 10 minutes and, with a webhook and
+`scripts/alerts.sh` checks the station every 10 minutes and, with a webhook and
 `discord_alerts: true`, posts when something needs a look:
 
 - the last 3 Meteor passes made no images
@@ -82,9 +81,9 @@ Since v2.17.0, `scripts/alerts.sh` checks the station every 10 minutes and, with
 - the Pi is at 80 °C or more, or under-voltage (a weak power supply, which also adds noise)
 - the orbits (TLEs) are over two days old, or missing
 - the HTTPS certificate (`tls_auto`) runs out within ten days
-- the RTL-SDR set for the Meteors is not connected (v1.6.0): another one is plugged in and used
+- the RTL-SDR set for the Meteors is not connected: another one is plugged in and used
   instead, or none is, so the passes are skipped (they show "No receiver" on the Passes page)
-- no Meteor pass is scheduled for the next 18 hours (v1.6.0): the station also reschedules by
+- no Meteor pass is scheduled for the next 18 hours: the station also reschedules by
   itself then, at most every 6 hours
 
 Each problem is posted once, again every 24 hours while it lasts, and once more when it is fixed
@@ -93,7 +92,7 @@ Each problem is posted once, again every 24 hours while it lasts, and once more 
 
 ## Weekly summary
 
-Since v1.6.0, with a webhook and `discord_weekly: true`, the station posts on Monday at 08:53 one
+With a webhook and `discord_weekly: true`, the station posts on Monday at 08:53 one
 message about the last seven days: the Meteor passes, how many made pictures, the average signal
 quality and the week's best pass with its picture (and links to it and to the Best-of page when
 `discord_site_url` is set). `./scripts/weekly_summary.sh --print` shows it without posting.

@@ -1160,6 +1160,7 @@ return array(
   "rot_coming" => "Kommende Überflüge",
   "rot_use_track" => "Folgt ihm",
   "rot_use_clash" => "Nein: {sat} ist höher",
+  "rot_use_off" => "Für diesen Satelliten nicht benutzt",
   "rot_none" => "Keine Überflüge in den nächsten 36 Stunden.",
   "dm_left" => "Nicht auf den Karten:",
   "dm_why_clock" => "die Uhr des Satelliten ging falsch, daher lassen sich seine Zeilen auf keiner Karte platzieren",

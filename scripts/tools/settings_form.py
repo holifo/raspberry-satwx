@@ -145,6 +145,7 @@ FORM = [
   ]),
   ('rotator', [
     ('rotator_enable', 'r', 'Point the antenna', 'Turn the rotator to each pass a little before it starts, follow the satellite, then park. Admin > Rotator moves it by hand.'),
+    ('rotator_sats', 'r', 'Satellites that use it', 'Empty = both Meteors. Or METEOR-M2-3 or METEOR-M2-4: the other one records without turning the antenna, and never takes the rotator from another pass.'),
     ('rotator_host', '', 'rotctld address', 'The computer Hamlib\'s rotctld runs on: 127.0.0.1 when the rotator is plugged into this {machine}, else that computer\'s address.'),
     ('rotator_port', '', 'rotctld port', 'Usually 4533.'),
     ('rotator_model', 'i', 'Rotator plugged in here', 'Its Hamlib model number (rotctl -l lists them; 1 = a dummy for testing): the install then runs rotctld on this {machine} for both projects. 0 = none plugged in here.'),

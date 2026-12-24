@@ -19,12 +19,13 @@ thousands of pictures and a file browser shows them in order.
 │   │   ├── timelapse/                     the daily time-lapses (.webm, .mp4, poster, .json)
 │   │   └── frames/                        time-lapse frames (kept 7 days)
 ├── live/                                  small status files the web panel reads while passes run
-│                                          (live.json, geo.json, sdr.json, update.json…)
+│                                          (live.json, geo.json, sdr.json, rotator.json, update.json…)
 └── station/                               the station photo (About page)
 
 /srv/satwx/audio/                               recordings (download links at /recordings/)
-├── meteor/                                Meteor frames (.cadu, the newest keep_recordings)
-    └── products/                          what the daily map is drawn from (2 days)
+└── meteor/                                Meteor frames (.cadu, the newest keep_recordings)
+    ├── products/                          what the daily map is drawn from (2 days)
+    └── products-skipped/                  why a pass was left off the daily map (3 days)
 
 /srv/satwx/scans/                         band scans (Admin > Band scan, not served)
 ```

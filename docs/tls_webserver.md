@@ -1,6 +1,6 @@
 # HTTPS for the web panel
 
-**Read this first.** The web panel has had no professional security review. Since v2.17.0 the admin
+**Read this first.** The web panel has had no professional security review. The admin
 pages have basic protections (see "What protects the admin pages" below), but exposing the panel to
 the internet is still at your own risk. Keep the Pi on its own network (VLAN or guest network) if
 you can, change its default passwords and use a strong admin password.
@@ -74,11 +74,12 @@ and run the install. The station serves HTTPS once the files are there; renewing
 ## What protects the admin pages
 
 - **Login:** `lock_admin_page`, `admin_username`, `admin_password` (8 characters or more). The
-  check is in constant time; after **10 wrong logins within 15 minutes** from one address, that
-  address gets "Too many wrong logins" until 15 minutes have passed (the Live log shows each wrong
-  login with its address).
-- **Forged requests:** every admin form carries a token made from the admin login and the date, and
-  must come from the panel's own pages; a link or a form on another site can't make your browser
+  check is in constant time, and with no password set nobody can sign in. **10 wrong sign-ins within
+  15 minutes** ban that address: for 15 minutes the first time, then 6 hours, 7 days and 30 days
+  ([how, and how to lift a ban](admin_settings.md#wrong-sign-ins-and-bans)). Admin > Security lists
+  them.
+- **Forged requests:** every admin form carries a token signed with a random secret made on your
+  station, so the password can't be guessed from it, and must come from the panel's own pages; a link or a form on another site can't make your browser
   delete captures or change settings, even while you are logged in. Deleting one capture or pass is
   a form, not a link.
 - **Pages:** other sites can't show the panel in a frame; no folder listings; no files starting
