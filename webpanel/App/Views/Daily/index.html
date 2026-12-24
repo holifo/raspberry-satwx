@@ -67,7 +67,7 @@
 <div class="cap-days daily-days" id="cap-days" data-store="sw1-daily-days">
 {% for d in days %}
   {% set npass = 0 %}
-  {% for m in d.maps %}{% set npass = npass + m.passes|length %}{% endfor %}
+  {% for m in d.maps %}{% set npass = npass + m.passes|length %}{% endfor %}{% set npass = npass + (d.left|default([]))|length %}
   <section class="cap-day daily-day" data-day="{{ d.date }}">
     <button type="button" class="day-head cap-day-head" aria-expanded="true">
       <i class="fas fa-chevron-down cap-caret"></i>
@@ -105,7 +105,7 @@
             <div class="cap-top">
               <i class="fas fa-{{ m.kind == 'day' ? 'sun' : 'moon' }} dn"></i>
               <span class="cap-label">{{ title }} · {{ d.ts|date(constant('Config\\Config::PASSES_DATE_FORMAT')) }}</span>
-              <span class="daily-count">{{ m.passes|length }} {{ lang['passes_lower']|default('passes') }}</span>
+              <span class="daily-count">{{ m.passes|length }} {{ m.passes|length == 1 ? lang['pass_lower']|default('pass') : lang['passes_lower']|default('passes') }}</span>
             </div>
             <div class="daily-meta">
               <span>{{ m.composite }}</span>
@@ -129,7 +129,7 @@
             <div class="cap-top">
               <i class="fas fa-film"></i>
               <span class="cap-label">{{ lang['anim_title']|default('Time-lapse') }} · {{ d.ts|date(constant('Config\\Config::PASSES_DATE_FORMAT')) }}</span>
-              <span class="daily-count">{{ t.frames }} {{ lang['passes_lower']|default('passes') }}</span>
+              <span class="daily-count">{{ t.frames }} {{ t.frames == 1 ? lang['pass_lower']|default('pass') : lang['passes_lower']|default('passes') }}</span>
             </div>
             <div class="daily-meta">
               <span>{% if t.composite == '3.9 µm Shortwave IR' %}3.9 µm IR · {{ lang['channels']|default('Channels') }} 4{% else %}{{ t.composite }} · {{ lang['channels']|default('Channels') }} 1 / 4{% endif %}</span>
@@ -148,6 +148,22 @@
         {% endfor %}
       {% endfor %}
     </div>
+    {% if d.left %}
+    {# passes left off the maps (daily_map.sh: left_out), with the reason #}
+    {% set why = {
+         'clock': lang['dm_why_clock']|default("the satellite's own clock was wrong, so its lines can't be placed on a map"),
+         'no_map': lang['dm_why_no_map']|default('SatDump could not place it on a map'),
+         'channels': lang['dm_why_channels']|default("the satellite didn't send the channels this map needs"),
+         'other': lang['dm_why_other']|default('not usable for a map')} %}
+    <ul class="daily-left">
+      {% for p in d.left %}
+        <li><i class="fas fa-eye-slash" aria-hidden="true"></i>
+          <span>{{ lang['dm_left']|default('Left off the maps:') }}</span>
+          <a class="sat-chip sat-{{ p.colour }}" href="/captures/listImages?pass_id={{ p.id }}">{{ p.sat }} {{ p.start|date('H:i') }}</a>
+          <span class="daily-why">{{ why[p.why] }}</span></li>
+      {% endfor %}
+    </ul>
+    {% endif %}
   </section>
 {% endfor %}
 </div>

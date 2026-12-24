@@ -1160,4 +1160,9 @@ return array(
   "rot_use_track" => "Follows it",
   "rot_use_clash" => "No: {sat} is higher",
   "rot_none" => "No passes in the next 36 hours.",
+  "dm_left" => "Left off the maps:",
+  "dm_why_clock" => "the satellite's own clock was wrong, so its lines can't be placed on a map",
+  "dm_why_no_map" => "SatDump could not place it on a map",
+  "dm_why_channels" => "the satellite didn't send the channels this map needs",
+  "dm_why_other" => "not usable for a map",
 );

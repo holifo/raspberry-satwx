@@ -1161,4 +1161,9 @@ return array(
   "rot_use_track" => "Le suit",
   "rot_use_clash" => "Non : {sat} est plus haut",
   "rot_none" => "Aucun passage dans les 36 prochaines heures.",
+  "dm_left" => "Absent des cartes :",
+  "dm_why_clock" => "l'horloge du satellite était fausse, ses lignes ne peuvent donc pas être placées sur une carte",
+  "dm_why_no_map" => "SatDump n'a pas pu le placer sur une carte",
+  "dm_why_channels" => "le satellite n'a pas envoyé les canaux nécessaires à cette carte",
+  "dm_why_other" => "inutilisable pour une carte",
 );

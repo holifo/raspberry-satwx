@@ -1161,4 +1161,9 @@ return array(
   "rot_use_track" => "Lo sigue",
   "rot_use_clash" => "No: {sat} es más alto",
   "rot_none" => "Ningún pase en las próximas 36 horas.",
+  "dm_left" => "Fuera de los mapas:",
+  "dm_why_clock" => "el reloj del propio satélite estaba mal, así que sus líneas no se pueden situar en un mapa",
+  "dm_why_no_map" => "SatDump no pudo situarlo en un mapa",
+  "dm_why_channels" => "el satélite no envió los canales que necesita este mapa",
+  "dm_why_other" => "no sirve para un mapa",
 );

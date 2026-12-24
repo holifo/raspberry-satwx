@@ -490,3 +490,9 @@ html[data-theme="dark"] .q-exp.q-poor { color: #f87171; }
 button.rec-link { background: none; font: inherit; line-height: inherit; cursor: pointer; }
 button.rec-link[hidden] { display: none; }
 .share-btn.is-done { border-color: var(--brand); color: var(--brand); }
+
+/* Daily map: the passes left off the maps (v1.12.1) */
+.daily-left { list-style: none; margin: -6px 0 14px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.daily-left li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: .88rem; color: var(--pl-dim); }
+.daily-left .sat-chip { opacity: .75; }
+.js-fold .cap-day.is-closed .daily-left { display: none; }

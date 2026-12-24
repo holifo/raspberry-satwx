@@ -51,7 +51,7 @@ lat1=$(awk -v l="$lat0" 'BEGIN { print l - 50 }')
 map_size="${width}x${height}"
 
 # the day's passes (pass folders are named in UTC, the day is local), newest first
-day_layers=(); night_layers=(); day_passes=(); night_passes=()
+day_layers=(); night_layers=(); day_passes=(); night_passes=(); left_out=()
 for dir in $(ls -1d "$products"/METEOR-M2-* 2>/dev/null | sort -r); do
   base=$(basename "$dir")
   [[ "$base" =~ ([0-9]{8})-([0-9]{6})$ ]] || continue
@@ -70,7 +70,23 @@ for dir in $(ls -1d "$products"/METEOR-M2-* 2>/dev/null | sort -r); do
   elif [ "$daylight" != "1" ] && [ -f "$dir/MSU-MR-4.png" ]; then
     night_layers+=("$dir/product.cbor")
     night_passes+=("$base")
+  else
+    left_out+=("$base channels")      # the map's channels were not sent (1 and 2 by day, 4 at night)
   fi
+done
+
+# the day's passes that were left off the maps when they were decoded (save_daily_product, common.sh:
+# products-skipped/BASE says "clock EPOCH" or "no_map"); the notes go after three days, as the products do
+skipped="$METEOR_AUDIO_OUTPUT/products-skipped"
+find "$skipped" -maxdepth 1 -type f -mtime +3 -delete 2>/dev/null
+for f in "$skipped"/METEOR-M2-*; do
+  [ -f "$f" ] || continue
+  base=$(basename "$f")
+  [[ "$base" =~ ([0-9]{8})-([0-9]{6})$ ]] || continue
+  d=${BASH_REMATCH[1]}; t=${BASH_REMATCH[2]}
+  [ "$(date -d "${d:0:4}-${d:4:2}-${d:6:2} ${t:0:2}:${t:2:2}:${t:4:2} UTC" +%F)" = "$day" ] || continue
+  [ -d "$products/$base" ] && continue          # decoded again since, and kept
+  left_out+=("$base $(head -c 60 "$f" | tr -cd 'a-z_0-9 -' | head -1)")
 done
 
 # make_map KIND COMPOSITE PRODUCT...: project each pass (products newest first) onto the map in
@@ -147,10 +163,28 @@ make_map() {
 
 json_list() { local first=1; printf '['; for p in "$@"; do [ $first = 1 ] || printf ','; printf '"%s"' "$p"; first=0; done; printf ']'; }
 
+# left_json: the passes left off the maps, [{"base", "why", "sat_time"}] (why: clock, no_map, channels)
+left_json() {
+  local first=1 e base why st
+  printf '['
+  for e in "${left_out[@]}"; do
+    read -r base why st <<< "$e"
+    [[ "$st" =~ ^[0-9]+$ ]] || st=null
+    [ $first = 1 ] || printf ','
+    printf '{"base":"%s","why":"%s","sat_time":%s}' "$base" "${why:-unknown}" "$st"
+    first=0
+  done
+  printf ']'
+}
+
 # nothing kept for that day (its products are over 2 days old, or it had no passes with a map):
 # leave any maps it already has alone
 if [ ${#day_passes[@]} -eq 0 ] && [ ${#night_passes[@]} -eq 0 ]; then
   log "Daily map: no kept passes for $day - its maps (if any) stay as they are" "INFO"
+  # a day whose only passes were left out still gets a list, so the page can say why it has no map
+  if [ ${#left_out[@]} -gt 0 ] && [ ! -f "$out/$day.json" ]; then
+    printf '{"date":"%s","day":[],"night":[],"left_out":%s,"made":%s}\n' "$day" "$(left_json)" "$(date +%s)" > "$out/$day.json"
+  fi
   find "$products" -mindepth 1 -maxdepth 1 -type d -mtime +2 -exec rm -rf {} + 2>/dev/null
   exit 0
 fi
@@ -161,8 +195,8 @@ if [ ${#night_passes[@]} -gt 0 ]; then make_map night "MCIR" "${night_layers[@]}
 
 if [ $made = 1 ]; then
   # what the page shows: the passes in each map, how each map was made and the area it covers
-  printf '{"date":"%s","day":%s,"night":%s,"bounds":[%s,%s,%s,%s],"size":[%s,%s],"deg_per_px":0.025,"made":%s,' \
-    "$day" "$(json_list "${day_passes[@]}")" "$(json_list "${night_passes[@]}")" \
+  printf '{"date":"%s","day":%s,"night":%s,"left_out":%s,"bounds":[%s,%s,%s,%s],"size":[%s,%s],"deg_per_px":0.025,"made":%s,' \
+    "$day" "$(json_list "${day_passes[@]}")" "$(json_list "${night_passes[@]}")" "$(left_json)" \
     "$lon0" "$lat0" "$lon1" "$lat1" \
     "${map_size%x*}" "${map_size#*x}" "$(date +%s)" > "$out/$day.json"
   printf '"composites":{"day":{"name":"MSA","channels":[1],"wavelengths":"0.6 µm over a map"},"blend":true,' >> "$out/$day.json"

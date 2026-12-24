@@ -228,10 +228,34 @@ spectro_thumbs() {
 }
 
 save_daily_product() {
-  local src="$1/MSU-MR (Filled)" dst="$METEOR_AUDIO_OUTPUT/products/$2"
+  local src="$1/MSU-MR (Filled)" dst="$METEOR_AUDIO_OUTPUT/products/$2" why=""
   [ "${DAILY_MAP:-false}" = "true" ] || return 0
-  [ -f "$src/product.cbor" ] && ls "$src"/*map.png >/dev/null 2>&1 && satdump_times_ok "$1" "$3" || return 0
+  [ -f "$src/product.cbor" ] || return 0
+  # a pass left out is noted in products-skipped/BASE ("clock EPOCH" or "no_map"), so the Daily
+  # page can say which pass is missing from the maps, and why (daily_map.sh, v1.12.1)
+  if ! satdump_times_ok "$1" "$3"; then
+    why="clock $(satdump_time "$1")"
+  elif ! ls "$src"/*map.png >/dev/null 2>&1; then
+    why="no_map"
+  fi
+  if [ -n "$why" ]; then
+    mkdir -p "$METEOR_AUDIO_OUTPUT/products-skipped" && echo "$why" > "$METEOR_AUDIO_OUTPUT/products-skipped/$2"
+    log "Daily map: $2 is left off the maps (${why%% *})" "INFO"
+    return 0
+  fi
   mkdir -p "$dst" && cp "$src/product.cbor" "$src"/MSU-MR-*.png "$dst"/ 2>/dev/null
+}
+
+# satdump_time DIR: the time SatDump gives a decode (its dataset.json timestamp), as epoch seconds
+satdump_time() {
+  python3 -c 'import json,sys; print(int(json.load(open(sys.argv[1]))["timestamp"]))' "$1/dataset.json" 2>/dev/null
+}
+
+# satdump_time_text DIR: that time as a date for the log ("2023-12-31 21:08 UTC"), or "no date"
+satdump_time_text() {
+  local t
+  t=$(satdump_time "$1")
+  [ -n "$t" ] && date -u -d "@$t" '+%Y-%m-%d %H:%M UTC' 2>/dev/null || echo "no date"
 }
 
 # daily_map_later EPOCH: rebuild the daily map of the pass's (local) day in the background

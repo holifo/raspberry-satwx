@@ -47,9 +47,10 @@ class DailyController extends \Lib\Controller {
         );
       }
       $timelapse = $this->timelapse($dir . '/timelapse', $date);
-      if ($maps || $timelapse) $days[] = array('date' => $date, 'ts' => strtotime($date . ' 12:00'), 'maps' => $maps,
-                                 'area' => $this->area($info), 'made' => $info['made'] ?? filemtime($file),
-                                 'decoder' => $info['decoder'] ?? 'SatDump', 'timelapse' => $timelapse);
+      $left = $this->leftOut($info['left_out'] ?? array());
+      if ($maps || $timelapse || $left) $days[] = array('date' => $date, 'ts' => strtotime($date . ' 12:00'), 'maps' => $maps,
+                                 'area' => isset($info['bounds']) ? $this->area($info) : null, 'made' => $info['made'] ?? filemtime($file),
+                                 'decoder' => $info['decoder'] ?? 'SatDump', 'timelapse' => $timelapse, 'left' => $left);
     }
 
     View::renderTemplate('Daily/index.html', array_merge($args, array(
@@ -104,6 +105,24 @@ class DailyController extends \Lib\Controller {
       'km' => ($info['projection'] ?? '') === 'gis' ? 2.5 : round($deg * 111.32, 1),
       'proj' => $info['projection'] ?? 'equirectangular',
     );
+  }
+
+  # the day's passes left off the maps (daily_map.sh, v1.12.1): why is clock (the satellite's own
+  # clock was wrong, so its lines can't be placed), no_map (SatDump placed it nowhere) or channels
+  # (the map's channels weren't sent); like passes(), plus why
+  const LEFT_WHY = array('clock', 'no_map', 'channels');
+  private function leftOut($list) {
+    $out = array();
+    foreach (is_array($list) ? $list : array() as $e) {
+      if (!is_array($e) || !isset($e['base'])) continue;
+      $p = $this->passes(array((string) $e['base']));
+      if (!$p) continue;
+      $why = (string) ($e['why'] ?? '');
+      $p[0]['why'] = in_array($why, self::LEFT_WHY, true) ? $why : 'other';
+      $out[] = $p[0];
+    }
+    usort($out, function ($a, $b) { return $a['start'] - $b['start']; });
+    return $out;
   }
 
   # the passes a map is made of, oldest first: satellite, start time and the capture's id

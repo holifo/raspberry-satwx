@@ -1161,4 +1161,9 @@ return array(
   "rot_use_track" => "Lo segue",
   "rot_use_clash" => "No: {sat} è più alto",
   "rot_none" => "Nessun passaggio nelle prossime 36 ore.",
+  "dm_left" => "Escluso dalle mappe:",
+  "dm_why_clock" => "l'orologio del satellite era sbagliato, quindi le sue righe non si possono collocare su una mappa",
+  "dm_why_no_map" => "SatDump non è riuscito a collocarlo su una mappa",
+  "dm_why_channels" => "il satellite non ha trasmesso i canali che servono a questa mappa",
+  "dm_why_other" => "non utilizzabile per una mappa",
 );

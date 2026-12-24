@@ -2,6 +2,20 @@
 
 All notable changes to Raspberry-SatWX. Releases are `## Raspberry-SatWX vX (date)`.
 
+## Raspberry-SatWX v1.12.1 (2026-12-24)
+
+### Fixed
+- **The Daily page says which passes are missing from the maps, and why.** A pass whose picture
+  lines carry wrong times can't be placed on a map, so it was left off without a word (24/12: a
+  METEOR-M2 3 pass whose lines said 2175 and 2023: the satellite's own clock was wrong). The day now
+  lists such passes under its maps, linked to their captures, with the reason: the satellite's clock
+  was wrong, SatDump couldn't place it, or the map's channels weren't sent.
+- **The log names the cause:** "METEOR-M2 3's own clock was wrong this pass: its picture lines say
+  ..., the pass was ...", instead of "line times are hours away from the pass".
+- **"1 passes"** on the Daily cards is now "1 pass".
+- **No sideways scrolling between phone and desktop width** (576-1080 px): the menu's seven labels,
+  the clocks and the language menu didn't fit, so the menu shows its icons there, as on phones.
+
 ## Raspberry-SatWX v1.12.0 (2026-12-24)
 
 ### Added

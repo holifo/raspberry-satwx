@@ -151,8 +151,8 @@ process() {
   if satdump_times_ok "$work" "$epoch_start"; then
     for f in "$dir"/*map.png; do [ -e "$f" ] && mv "$f" "${f/_map.png/.png}"; done
   else
-    # corrupt frames with nonsense times: a map would be drawn in the wrong place
-    warn "$base: the recording's line times are hours away from the pass (corrupt data) - no map overlay"
+    # nonsense times (usually the satellite's own clock): a map would be drawn in the wrong place
+    warn "$base: $SAT_NAME's own clock was wrong this pass (its lines say $(satdump_time_text "$work")) - no map overlay, not on the daily map"
     rm -f "$dir"/*map.png "$dir"/*projected*.png "$dir"/*MCIR*.png
   fi
   if [ "$PASS_DIRECTION" == "Northbound" ] && [ "$FLIP_METEOR_IMG" == "true" ]; then

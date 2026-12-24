@@ -571,7 +571,10 @@ os.makedirs(os.path.join(daily, 'thumb'), exist_ok=True)
 for back in (1, 2):
     day = time.strftime('%Y-%m-%d', time.localtime(now - 86400 * back))
     caps = ['METEOR-M2-%d-sample%d' % (3 + j % 2, j) for j in range(6)]
-    json.dump({'date': day, 'day': caps[1::2], 'night': caps[0::2], 'bounds': [-6.9, 61.1, 63.1, 11.1],
+    # yesterday: one pass left off the maps, its satellite's clock wrong (daily_map.sh left_out, v1.12.1)
+    left = [{'base': caps[4], 'why': 'clock', 'sat_time': 6482754219}] if back == 1 else []
+    json.dump({'date': day, 'day': caps[1::2], 'night': [c for c in caps[0::2] if back != 1 or c != caps[4]],
+               'left_out': left, 'bounds': [-6.9, 61.1, 63.1, 11.1],
                'size': [2800, 2000], 'deg_per_px': 0.025, 'made': now - 86400 * back + 3600,
                'composites': {'day': {'name': 'AVHRR 221', 'channels': [2, 2, 1], 'wavelengths': '0.8, 0.8, 0.6 µm'},
                               'night': {'name': '3.9 µm Shortwave IR', 'channels': [4], 'wavelengths': '3.8 µm, inverted'}},

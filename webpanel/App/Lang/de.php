@@ -1161,4 +1161,9 @@ return array(
   "rot_use_track" => "Folgt ihm",
   "rot_use_clash" => "Nein: {sat} ist höher",
   "rot_none" => "Keine Überflüge in den nächsten 36 Stunden.",
+  "dm_left" => "Nicht auf den Karten:",
+  "dm_why_clock" => "die Uhr des Satelliten ging falsch, daher lassen sich seine Zeilen auf keiner Karte platzieren",
+  "dm_why_no_map" => "SatDump konnte ihn nicht auf einer Karte platzieren",
+  "dm_why_channels" => "der Satellit hat die Kanäle, die diese Karte braucht, nicht gesendet",
+  "dm_why_other" => "für eine Karte nicht verwendbar",
 );

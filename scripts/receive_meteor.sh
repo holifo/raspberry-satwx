@@ -392,8 +392,10 @@ if satdump_times_ok . "$EPOCH_START"; then
     [ -e "$file" ] && mv "$file" "${file/_map.png/.png}"
   done
 else
-  # the frames' times are nonsense (corrupt data), so any map would be in the wrong place
-  log "SatDump's line times are hours away from the pass - keeping the images without a map" "WARN"
+  # the frames' times are nonsense, so any map would be in the wrong place. Usually the satellite's
+  # own clock is wrong (24/12/2026: METEOR-M2 3's lines said 2175 and 2023, about 13 hours off in
+  # the time of day), not the station: say so, with the time it sent
+  log "${SAT_NAME}'s own clock was wrong this pass: its picture lines say $(satdump_time_text .), the pass was $(date -u -d "@$EPOCH_START" '+%Y-%m-%d %H:%M UTC'). The pictures are kept, without a map and off the daily map (they would land in the wrong place)" "WARN"
   rm -f MSU-MR\ \(Filled\)/*map.png MSU-MR\ \(Filled\)/*projected*.png MSU-MR\ \(Filled\)/*MCIR*.png
 fi
 

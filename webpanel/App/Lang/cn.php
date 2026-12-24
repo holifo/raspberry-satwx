@@ -1161,4 +1161,9 @@ return array(
   "rot_use_track" => "跟踪",
   "rot_use_clash" => "否：{sat} 更高",
   "rot_none" => "未来 36 小时内没有过境。",
+  "dm_left" => "未放入地图：",
+  "dm_why_clock" => "卫星自身的时钟出错，因此它的扫描行无法放到地图上",
+  "dm_why_no_map" => "SatDump 无法把它放到地图上",
+  "dm_why_channels" => "卫星没有发送这张地图所需的通道",
+  "dm_why_other" => "无法用于地图",
 );
