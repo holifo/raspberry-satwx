@@ -22,6 +22,7 @@ import sys
 import yaml
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import machine                  # noqa: E402  (scripts/tools/machine.py)
 import settings                 # noqa: E402  (scripts/tools/settings.py)
 import render_config            # noqa: E402
 
@@ -41,7 +42,7 @@ FORM = [
     ('ground_station_location', '', 'Location on the images', 'Written in the label on every image (empty = left out).'),
     ('antenna_information', '', 'Antenna on the images', 'Written in the label on every image, e.g. QFH (empty = left out).'),
     ('lang_setting', '', 'Default language', 'The web panel\'s language for visitors who haven\'t picked one in the menu.'),
-    ('ntp_server', 'i', 'NTP server', 'Time server for ntpsec, e.g. pool.ntp.org or a local stratum-1 server. Not used when the Pi runs chrony or openntpd.'),
+    ('ntp_server', 'i', 'NTP server', 'Time server for ntpsec, e.g. pool.ntp.org or a local stratum-1 server. Not used when the {machine} runs chrony or openntpd.'),
   ]),
   ('receiver', [
     ('receiver_type', 'i', 'Receiver', 'The SDR the Meteors are recorded with. The install sets up its drivers.'),
@@ -73,7 +74,7 @@ FORM = [
     ('geo_sat', '', 'Satellite', 'A dish with its own 1.7 GHz LNA pointed at one of them receives its pictures all day (scripts/geo.sh list shows where each one is in your sky). Off = no dish.'),
     ('geo_mode', '', 'Broadcast', 'LRIT: a 60 cm to 1 m dish and any RTL-SDR; HRIT: a bigger dish, more and sharper pictures (GK-2A\'s needs 6 MS/s, not an RTL-SDR). A satellite with only one uses that.'),
     ('geo_receiver', '', 'Receiver', 'The dish\'s SDR. It must not be the Meteors\'.'),
-    ('geo_sdr_device', '', 'Dongle', 'Picked by its serial number from the RTL-SDRs on this Pi. Automatic = the first one the Meteor dongle and Raspberry-Downlink don\'t use.'),
+    ('geo_sdr_device', '', 'Dongle', 'Picked by its serial number from the RTL-SDRs on this {machine}. Automatic = the first one the Meteor dongle and Raspberry-Downlink don\'t use.'),
     ('geo_gain', '', 'Gain', 'dB, in the receiver\'s own range (RTL-SDR 0-49). "Gain per receiver" (Receiver) wins when it names lrit.'),
     ('geo_bias_tee', '', 'Bias tee', 'Power the LNA at the dish through the cable.'),
     ('geo_interval', '', 'Keep a picture set every', 'Minutes between the full-disk sets kept (0 = every one the satellite sends).'),
@@ -139,7 +140,7 @@ FORM = [
     ('discord_site_url', '', 'Web panel address', 'The web panel as seen from the internet, for a link to each capture (empty = no link).'),
     ('discord_images', '', 'Images per post', '0-9.'),
     ('discord_sky_track', '', 'Post the sky track', 'Add the sky track graph to each post.'),
-    ('discord_alerts', '', 'Station alerts', 'A message when the station needs a look (failed passes, a missing receiver, a full disk, a hot Pi, old orbits) and when it is fine again.'),
+    ('discord_alerts', '', 'Station alerts', 'A message when the station needs a look (failed passes, a missing receiver, a full disk, a hot {machine}, old orbits) and when it is fine again.'),
     ('discord_weekly', '', 'Weekly summary', 'On Monday morning: the last seven days\' passes, how many made pictures, the average quality and the best picture.'),
   ]),
   ('housekeeping', [
@@ -149,7 +150,7 @@ FORM = [
     ('backup_dir', '', 'Backup folder', 'A mounted USB stick or network share for a nightly backup (empty = none).'),
     ('backup_keep', '', 'Backups kept', 'The newest N backups stay.'),
     ('backup_images_days', '', 'Pictures in a backup', 'Days of pictures in each backup (0 = database and settings only).'),
-    ('maintenance_reboot', '', 'Reboot now and then', 'Once the Pi has been up that long, it reboots in a gap between passes (20 minutes with no pass, capture or install).'),
+    ('maintenance_reboot', '', 'Reboot now and then', 'Once the {machine} has been up that long, it reboots in a gap between passes (20 minutes with no pass, capture or install).'),
     ('maintenance_hour', '', 'Reboot from (hour)', 'Local hour from which that reboot may happen; it waits up to six hours for a gap.'),
     ('update_check', '', 'Update check', 'Look for a newer Raspberry-SatWX on GitHub once a day (it never updates by itself).'),
     ('live_log_public', '', 'Live log for everyone', 'Let anyone read the Live log page (/log). Off: only after signing in to Admin; the Home tab\'s station status stays public.'),
@@ -157,7 +158,7 @@ FORM = [
     ('page_analytics', '', 'Page analytics', 'Count the public pages\' views for Admin > Analytics, in the station\'s own database: no addresses kept, nothing sent anywhere.'),
     ('space_weather', '', 'Space weather', 'Fetch the planetary K index from NOAA SWPC (services.swpc.noaa.gov) once an hour for the Home tab.'),
     ('log_level', '', 'Log level', 'How much the scripts write to the Live log.'),
-    ('storage', 'i', 'The Pi runs from', 'SD card: decode on a RAM disk to spare the card; SSD: no RAM disk.'),
+    ('storage', 'i', 'The {machine} runs from', 'SD card: decode on a RAM disk to spare the card; SSD: no RAM disk.'),
     ('disable_wifi_power_mgmt', 'i', 'Wi-Fi power saving off', 'Keep wlan0 awake (needs a reboot after the install).'),
     ('disable_at_mail', 'a', 'No mail from at', 'Don\'t let the scheduled captures send local mail.'),
   ]),
@@ -225,6 +226,7 @@ def geo_choices():
     return dict([('', 'Off (no dish)')] + [(n, n) for n in names])
 
 
+FORM = [(sec, [(k, fl, machine.fill(lb), machine.fill(hp)) for k, fl, lb, hp in items]) for sec, items in FORM]
 META = {key: (flags, label, hint) for _, items in FORM for key, flags, label, hint in items}
 META.update({PAIRS[k]: META[k] for k in PAIRS})
 

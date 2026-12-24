@@ -48,6 +48,7 @@ done
 
 [ -d "$REPO/.git" ] || die "The repository must be cloned to ~/raspberry-satwx"
 cd "$REPO" || die "Can't change to $REPO"
+MACHINE=$(python3 scripts/tools/machine.py 2>/dev/null || echo PC)     # Pi, BRIX, …: what the texts call it
 
 # only one install at a time
 exec 9>"/tmp/sw1-install.lock"
@@ -77,7 +78,7 @@ arch=$(dpkg --print-architecture)
 case "$arch" in arm64|armhf|amd64) ;; *) die "Unsupported architecture: $arch" ;; esac
 satdump_deb=$(ls software/satdump_*_"${codename}"_"${arch}".deb 2>/dev/null | head -1)
 [ -n "$satdump_deb" ] || die "No SatDump package for ${codename} ${arch} in software/.
-      Build it once on this Pi with scripts/tools/build_satdump_deb.sh (about an hour), then run this again."
+      Build it once on this ${MACHINE} with scripts/tools/build_satdump_deb.sh (about an hour), then run this again."
 ok "OS: ${codename^} ($arch)"
 
 free_mb=$(df -Pm / | awk 'NR==2 {print $4}')
@@ -96,7 +97,7 @@ sudo -v || die "This script needs sudo rights"
 # local changes to tracked files block the next "git pull"
 changed=$(git status --porcelain --untracked-files=no)
 if [ -n "$changed" ]; then
-  warn "These repo files were changed on this Pi (the next 'git pull' may refuse to run):"
+  warn "These repo files were changed on this ${MACHINE} (the next 'git pull' may refuse to run):"
   echo "$changed" | sed 's/^/     /'
   warn "Undo with: git checkout -- <file>"
 fi
@@ -122,7 +123,7 @@ ok "Mode: $install_type"
 # Raspberry-Downlink on this Pi too (docs/two_projects.md): each keeps its own folder, settings,
 # web panel (its own nginx site and port) and scheduled jobs; they share the RTL-SDRs
 if [ -f "$HOME/.raspberry-downlink.conf" ]; then
-  ok "Raspberry-Downlink is on this Pi too: both run side by side"
+  ok "Raspberry-Downlink is on this ${MACHINE} too: both run side by side"
 fi
 
 step "Station settings"
@@ -213,6 +214,7 @@ step "Updating the web panel"
 rsync -a --delete --exclude /Config/ --exclude /vendor/ --exclude /App/Static/meteor.tle \
   "$SATWX_HOME"/webpanel/ "$WEB_HOME"/ || die "Copying the web panel failed"
 cp -f "$SATWX_HOME"/VERSION "$WEB_HOME"/VERSION || die "Copying VERSION failed"   # shown in the footer
+echo "$MACHINE" > "$WEB_HOME"/MACHINE || die "Writing MACHINE failed"                     # Lib\Lang
 cp -f "$SATWX_HOME"/CHANGELOG.md "$WEB_HOME"/CHANGELOG.md || warn "Copying CHANGELOG.md failed"   # About > Changes
 sudo chown -R "$USER":www-data "$WEB_HOME"/ || die "Setting web panel ownership failed"
 composer install -q --no-interaction -d "$WEB_HOME"/ || die "composer install failed"
@@ -264,6 +266,7 @@ secs=$(( $(date +%s) - START ))
 
 echo ""
 echo "${BOLD}${GREEN}✓ Install/upgrade complete${RESET} in $((secs / 60)) min $((secs % 60)) s"
+echo "   Machine   : $(python3 scripts/tools/machine.py full)"
 echo "   Web panel : http://$(hostname -I | awk '{print $1}'):${WEBPANEL_PORT}   (public name: ${WEB_SERVER_NAME})"
 # HTTPS (enable_tls / tls_auto): served when its site is enabled
 if [ -L /etc/nginx/sites-enabled/default-tls ]; then

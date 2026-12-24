@@ -44,5 +44,6 @@ grep -E "^(FAIL|unit tests)" <<< "$ut"
 # the admin sign-in, and what the uninstall leaves for the sibling projects (v1.8.1)
 if php -m 2>/dev/null | grep -q '^sqlite3$'; then php scripts/dev/test_security.php || fail "scripts/dev/test_security.php"; fi
 scripts/dev/test_uninstall.sh || fail "scripts/dev/test_uninstall.sh"
+python3 scripts/dev/test_machine.py || fail "scripts/dev/test_machine.py"
 [ $bad -eq 0 ] && echo "All syntax checks passed"
 exit $bad

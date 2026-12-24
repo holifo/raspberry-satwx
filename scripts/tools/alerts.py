@@ -21,6 +21,9 @@ import subprocess
 import sys
 import time
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import machine      # noqa: E402  (scripts/tools/machine.py)
+
 E = os.environ
 HOME = E.get('SATWX_HOME', os.path.expanduser('~/raspberry-satwx'))
 IMAGES = E.get('IMAGE_OUTPUT', '/srv/satwx/images')
@@ -84,7 +87,7 @@ def hot():
         t = int(open('/sys/class/thermal/thermal_zone0/temp').read()) / 1000
     except (OSError, ValueError):
         return None
-    return 'The Pi is hot: %.0f °C (it slows down from 80 °C).' % t if t >= 80 else None
+    return 'The %s is hot: %.0f °C (a Pi slows down from 80 °C).' % (machine.name(), t) if t >= 80 else None
 
 
 def power():

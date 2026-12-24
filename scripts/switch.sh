@@ -54,7 +54,7 @@ sdr_report() {
     fi
   fi
   other=$(downlink_dongle)
-  [ -n "$other" ] && echo "Raspberry-Downlink on this Pi records with serial $other"
+  [ -n "$other" ] && echo "Raspberry-Downlink on this $(python3 "$SATWX_HOME/scripts/tools/machine.py") records with serial $other"
   echo "(choose the Meteors' one with use_device_string and meteor_m2_x_sdr_device_id: its serial)"
 }
 

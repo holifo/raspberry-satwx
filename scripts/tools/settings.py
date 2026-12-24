@@ -22,6 +22,9 @@ import sys
 
 import yaml
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import machine                  # noqa: E402  (scripts/tools/machine.py)
+
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 BASE = os.path.join(REPO, 'config', 'settings.yml')
 LOCAL = os.path.join(REPO, 'config', 'settings.local.yml')
@@ -40,7 +43,7 @@ QUESTIONS = [
     ('receiver_type',           'Receiver',                                          'receiver'),
     ('rtltcp_address',          'rtl_tcp server (host:port, e.g. 192.168.1.196:1234)', 'host'),
     ('sdrplay_licence_accepted', 'Accept SDRplay\'s API licence',                     'licence'),
-    ('storage',                 'The Pi runs from (sd = SD card, ssd = SSD)',          'choice'),
+    ('storage',                 'The {machine} runs from (sd = SD card, ssd = SSD)',          'choice'),
     ('meteor_m2_3_gain',        'Gain for METEOR-M2 3 in dB',                        'number'),
     ('meteor_m2_4_gain',        'Gain for METEOR-M2 4 in dB',                        'number'),
     ('bias_tee',                'Power an LNA through the antenna cable (bias tee)', 'bool'),
@@ -73,6 +76,8 @@ RECEIVERS = {
 SDRPLAY_LICENCE = ('SDRplay\'s API is closed source. The install downloads it from sdrplay.com and\n'
                    '     installs it under SDRplay\'s licence (https://www.sdrplay.com/api/ - the text is\n'
                    '     also kept in /usr/local/share/doc/sdrplay_api/ after the install).')
+
+QUESTIONS = [(k, machine.fill(q), t) for k, q, t in QUESTIONS]
 
 # questions added after stations were first set up: an upgrade asks them once (ask-new)
 NEW_QUESTIONS = ('storage', 'discord_webhook', 'discord_site_url', 'sdrplay_licence_accepted',

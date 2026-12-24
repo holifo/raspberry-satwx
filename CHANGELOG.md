@@ -2,6 +2,13 @@
 
 All notable changes to Raspberry-SatWX. Releases are `## Raspberry-SatWX vX (date)`.
 
+## Raspberry-SatWX v1.8.2 (2026-12-23)
+
+### Changed
+- **The texts name your machine.** "This Pi" is only said on a Raspberry Pi; elsewhere it is the
+  hardware's name, such as "this BRIX", or "this PC", in all languages. The install's summary shows
+  the model.
+
 ## Raspberry-SatWX v1.8.1 (2026-12-23)
 
 ### Security
