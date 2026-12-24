@@ -687,6 +687,14 @@ else
   printf "  \033[31mFAIL\033[0m  %-36s %s\n" "/meteor -> /about" "$loc"; FAILED=1
 fi
 
+# script errors in a real browser (a page can render and still have a script that throws)
+python3 "$REPO/scripts/dev/js_errors.py" "http://127.0.0.1:$PORT" "$CHROME" $PAGES
+case $? in
+  0) say "No script errors" ;;
+  2) say "Script check skipped (needs the playwright Python package and a browser it can start)" ;;
+  *) FAILED=1 ;;
+esac
+
 if grep -q -i -E "PHP (Fatal|Warning|Parse)" "$WORK/php.log"; then
   echo "PHP server log errors:"; grep -i -E "PHP (Fatal|Warning|Parse)" "$WORK/php.log" | head -5
   FAILED=1
