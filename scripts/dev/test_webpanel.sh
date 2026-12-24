@@ -32,7 +32,7 @@ set -u
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 OUT="${PWD}/webpanel-test-output"
 KEEP=0
-PAGES="/ /home /passes /passes?view=timeline /best /feed /latest /stats /stats?days=30 /satellite /about /about#changes /about#antennas /captures?page_no=1 /captures/listImages?pass_id=1 /captures/listImages?pass_id=2 /captures/listImages?pass_id=5 /captures/listImages?pass_id=GEO_ID /daily /satellite/map /admin/passes /admin/captures?page_no=1 /admin/settings /admin/scan /admin/reception /admin/analytics /admin/analytics?days=7 /admin/security /log"
+PAGES="/ /home /passes /passes?view=timeline /best /feed /latest /stats /stats?days=30 /satellite /about /about#changes /about#antennas /captures?page_no=1 /captures/listImages?pass_id=1 /captures/listImages?pass_id=2 /captures/listImages?pass_id=5 /captures/listImages?pass_id=GEO_ID /daily /satellite/map /admin/passes /admin/captures?page_no=1 /admin/settings /admin/scan /admin/reception /admin/rotator /rotator/plan /rotator/live /admin/analytics /admin/analytics?days=7 /admin/security /log"
 CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/sw1-webtest"
 
 while getopts ":o:kp:" opt; do
@@ -65,6 +65,7 @@ HAVE_IM=0; command -v convert >/dev/null && HAVE_IM=1
 WORK="$(mktemp -d /tmp/sw1-webtest.XXXXXX)"
 cleanup() {
   [ -n "${PHP_PID:-}" ] && kill "$PHP_PID" 2>/dev/null
+  [ -n "${ROT_PID:-}" ] && kill "$ROT_PID" 2>/dev/null
   if [ "$KEEP" -eq 1 ]; then echo "Kept test copy: $WORK"; else rm -rf "$WORK"; fi
 }
 trap cleanup EXIT
@@ -98,6 +99,9 @@ srv = os.path.join(work, 'srv')
 # settings + group vars, resolving the group vars' own templates
 v = yaml.safe_load(open(os.path.join(repo, 'config/settings.yml')))
 v.update(yaml.safe_load(open(os.path.join(repo, 'ansible/group_vars/all.yml'))))
+# the antenna rotator on (Admin > Rotator, the live box; TEST_ROTATOR=0 leaves it off)
+if os.environ.get('TEST_ROTATOR', '1') == '1':
+    v['rotator_enable'] = True
 v.update(target_user='tester', system_timezone={'stdout': 'Europe/Athens'},
          raspbian_version={'stdout': os.environ.get('TEST_CODENAME', 'bookworm')},
          system_architecture='arm64')
@@ -120,6 +124,14 @@ cfg = cfg.replace("const SATWX_HOME = '%s'" % v['satwx_home'], "const SATWX_HOME
 os.makedirs(os.path.join(wp, 'Config'), exist_ok=True)
 os.makedirs(os.path.join(srv, 'images/thumb'), exist_ok=True)
 os.makedirs(os.path.join(srv, 'images', 'live'), exist_ok=True)   # status files (v2.8.0)
+if os.environ.get('TEST_ROTATOR', '1') == '1':
+    import math as _m
+    _now = int(time.time())
+    _track = [[round((200 + 160 * k / 40) % 360, 1), round(5 + 70 * _m.sin(_m.pi * k / 40), 1)] for k in range(41)]
+    json.dump({'state': 'tracking', 'sat': 'METEOR-M2 3', 'project': 'satwx', 'start': _now - 240,
+               'end': _now + 7200, 'lead': 60, 'mode': 'normal', 'max_elev': 75, 'track': _track,
+               'az': 268.4, 'el': 61.2, 'taz': 270.1, 'tel': 62.0, 'updated': _now + 7200, 'pid': 0},
+              open(os.path.join(srv, 'images', 'live', 'rotator.json'), 'w'))
 open(os.path.join(wp, 'Config/Config.php'), 'w').write(cfg)
 
 # CDN links -> local copies
@@ -642,8 +654,11 @@ PHP
 
 # ---- serve ---------------------------------------------------------------------
 PORT=$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1])')
+# Admin > Rotator talks to Hamlib's dummy rotator when rotctld is installed (else it shows "no answer")
+ROT_PORT=$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1])')
+if command -v rotctld >/dev/null; then rotctld -m 1 -T 127.0.0.1 -t "$ROT_PORT" >/dev/null 2>&1 & ROT_PID=$!; fi
 # band_scan.sh status (Admin > Band scan) runs without sudo here: give it the test copy's paths
-(cd "$WORK/wp" && SCAN_DIR="$WORK/srv/scans" DB_FILE="$WORK/panel.db" IMAGE_OUTPUT="$WORK/srv/images" \
+(cd "$WORK/wp" && ROTATOR_HOST=127.0.0.1 ROTATOR_PORT="$ROT_PORT" ROTATOR_ENABLE=true SCAN_DIR="$WORK/srv/scans" DB_FILE="$WORK/panel.db" IMAGE_OUTPUT="$WORK/srv/images" \
   SW1_FAKE_RTLSDR="Realtek|RTL2838UHIDIR|00000001;RTLSDRBlog|Blog V4|00000002" \
   php -d date.timezone=Europe/Athens -S "127.0.0.1:$PORT" -t public router.php >"$WORK/php.log" 2>&1) &
 PHP_PID=$!

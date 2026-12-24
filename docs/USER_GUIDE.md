@@ -284,6 +284,16 @@ amateur satellites, is a project of its own. Both can
 run on one Pi: each has its own folder, settings, pictures, web panel and passes, and they share
 the RTL-SDRs (Meteor passes come first on a shared one). See [two projects](two_projects.md).
 
+## Antenna rotator
+
+With a rotator (any one Hamlib's `rotctld` drives), the station points the antenna at every pass:
+it turns to the rise point a minute before, follows the satellite and parks afterwards. **Admin >
+Rotator** shows where it points, moves it by hand (click the sky, then **Point**; **Park**; **Stop**)
+and lists the coming passes it will follow; the Passes page shows a small sky while it follows one.
+One rotator can be shared with Raspberry-Downlink, on this computer or another: when passes overlap, the
+higher one gets it. Settings in Admin > Settings, *Antenna rotator*; the whole story, and the
+commands, in [rotator.md](rotator.md).
+
 ## Backups, alerts and a full disk
 
 - **Backups** (v2.17.0): set `backup_dir` to a mounted USB stick or share and the station backs up

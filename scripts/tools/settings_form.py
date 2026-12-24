@@ -143,6 +143,23 @@ FORM = [
     ('discord_alerts', '', 'Station alerts', 'A message when the station needs a look (failed passes, a missing receiver, a full disk, a hot {machine}, old orbits) and when it is fine again.'),
     ('discord_weekly', '', 'Weekly summary', 'On Monday morning: the last seven days\' passes, how many made pictures, the average quality and the best picture.'),
   ]),
+  ('rotator', [
+    ('rotator_enable', 'r', 'Point the antenna', 'Turn the rotator to each pass a little before it starts, follow the satellite, then park. Admin > Rotator moves it by hand.'),
+    ('rotator_host', '', 'rotctld address', 'The computer Hamlib\'s rotctld runs on: 127.0.0.1 when the rotator is plugged into this {machine}, else that computer\'s address.'),
+    ('rotator_port', '', 'rotctld port', 'Usually 4533.'),
+    ('rotator_model', 'i', 'Rotator plugged in here', 'Its Hamlib model number (rotctl -l lists them; 1 = a dummy for testing): the install then runs rotctld on this {machine} for both projects. 0 = none plugged in here.'),
+    ('rotator_device', 'ia', 'Serial port', 'Where the rotator\'s controller is plugged in, e.g. /dev/ttyUSB0 (a /dev/serial/by-id/... name keeps working after a replug).'),
+    ('rotator_speed', 'ia', 'Serial speed', 'Baud; the controller\'s manual gives it (SPID 600/1200 often 600: pick 1200 and check).'),
+    ('rotator_az_min', 'a', 'Azimuth from', 'The rotator\'s own lowest azimuth, in its degrees (0, or below 0 for one with overlap).'),
+    ('rotator_az_max', 'a', 'Azimuth to', 'Its highest azimuth: 360, or up to 540 with overlap (no swing when a pass crosses its stop).'),
+    ('rotator_el_max', 'a', 'Elevation up to', '90; 180 if it can tip over the top: then a pass across its stop is followed upside down instead of swinging round.'),
+    ('rotator_az_offset', 'a', 'Azimuth correction', 'Degrees added to every azimuth, when the rotator\'s 0 doesn\'t point at true north.'),
+    ('rotator_park', '', 'Park position', 'Azimuth and elevation to rest at, e.g. "0 0", or "0 90" to point straight up.'),
+    ('rotator_park_after', '', 'Park after each pass', 'Unless this project\'s next pass starts within five minutes.'),
+    ('rotator_lead', 'r', 'Point early by', 'Seconds before a pass starts: time to turn to where it rises.'),
+    ('rotator_tolerance', 'a', 'Move every', 'Degrees the satellite moves before the rotator is told again: less wear, a little less precise.'),
+    ('rotator_peer', '', 'Raspberry-Downlink', 'Its web panel\'s address (e.g. http://192.168.1.20 or http://127.0.0.1:8080 on this {machine}), when it uses the same rotator: the higher pass gets it. Empty = not shared.'),
+  ]),
   ('housekeeping', [
     ('delete_older_than_n', '', 'Delete captures older than', 'Days (0 = keep).'),
     ('delete_oldest_n', '', 'Delete the oldest N captures', 'On each clean-up run (0 = none).'),
@@ -171,6 +188,7 @@ PAIR_NAMES = ['METEOR-M2 3', 'METEOR-M2 4']
 # settings that only matter when another one says so: (that setting, the values that switch it on;
 # None = any value but off, false, 0 or empty). The page greys them out otherwise.
 WHEN = {
+  'rotator_device': ('rotator_model', None), 'rotator_speed': ('rotator_model', None),
   'rtltcp_address': ('receiver_type', ['rtltcp']),
   'sdrplay_licence_accepted': ('receiver_type', ['sdrplay']),
   'geo_mode': ('geo_sat', None), 'geo_receiver': ('geo_sat', None), 'geo_sdr_device': ('geo_sat', None),

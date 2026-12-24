@@ -154,7 +154,7 @@ shared_claims
 # that added satellites, the switch, the gains), schedule everything again. Without this
 # a station whose days were already scheduled kept the old list until those days had passed.
 SCHED_SIG_FILE="${SATWX_HOME}/tmp/schedule.sig"
-sched_sig="satwx1|${SDR_GAINS:-}|${METEOR_M2_3_SCHEDULE}|${METEOR_M2_4_SCHEDULE}|${DAYS_TO_SCHEDULE_PASSES}|${SATWX_HOME}"
+sched_sig="satwx1|${SDR_GAINS:-}|${METEOR_M2_3_SCHEDULE}|${METEOR_M2_4_SCHEDULE}|${DAYS_TO_SCHEDULE_PASSES}|rot:${ROTATOR_ENABLE:-false}:${ROTATOR_LEAD:-60}|${SATWX_HOME}"
 if [ "${wipe_existing}" != "1" ] && [ "$(cat "$SCHED_SIG_FILE" 2>/dev/null)" != "$sched_sig" ]; then
   log "The satellites to record changed since the last schedule - scheduling every pass again" "INFO"
   wipe_existing=1

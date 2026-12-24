@@ -28,6 +28,7 @@ PARTS = {
     'sdr.yml': 'SDR drivers',
     'sdrplay.yml': 'SDRplay API and plugin',
     'tools.yml': 'Scheduler and folders',
+    'rotator.yml': 'Antenna rotator',
     'ramfs.yml': 'RAM disk',
     'main.yml': 'Web server',
     'tls.yml': 'HTTPS certificate',

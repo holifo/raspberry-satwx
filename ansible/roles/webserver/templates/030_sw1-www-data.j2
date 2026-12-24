@@ -1,9 +1,10 @@
 # The web panel's Meteor switch (Admin > Passes), its settings page (Admin > Settings),
-# its band scan (Admin > Band scan), its capture deletion (Admin > Captures) and its receiver self-test (Admin > Reception): www-data may run only these twelve commands, as the station user. The scripts and the settings
+# its band scan (Admin > Band scan), its capture deletion (Admin > Captures), its receiver self-test (Admin > Reception) and its antenna rotator (Admin > Rotator): www-data may run only these commands, as the station user. The scripts and the settings
 # belong to that user, not to www-data.
 Cmnd_Alias SW1_SWITCH = {{ satwx_home }}/scripts/switch.sh --web meteor on, {{ satwx_home }}/scripts/switch.sh --web meteor off
 Cmnd_Alias SW1_SETTINGS = {{ satwx_home }}/scripts/settings_web.sh show, {{ satwx_home }}/scripts/settings_web.sh apply
 Cmnd_Alias SW1_SCAN = {{ satwx_home }}/scripts/band_scan.sh status, {{ satwx_home }}/scripts/band_scan.sh start, {{ satwx_home }}/scripts/band_scan.sh stop, {{ satwx_home }}/scripts/band_scan.sh delete
 Cmnd_Alias SW1_DELETE = {{ satwx_home }}/scripts/delete_captures.sh --web
 Cmnd_Alias SW1_SELFTEST = {{ satwx_home }}/scripts/selftest.sh status, {{ satwx_home }}/scripts/selftest.sh start, {{ satwx_home }}/scripts/selftest.sh sweep
-www-data ALL=({{ target_user }}) NOPASSWD: SW1_SWITCH, SW1_SETTINGS, SW1_SCAN, SW1_DELETE, SW1_SELFTEST
+Cmnd_Alias SW1_ROTATOR = {{ satwx_home }}/scripts/rotator.sh --web status, {{ satwx_home }}/scripts/rotator.sh --web stop, {{ satwx_home }}/scripts/rotator.sh --web park, {{ satwx_home }}/scripts/rotator.sh --web plan, {{ satwx_home }}/scripts/rotator.sh --web goto
+www-data ALL=({{ target_user }}) NOPASSWD: SW1_SWITCH, SW1_SETTINGS, SW1_SCAN, SW1_DELETE, SW1_SELFTEST, SW1_ROTATOR
