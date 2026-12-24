@@ -184,6 +184,23 @@ an hour.
 **Best of** (`/best`, v1.6.0, linked from Captures and the footer): the three best Meteor passes of
 each of the last 12 weeks by signal quality, the best one large.
 
+**Statistics** (`/stats`, v1.10.0, in the menu): what the station's own history says, over 30, 90
+or 365 days. Tiles for the passes, how many gave pictures, the best quality, the lowest pass that
+still gave pictures and the longest run of days with pictures; each satellite's success rate and
+average quality; a chart of quality against the pass's highest elevation (each dot a pass, linked
+to it); half a year of days coloured by the day's best pass; the hours of the day; interference by
+week; and the most-liked pictures. Passes the station never tried (it was off) and night passes of
+a satellite that sends only daylight channels are left out.
+
+**Expected quality** (v1.10.0): every pass still to come on the Passes list, Home and the
+Satellites pass box shows "≈ N %", dashed: the average quality of the station's own Meteor passes at
+that height over the last 60 days (that satellite's when it has 4 such passes, else both together).
+Hover it for how many passes it comes from and how many of them gave pictures. Nothing shows until
+there are 4 passes in that height band (15–25°, 25–35°, 35–50°, 50–70°, 70–90°).
+
+**Link previews** (v1.10.0): a capture's link pasted in Discord, WhatsApp, Telegram or a social site
+shows that pass's picture, its satellite, time, elevation and quality.
+
 **Feed** (`/feed`, v1.6.0): the newest captures as an Atom feed; add the station's address to a
 feed reader (most find it from any page) to get each new pass with its picture.
 

@@ -2,6 +2,22 @@
 
 All notable changes to Raspberry-SatWX. Releases are `## Raspberry-SatWX vX (date)`.
 
+## Raspberry-SatWX v1.10.0 (2026-12-24)
+
+### Added
+- **Statistics** (`/stats`, in the menu): over 30, 90 or 365 days, how many Meteor passes gave
+  pictures, the best quality, the lowest pass that still gave pictures and the longest run of days
+  with pictures; each satellite's success rate and average quality; quality against the height of
+  the pass (each dot a pass, linked to it); half a year of days coloured by the day's best pass;
+  the hours of the day; interference by week; the most-liked pictures.
+- **The quality to expect** from every pass still to come, on the Passes list, Home and the
+  Satellites pass box: the average of the station's own Meteor passes at that height over the
+  last 60 days (shown once 4 such passes are known; hover it for how many gave pictures). Passes
+  the station never tried and night passes without night channels don't count.
+- **Link previews:** a capture's link shared in Discord, WhatsApp, Telegram or on social media
+  shows the pass's picture, satellite, time, elevation and quality; other pages show the station's
+  name and icon.
+
 ## Raspberry-SatWX v1.9.0 (2026-12-24)
 
 ### Added

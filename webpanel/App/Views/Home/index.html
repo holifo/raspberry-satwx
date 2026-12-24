@@ -106,7 +106,7 @@
             <span class="hm-count" id="hm-count">{{ p.pass_start|date(tf) }}</span>
             <span class="hm-next-sat"><span class="hm-dot c-{{ col }}"></span>{{ p.sat_name }}
               {% if p.plan and p.plan.down is defined and p.plan.down %}<span class="hm-mode">{{ p.plan.down[0].mode|default('') }}</span>{% endif %}</span>
-            <span class="hm-next-meta">{{ p.pass_start|date(tf) }}–{{ p.pass_end|date(tf) }} · {{ p.max_elev }}°{% if p.direction %} · {{ p.direction }}{% endif %}</span>
+            <span class="hm-next-meta">{{ p.pass_start|date(tf) }}–{{ p.pass_end|date(tf) }} · {{ p.max_elev }}°{% if p.direction %} · {{ p.direction }}{% endif %}{% if p.expect is defined and p.expect %} · {% include 'expect.html' with {e: p.expect, lang: lang} only %}{% endif %}</span>
             <span class="hm-bar"><span id="hm-bar"></span></span>
           </a>
           {% if upcoming|length > 1 %}
@@ -116,7 +116,7 @@
               <li>
                 <a href="/satellite#pass={{ p.sat_name|url_encode }}|{{ p.pass_start }}|{{ p.pass_end }}">
                   <span class="hm-dot c-{{ col }}"></span><span class="hm-name">{{ p.sat_name|replace({'METEOR-': ''}) }}</span>
-                  <span class="hm-dim">{% if p.pass_start|date('Y-m-d') != today %}{{ p.pass_start|weekday }} {% endif %}{{ p.pass_start|date(tf) }} · {{ p.max_elev }}°</span>
+                  <span class="hm-dim">{% if p.pass_start|date('Y-m-d') != today %}{{ p.pass_start|weekday }} {% endif %}{{ p.pass_start|date(tf) }} · {{ p.max_elev }}°{% if p.expect is defined and p.expect %} · {% include 'expect.html' with {e: p.expect, lang: lang} only %}{% endif %}</span>
                 </a>
               </li>
             {% endfor %}

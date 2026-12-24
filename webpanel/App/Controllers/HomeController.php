@@ -20,7 +20,7 @@ class HomeController extends \Lib\Controller {
     $now = time();
     $day0 = strtotime('today');
 
-    $upcoming = $db->upcoming(self::NEXT);
+    $upcoming = $this->loadModel('Stats')->annotate($db->upcoming(self::NEXT));
     $best = $db->bestWithin(24 * 3600);
 
     # today: Meteor passes over and how many gave something

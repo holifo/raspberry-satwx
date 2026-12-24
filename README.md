@@ -92,6 +92,17 @@ elevation), a sky track and an elevation/azimuth graph.
 ## What is new
 
 <details open>
+<summary><b>1.10: the station in numbers</b></summary>
+
+- A Statistics page: success rate and quality per satellite, quality against the height of the
+  pass, half a year of days at a glance, the best hours, interference by week, the most-liked pictures.
+- Every pass still to come shows the quality to expect, learned from the station's own passes at
+  that height.
+- A capture's link shared in a chat app or on social media shows the pass's picture.
+
+</details>
+
+<details>
 <summary><b>1.7: likes</b></summary>
 
 - Visitors can like each picture of a capture, once per browser, on its page and in the viewer;

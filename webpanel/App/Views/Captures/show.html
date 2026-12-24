@@ -1,5 +1,12 @@
 {% extends "base.html" %}
 
+{# the link preview (v1.10.0): the pass's own picture and its numbers #}
+{% block og_title %}{{ capture.info.sat_name|default('')|replace({'METEOR-': 'Meteor-'}) }}{{ capture.info.pass_start is defined ? ' · ' ~ capture.info.pass_start|date(constant('Config\\Config::PASSES_DATE_FORMAT') ~ ' H:i') : '' }} · {{ constant('Config\\Config::STATION_TITLE') }}{% endblock %}
+{% block og_desc %}{% set i = capture.info %}{{ i.daylight_pass is defined ? (i.daylight_pass == 1 ? (lang['day']|default('day'))|capitalize : (lang['night']|default('night'))|capitalize) : '' }}{{ i.max_elev|default('') != '' ? ' · ' ~ (lang['max_elev']|default('max elevation')) ~ ' ' ~ i.max_elev ~ '°' : '' }}{{ i.quality|default('') != '' ? ' · ' ~ (lang['quality']|default('quality')) ~ ' ' ~ i.quality ~ ' %' : '' }}{% endblock %}
+{% block og_image %}{% if og_picture %}{{ og_picture }}{% else %}{{ parent() }}{% endif %}{% endblock %}
+{% block og_url %}/captures/listImages?pass_id={{ pass_id }}{% endblock %}
+{% block og_card %}{{ og_picture ? 'summary_large_image' : 'summary' }}{% endblock %}
+
 {% block body %}
 {% set info = capture.info %}
 {% set geo = capture.sat_type == 2 %}

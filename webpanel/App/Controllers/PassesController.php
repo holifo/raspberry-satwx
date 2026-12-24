@@ -18,6 +18,8 @@ class PassesController extends \Lib\Controller {
   public function indexAction($args) {
     $pass = $this->loadModel('Pass');
     $pass->getList();
+    # the quality to expect from each pass still to come (v1.10.0, from the station's history)
+    $pass->list = $this->loadModel('Stats')->annotate($pass->list ?: []);
     # station health: the last HEALTH_PASSES finished Meteor passes all gave nothing -> a warning
     # with their reasons (receiver, antenna, ...) at the top of the page
     $recent = $pass->recentResults(self::HEALTH_PASSES);

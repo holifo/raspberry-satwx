@@ -1,0 +1,65 @@
+/* /stats (v1.10.0, Views/Stats/index.html) */
+.st-periods { display: flex; gap: 6px; flex-wrap: wrap; margin-inline-start: auto; }
+.st-periods .cap-f { text-decoration: none; }
+.st-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 0 0 16px; }
+a.kpi { color: inherit; text-decoration: none; } a.kpi:hover { filter: brightness(.97); }
+.st-box { border: 1px solid var(--pl-line); border-radius: 12px; background: var(--pl-card); padding: 12px 14px; margin: 0 0 14px; box-shadow: var(--shadow); }
+.st-box h2 { font-size: 1rem; font-weight: 700; margin: 0 0 10px; }
+.st-note { font-size: .8rem; color: var(--pl-dim); margin: 8px 0 0; }
+
+/* per satellite */
+.st-sats { display: grid; gap: 10px; }
+.st-sat { display: grid; grid-template-columns: 70px minmax(80px, 1fr) auto; gap: 4px 12px; align-items: center; }
+.st-sat-bar { height: 10px; border-radius: 5px; background: var(--pl-track); overflow: hidden; }
+.st-sat-bar span { display: block; height: 100%; background: var(--m23); }
+.st-sat-bar .sat-m24 { background: var(--m24); } .st-sat-bar .sat-geo { background: var(--geo, #2f6fd6); }
+.st-sat-n { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.st-sat-q { grid-column: 2 / -1; font-size: .82rem; color: var(--pl-dim); }
+
+/* quality against elevation */
+.st-scatter { width: 100%; height: auto; display: block; }
+.st-grid { stroke: var(--pl-line); stroke-width: 1; }
+.st-ax { font-size: 11px; fill: var(--pl-dim); }
+.st-dot { fill: var(--m23); fill-opacity: .8; stroke: var(--pl-card); stroke-width: 1; }
+.st-dot.sat-m24 { fill: var(--m24); }
+.st-dot.is-none { fill: none; stroke: #dc2626; stroke-width: 1.5; }
+a .st-dot:hover { fill-opacity: 1; stroke: var(--pl-text, #111); }
+.st-exp { stroke: var(--brand, #2563eb); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 6 4; }
+.st-key { display: inline-block; width: 16px; height: 0; vertical-align: middle; margin: 0 4px 0 8px; }
+.st-key-exp { border-top: 3px dashed var(--brand, #2563eb); }
+.st-key-none { width: 9px; height: 9px; border: 1.5px solid #dc2626; border-radius: 50%; }
+
+/* calendar */
+.st-cal { display: flex; gap: 3px; overflow-x: auto; padding-bottom: 2px; }
+.st-week { flex: none; display: grid; grid-template-rows: repeat(7, 12px); gap: 3px; }
+.st-day { display: inline-block; width: 12px; height: 12px; border-radius: 3px; background: var(--pl-track); vertical-align: middle; }
+.st-day.cx { background: #fca5a5; }
+.st-day.c1 { background: #bbf7d0; } .st-day.c2 { background: #4ade80; } .st-day.c3 { background: #15803d; }
+.st-legend .st-day { margin: 0 2px 0 8px; }
+.st-legend .st-day + .st-day { margin-left: 0; }
+
+/* hours and interference: a column per hour/week, the bar in its top part, the label under it */
+.st-hours, .st-spurs { display: flex; gap: 3px; height: 120px; }
+.st-hour, .st-spw { flex: 1; min-width: 0; display: grid; grid-template-rows: 1fr 14px; }
+.st-hcol { display: flex; align-items: flex-end; }
+.st-hbar, .st-spbar { width: 100%; display: flex; flex-direction: column; justify-content: flex-end;
+  background: var(--pl-track); border-radius: 3px 3px 0 0; overflow: hidden; }
+.st-spbar { height: 100%; }
+.st-hbar > span { display: block; background: var(--m24); }
+.st-spbar > span { display: block; background: #f59e0b; }
+.st-spbar > span.is-in { background: #dc2626; }
+.st-hl { font-size: 10px; color: var(--pl-dim); text-align: center; line-height: 14px; overflow: hidden; }
+
+/* most liked */
+.st-heart { color: #e0245e; }
+.st-liked { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.st-lk { display: block; border-radius: 10px; overflow: hidden; border: 1px solid var(--pl-line); color: inherit; text-decoration: none; }
+.st-lk img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; background: var(--pl-img, #111); }
+.st-lk-meta { display: flex; justify-content: space-between; gap: 6px; padding: 4px 8px; font-size: .78rem; }
+.st-lk-meta b { color: #e0245e; white-space: nowrap; }
+
+@media (max-width: 575.98px) {
+  .st-sat { grid-template-columns: 60px 1fr; }
+  .st-sat-n { grid-column: 2; }
+  .st-hours, .st-spurs { height: 90px; }
+}

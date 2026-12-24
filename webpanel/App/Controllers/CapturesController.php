@@ -54,7 +54,10 @@ class CapturesController extends \Lib\Controller {
     $capture->getRecording();
     $capture->getExports();
 
+    # the link preview's picture (v1.10.0): the full-size one the card thumbnail was made from
+    $og = $capture->image_path ? \App\Models\Capture::cardPicture($capture->image_path) : [null, '', null];
     $args = array_merge($args, array('page' => 'capture', 'capture' => $capture,
+                                     'og_picture' => $og[0] ?: $og[2],
                                      'pass_id' => (int) ($pass_id ?? 0),
                                      'likes' => \Lib\Likes::on() ? \Lib\Likes::forPass($capture->image_path) : null));
 

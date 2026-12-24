@@ -85,6 +85,13 @@
     else if (los < now) { st = pesc(PT.st_missed || 'Not recorded'); }
     else { st = pesc(PT.st_sched || 'Scheduled'); }
     h += prow(PT.status || 'Status', st);
+    // what to expect, learned from the station's own passes at this height (v1.10.0)
+    var ex = p.expect;
+    if (ex && los >= now && !p.id) {
+      var cls = ex.q >= 70 ? 'good' : (ex.q >= 40 ? 'fair' : 'poor');
+      h += prow(PT.expect || 'Expected', '<span class="q-exp q-' + cls + '">≈ ' + ex.q + ' %</span> · ' +
+        pesc((PT.expect_ok || 'pictures from {ok} % of {n} passes like it').replace('{ok}', ex.ok).replace('{n}', ex.n)));
+    }
     var plan = p.plan;
     if (plan && plan.down) {
       var downs = Array.isArray(plan.down) ? plan.down : Object.keys(plan.down).map(function (k) { return plan.down[k]; });

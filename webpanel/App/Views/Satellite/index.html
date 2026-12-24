@@ -104,6 +104,8 @@
     };
     window.SW1_PASS_TEXT = {
       title: {{ (lang['pp_title']|default('Pass details'))|json_encode|raw }},
+      expect: {{ (lang['exp_label']|default('Expected'))|json_encode|raw }},
+      expect_ok: {{ (lang['exp_ok']|default('pictures from {ok} % of {n} passes like it'))|json_encode|raw }},
       when: {{ (lang['pp_when']|default('When'))|json_encode|raw }},
       dur: {{ (lang['pp_dur']|default('Duration'))|json_encode|raw }},
       max_el: {{ (lang['si_max_el']|default('Max elevation'))|json_encode|raw }},

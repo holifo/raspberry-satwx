@@ -13,6 +13,8 @@
 - rtlsdr_list.py's meteor check with fake dongles (v1.6.0)
 - spectrogram.py's interference finder on a made-up waterfall (v1.6.0)
 - Diagnose::pass on a few made-up passes (v1.6.0), when php is there
+- Models\\Stats::expect on a made-up history (v1.10.0): the average, untried and daylight-only
+  passes left out, too few passes give nothing
 - the hand-over of the Meteor dongle from Raspberry-AeroLink (v1.8.0): shared_free_dongle ends its
   dumpvdl2 before a pass, and scans and self-tests ask for the dongle and wait for it
 """
@@ -329,6 +331,43 @@ def test_aerolink_handover():
         q.kill(); q.wait()
 
 
+def test_expect():
+    php = shutil.which('php')
+    if not php:
+        return
+    code = r'''
+    namespace Lib { abstract class Model { protected $db_conn; function __construct($d) { $this->db_conn = $d; } } }
+    namespace {
+    require 'webpanel/App/Models/Stats.php';
+    $db = new SQLite3(':memory:');
+    $db->exec("CREATE TABLE predict_passes (sat_name text, pass_start int, pass_end int, max_elev int, is_active int, fail_reason text)");
+    $db->exec("CREATE TABLE decoded_passes (id integer primary key, pass_start int, file_path text, quality int, img_count int, decoded int, daylight_pass int, sat_type int, spurs text)");
+    $t = time() - 30 * 86400; $i = 0;
+    $add = function ($sat, $elev, $q, $pics, $fail = null, $row = true) use ($db, &$t, &$i) {
+      $t += 3600; $i++;
+      $db->exec("INSERT INTO predict_passes VALUES ('$sat', $t, " . ($t + 600) . ", $elev, 1, " . ($fail ? "'$fail'" : 'NULL') . ")");
+      if ($row) { $db->exec("INSERT INTO decoded_passes (pass_start, file_path, quality, img_count, decoded, sat_type) VALUES ($t, 'p$i', " . ($q === null ? 'NULL' : $q) . ", $pics, " . ($pics ? 1 : 0) . ", 0)"); }
+    };
+    foreach ([80, 60, 0, 40] as $q) { $add('METEOR-M2 3', 55, $q, $q ? 5 : 0, $q ? null : 'no_lock'); }
+    $add('METEOR-M2 3', 55, null, 0, 'daylight_only');      // left out
+    $add('METEOR-M2 3', 55, null, 0, null, false);          // never tried: left out
+    foreach ([50, 70] as $q) { $add('METEOR-M2 4', 20, $q, 5); }
+    $s = new App\Models\Stats($db);
+    echo json_encode([$s->expect('METEOR-M2 3', 60), $s->expect('METEOR-M2 4', 20), $s->expect('METEOR-M2 3', 80)]);
+    }
+    '''
+    out = subprocess.run([php, '-r', code.replace('<?php', '')], cwd=ROOT, capture_output=True, text=True, timeout=30)
+    try:
+        a, b, c = json.loads(out.stdout)
+    except ValueError:
+        check(False, f'Stats::expect failed: {out.stdout[:200]} {out.stderr[:300]}')
+        return
+    check(a and a['q'] == 45 and a['n'] == 4 and a['ok'] == 75 and a['from'] == 'sat',
+          f'Stats::expect for M2 3 at 60°: {a} (expected the average 45 % of 4 passes, 75 % with pictures)')
+    check(b is None, f'Stats::expect with 2 passes gave {b} (expected nothing)')
+    check(c is None, f'Stats::expect at an elevation band without passes gave {c}')
+
+
 if __name__ == '__main__':
     n = test_rtlsdr_callers()
     test_meteor_check()
@@ -336,6 +375,7 @@ if __name__ == '__main__':
     test_changelog()
     test_spurs()
     test_diagnose()
+    test_expect()
     test_aerolink_handover()
     print(f'unit tests: {n} rtlsdr_list.py calls checked, {len(FAILS)} failures')
     sys.exit(1 if FAILS else 0)

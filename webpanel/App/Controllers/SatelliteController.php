@@ -25,6 +25,7 @@ class SatelliteController extends \Lib\Controller {
   public function indexAction($args) {
     $pass = $this->loadModel('Pass');
     $pass->getList();
+    $pass->list = $this->loadModel('Stats')->annotate($pass->list ?: []);
     # the pass in progress and the next ones
     $now = time();
     # the Meteor passes only
@@ -41,7 +42,8 @@ class SatelliteController extends \Lib\Controller {
         'sat' => $p['sat_name'], 'start' => (int) $p['pass_start'], 'end' => (int) $p['pass_end'],
         'max_elev' => (int) $p['max_elev'], 'dir' => $p['direction'], 'az' => $p['pass_start_azimuth'],
         'active' => (bool) $p['is_active'], 'id' => $p['id'] ? (int) $p['id'] : null,
-        'fail' => $p['fail_reason'], 'quality' => $p['quality'], 'plan' => $p['plan']);
+        'fail' => $p['fail_reason'], 'quality' => $p['quality'], 'plan' => $p['plan'],
+        'expect' => $p['expect'] ?? null);
     }
     View::renderTemplate('Satellite/index.html', array_merge($args, array(
       'page' => 'satellite', 'passes' => array_slice($coming, 0, 12),
