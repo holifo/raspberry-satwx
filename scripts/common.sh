@@ -541,7 +541,7 @@ print(json.dumps({"serial": sys.argv[1], "made": int(time.time()), "passes": row
 }
 
 # shared_free_dongle INDEX: before a Meteor recording, stop Raspberry-Downlink's recordings that
-# borrowed this dongle (it may lend it between Meteor passes) and Raspberry-AeroLink's dumpvdl2
+# borrowed this dongle (it may lend it between Meteor passes) and Raspberry-AeroLink's decoder
 # (v1.8.0; it lets go by itself two minutes before a pass, this is for when it didn't)
 shared_free_dongle() {
   local h idx who pid
@@ -552,11 +552,11 @@ shared_free_dongle() {
     [ "$idx" == "$1" ] || continue
     if [ "$who" == "aerolink" ]; then
       pid=$(basename "$h")
-      grep -qa dumpvdl2 "/proc/$pid/cmdline" 2>/dev/null || { rm -f "$h"; continue; }   # the number was used again
-      log "Stopping Raspberry-AeroLink's dumpvdl2 on RTL-SDR #${idx} for the Meteor pass" "WARN"
+      grep -qaE 'dumpvdl2|acarsdec' "/proc/$pid/cmdline" 2>/dev/null || { rm -f "$h"; continue; }   # the number was used again
+      log "Stopping Raspberry-AeroLink's decoder on RTL-SDR #${idx} for the Meteor pass" "WARN"
       kill "$pid" 2>/dev/null
-      for _ in 1 2 3 4 5 6; do grep -qa dumpvdl2 "/proc/$pid/cmdline" 2>/dev/null || break; sleep 0.5; done
-      grep -qa dumpvdl2 "/proc/$pid/cmdline" 2>/dev/null && kill -9 "$pid" 2>/dev/null
+      for _ in 1 2 3 4 5 6; do grep -qaE 'dumpvdl2|acarsdec' "/proc/$pid/cmdline" 2>/dev/null || break; sleep 0.5; done
+      grep -qaE 'dumpvdl2|acarsdec' "/proc/$pid/cmdline" 2>/dev/null && kill -9 "$pid" 2>/dev/null
       continue
     fi
     log "Stopping Raspberry-Downlink's recording on RTL-SDR #${idx} for the Meteor pass" "INFO"

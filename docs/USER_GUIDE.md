@@ -327,7 +327,8 @@ Run them on the Pi as your normal user (not with `sudo`).
 
 | To… | Run |
 |---|---|
-| Update the station | `cd ~/raspberry-satwx && git pull && ./install_and_upgrade.sh` |
+| Update every Raspberry project on this computer | `station-update` (`--check` only looks) |
+| Update only this one, by hand | `cd ~/raspberry-satwx && git pull && ./install_and_upgrade.sh` |
 | Update scripts only (no install needed) | `cd ~/raspberry-satwx && git pull` |
 | Change your station's answers | `./install_and_upgrade.sh`, answer `n` to "Keep these settings?" |
 | Change the receiver | the same, pick it from the list, then `sudo reboot` ([receivers](receivers.md)) |

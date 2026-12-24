@@ -45,5 +45,7 @@ grep -E "^(FAIL|unit tests)" <<< "$ut"
 if php -m 2>/dev/null | grep -q '^sqlite3$'; then php scripts/dev/test_security.php || fail "scripts/dev/test_security.php"; fi
 scripts/dev/test_uninstall.sh || fail "scripts/dev/test_uninstall.sh"
 python3 scripts/dev/test_machine.py || fail "scripts/dev/test_machine.py"
+scripts/dev/test_station_update.sh || fail "station-update"
+scripts/dev/lint_js.sh || fail "undefined names in scripts"
 [ $bad -eq 0 ] && echo "All syntax checks passed"
 exit $bad

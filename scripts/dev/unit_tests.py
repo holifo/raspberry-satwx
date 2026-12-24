@@ -281,9 +281,17 @@ def test_aerolink_handover():
             pass
         check(not alive(q) and 'Raspberry-AeroLink' in said, 'shared_free_dongle 0 ends the dumpvdl2 on dongle 0 and says so')
         q.kill(); q.wait()
+        q = hold('/opt/aerolink/bin/acarsdec', ' aerolink')
+        said = free(0)
+        try:
+            q.wait(1)
+        except subprocess.TimeoutExpired:
+            pass
+        check(not alive(q) and 'Raspberry-AeroLink' in said, 'shared_free_dongle 0 ends its acarsdec too')
+        q.kill(); q.wait()
         other = hold('something-else', ' aerolink')          # its number was used again by another program
         free(0)
-        check(alive(other), 'shared_free_dongle ends nothing but dumpvdl2')
+        check(alive(other), 'shared_free_dongle ends nothing but the decoders')
         other.kill(); other.wait()
         for h in os.listdir(os.path.join(d, 'holds')):
             os.remove(os.path.join(d, 'holds', h))

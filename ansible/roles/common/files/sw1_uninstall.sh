@@ -25,9 +25,9 @@ case "${OS}" in
 esac
 WEB_PACKAGES="nginx php${PHP}-intl php${PHP}-sqlite3 php${PHP}-mbstring php${PHP}-fpm"
 WEB_SERVICES="phpsessionclean.service phpsessionclean.timer nginx.service"
-PATHS="/srv/satwx $HOME/.config/satdump $HOME/raspberry-satwx $HOME/.raspberry-satwx.conf /usr/local/share/raspberry-satwx /var/log/raspberry-satwx /etc/logrotate.d/raspberry-satwx /etc/sudoers.d/020_sw1-www-data-atrm /etc/sudoers.d/030_sw1-www-data /etc/sudoers.d/040_sw1-sdrplay-restart /etc/sudoers.d/050_sw1-maintenance-reboot /var/www/satwx /usr/share/satdump/resources/lut/cal/sw1_rain.png $HOME/.sw1_utils /usr/local/sbin/sw1-tls /etc/sw1-tls $HOME/.ground-station/claims-satwx.json $HOME/.ground-station/satwx-passes.json $HOME/.ground-station/satwx-live.json"
+PATHS="/srv/satwx $HOME/.config/satdump $HOME/raspberry-satwx $HOME/.raspberry-satwx.conf /usr/local/share/raspberry-satwx /var/log/raspberry-satwx /etc/logrotate.d/raspberry-satwx /etc/sudoers.d/020_sw1-www-data-atrm /etc/sudoers.d/030_sw1-www-data /etc/sudoers.d/040_sw1-sdrplay-restart /etc/sudoers.d/050_sw1-maintenance-reboot /var/www/satwx /usr/share/satdump/resources/lut/cal/sw1_rain.png $HOME/.sw1_utils /usr/local/sbin/sw1-tls /etc/sw1-tls $HOME/.ground-station/claims-satwx.json $HOME/.ground-station/installed-satwx $HOME/.ground-station/satwx-passes.json $HOME/.ground-station/satwx-live.json"
 # software and folders the sibling projects also use: only removed when none is on this machine
-SHARED_PATHS="$HOME/.config/composer $HOME/.config/gmic $HOME/.config/matplotlib $HOME/.predict /usr/local/bin/rtl_* /tmp/rtl-sdr /etc/modprobe.d/rtlsdr.conf"
+SHARED_PATHS="$HOME/.config/composer $HOME/.config/gmic $HOME/.config/matplotlib $HOME/.predict /usr/local/bin/rtl_* /usr/local/bin/station-update /tmp/rtl-sdr /etc/modprobe.d/rtlsdr.conf"
 DOWNLINK=false; SIBLING=""
 [ -f "$HOME/.raspberry-aerolink.conf" ] && SIBLING="Raspberry-AeroLink"      # uses nginx, PHP and the driver
 [ -f "$HOME/.raspberry-downlink.conf" ] && { DOWNLINK=true; SIBLING="Raspberry-Downlink"; }

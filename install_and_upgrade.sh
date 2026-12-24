@@ -102,12 +102,14 @@ if [ -n "$changed" ]; then
   warn "Undo with: git checkout -- <file>"
 fi
 
-# don't restart services or swap libraries in the middle of a pass
-if pgrep -f "satdump live" >/dev/null; then
+# don't restart services or swap libraries in the middle of a pass: ours, or Raspberry-Downlink's on
+# the same computer (the RTL-SDR driver is shared)
+recording() { pgrep -f "satdump live|^(/usr)?/bin/bash [^ ]*/receive_(sat|meteor)\.sh " >/dev/null; }
+if recording; then
   warn "A pass is being recorded right now."
   if ask "Wait for it to finish before installing?"; then
     echo -n "   waiting"
-    while pgrep -f "satdump live" >/dev/null; do echo -n "."; sleep 15; done
+    while recording; do echo -n "."; sleep 15; done
     echo " done"
   else
     die "Stopped - run the install again after the pass"
@@ -240,6 +242,9 @@ if [ "${REPAIRED:-0}" -eq 1 ]; then ( setsid nohup nice -n 19 ./scripts/daily_ma
 [ -s "$(dirname "$DB_FILE" 2>/dev/null)/geoip.sqlite" ] || [ ! -f "$HOME/.raspberry-satwx.conf" ] ||
   ( setsid nohup nice -n 19 ./scripts/geoip_update.sh >/dev/null 2>&1 </dev/null & )
 
+# one command updates every project on this computer; it also notes that this version is installed
+scripts/tools/station_update.sh --installed satwx || warn "The station-update command could not be put in /usr/local/bin"
+
 # ---- summary ------------------------------------------------------------------------
 svc() { systemctl is-active --quiet "$1" && echo "${GREEN}$1${RESET}" || echo "${RED}$1 (stopped)${RESET}"; }
 next=$(sqlite3 "$DB_FILE" "SELECT sat_name || ' at ' || strftime('%d/%m %H:%M', pass_start, 'unixepoch', 'localtime')
@@ -287,6 +292,7 @@ timed=ntpsec
 for t in chrony openntpd; do systemctl list-unit-files --no-legend "$t.service" 2>/dev/null | grep -q . && timed=$t && break; done
 echo "   Services  : $(svc nginx) $(svc "${php_fpm:-php-fpm}") $(svc atd) $(svc $timed)${sdrplay_svc}"
 echo "   Log       : $LOG"
+echo "   Update    : ${BOLD}station-update${RESET}  ${DIM}(every Raspberry project on this ${MACHINE})${RESET}"
 
 if [ "$install_type" == 'install' ]; then
   echo ""

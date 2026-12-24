@@ -301,6 +301,17 @@ split), with its Meteor and dish captures moved over. See [two projects](docs/tw
 
 ## Update
 
+One command updates every Raspberry project on the computer (Raspberry-Downlink, Raspberry-SatWX,
+Raspberry-AeroLink):
+
+```bash
+station-update
+```
+
+It installs only what is new, waits for a pass that is being recorded and never reboots;
+`station-update --check` only says what is new. The command comes with this version: to get it, update
+once with
+
 ```bash
 cd ~/raspberry-satwx && git pull && ./install_and_upgrade.sh
 ```

@@ -2,6 +2,18 @@
 
 All notable changes to Raspberry-SatWX. Releases are `## Raspberry-SatWX vX (date)`.
 
+## Raspberry-SatWX v1.9.0 (2026-12-24)
+
+### Added
+- **One command updates every project:** `station-update` finds Raspberry-Downlink, Raspberry-SatWX
+  and Raspberry-AeroLink on the computer and installs those with something new. `--check` only
+  looks. Each install puts the command in `/usr/local/bin`; it never reboots.
+
+### Fixed
+- **An update also waits for Raspberry-Downlink's recordings**, not only for a Meteor pass.
+- **The hand-over before a Meteor pass also ends Raspberry-AeroLink's second decoder** (acarsdec),
+  should it ever hold the RTL-SDR.
+
 ## Raspberry-SatWX v1.8.2 (2026-12-23)
 
 ### Changed
