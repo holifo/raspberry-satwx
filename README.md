@@ -92,6 +92,23 @@ elevation), a sky track and an elevation/azimuth graph.
 ## What is new
 
 <details open>
+<summary><b>1.15: the dish through rtl_tcp</b></summary>
+
+- The geostationary dish can use an RTL-SDR on another computer, through an `rtl_tcp` server of its own
+  ([how](docs/geostationary.md#an-rtl-sdr-at-the-dish-rtl_tcp)).
+- When that server or the network stops, the station says so and connects again by itself.
+
+</details>
+
+<details>
+<summary><b>1.14: the rotator follows both passes</b></summary>
+
+- Two passes in a row that share less than a minute both get the antenna rotator: it follows the first
+  to its end, then turns to the second. Longer overlaps still go to the higher pass.
+
+</details>
+
+<details>
 <summary><b>1.13: choose who turns the antenna</b></summary>
 
 - Pick which satellites use the antenna rotator; the others record without turning it.
