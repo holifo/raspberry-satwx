@@ -90,7 +90,8 @@ getent hosts deb.debian.org >/dev/null || die "No internet/DNS - apt and the orb
 ok "Internet: OK"
 
 # sudo once now, so the steps below don't stop half-way for a password
-sudo -v || die "This script needs sudo rights"
+. scripts/tools/sudo_password.sh
+sudo_start || die "This script needs sudo rights"
 # (9>&-: the loop must not hold the install lock after the install ends)
 ( while kill -0 $$ 2>/dev/null; do sudo -n true; sleep 50; done ) >/dev/null 2>&1 9>&- &
 
@@ -172,7 +173,7 @@ echo "   ${DIM}a few minutes on an upgrade, much longer on a first install${RESE
 # something under it, and details only when a task fails
 ANSIBLE_STDOUT_CALLBACK=compact ANSIBLE_CALLBACK_PLUGINS="$REPO/ansible/callback_plugins" \
 ANSIBLE_PYTHON_INTERPRETER=auto_silent ANSIBLE_DEPRECATION_WARNINGS=false ANSIBLE_LOCALHOST_WARNING=false \
-ansible-playbook -i ansible/hosts --extra-vars "@config/.settings.merged.yml" ansible/site.yml \
+sudo_run ansible-playbook -i ansible/hosts --extra-vars "@config/.settings.merged.yml" ansible/site.yml \
   -e "target_user=$USER system_architecture=$arch" \
   || die "Ansible failed - see the task marked ✗ above"
 ok "Ansible complete"

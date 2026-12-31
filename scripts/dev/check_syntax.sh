@@ -46,6 +46,7 @@ if php -m 2>/dev/null | grep -q '^sqlite3$'; then php scripts/dev/test_security.
 scripts/dev/test_uninstall.sh || fail "scripts/dev/test_uninstall.sh"
 python3 scripts/dev/test_machine.py || fail "scripts/dev/test_machine.py"
 scripts/dev/test_station_update.sh || fail "station-update"
+scripts/dev/test_sudo_password.sh || fail "scripts/dev/test_sudo_password.sh"
 python3 scripts/dev/test_rotator.py || fail "scripts/dev/test_rotator.py"
 scripts/dev/lint_js.sh || fail "undefined names in scripts"
 [ $bad -eq 0 ] && echo "All syntax checks passed"

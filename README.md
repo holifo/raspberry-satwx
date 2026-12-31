@@ -94,6 +94,7 @@ elevation), a sky track and an elevation/azimuth graph.
 <details open>
 <summary><b>1.15: the dish through rtl_tcp</b></summary>
 
+- The install works where sudo asks for a password, as on a Debian PC (1.15.1).
 - The geostationary dish can use an RTL-SDR on another computer, through an `rtl_tcp` server of its own
   ([how](docs/geostationary.md#an-rtl-sdr-at-the-dish-rtl_tcp)).
 - When that server or the network stops, the station says so and connects again by itself.
