@@ -64,6 +64,12 @@ each other during a pass. Within one project the same rule picks between two sat
 (Raspberry-Downlink can record two). A pass that loses still records, with the antenna wherever
 the winner points it. If the other project's web panel cannot be reached, the station goes ahead.
 
+**Two passes in a row that share less than a minute** both get the rotator, whichever is higher: it
+follows the first to its end, then turns to the second, which loses only its first moments near the
+horizon. Admin > Rotator says *Follows it once … is over*. Between the two projects this needs
+Raspberry-Downlink v1.18.0 and the Raspberry-SatWX version with the same rule; until both have it, the
+higher pass gets the rotator, as before.
+
 Admin > Rotator lists the coming passes of both projects and which ones it will follow, or why not. During
 a pass the Passes page shows a small sky with the pass, the satellite and where the antenna
 points.

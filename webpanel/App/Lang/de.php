@@ -1159,6 +1159,7 @@ return array(
   "rot_peer_none" => "Nicht geteilt: Keine Adresse des anderen Projekts eingestellt (Admin > Einstellungen, Antennenrotor).",
   "rot_coming" => "Kommende Überflüge",
   "rot_use_track" => "Folgt ihm",
+  "rot_use_after" => "Folgt ihm, sobald {sat} vorbei ist",
   "rot_use_clash" => "Nein: {sat} ist höher",
   "rot_use_off" => "Für diesen Satelliten nicht benutzt",
   "rot_none" => "Keine Überflüge in den nächsten 36 Stunden.",

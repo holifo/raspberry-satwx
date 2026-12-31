@@ -1159,6 +1159,7 @@ return array(
   "rot_peer_none" => "Non condiviso: nessun indirizzo dell'altro progetto impostato (Admin > Impostazioni, Rotore d'antenna).",
   "rot_coming" => "Prossimi passaggi",
   "rot_use_track" => "Lo segue",
+  "rot_use_after" => "Lo segue quando finisce {sat}",
   "rot_use_clash" => "No: {sat} è più alto",
   "rot_use_off" => "Non usato per questo satellite",
   "rot_none" => "Nessun passaggio nelle prossime 36 ore.",

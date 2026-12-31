@@ -82,6 +82,7 @@
               <td class="num">{{ p.max_elev|round }}°</td>
               <td>
                 {% if not plan.enable %}–
+                {% elseif p.use == 'track' and p.after is defined %}<span class="rot-use-track">{{ (lang['rot_use_after']|default('Follows it once {sat} is over'))|replace({'{sat}': p.after.sat}) }}</span>
                 {% elseif p.use == 'track' %}<span class="rot-use-track">{{ lang['rot_use_track']|default('Follows it') }}</span>
                 {% elseif p.use == 'off' %}<span class="rot-use-off">{{ lang['rot_use_off']|default('Not used for this satellite') }}</span>
                 {% else %}<span class="rot-use-clash">{{ (lang['rot_use_clash']|default('No: {sat} is higher'))|replace({'{sat}': p.by.sat}) }}</span>{% endif %}

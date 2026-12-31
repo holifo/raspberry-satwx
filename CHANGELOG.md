@@ -2,6 +2,15 @@
 
 All notable changes to Raspberry-SatWX. Releases are `## Raspberry-SatWX vX (date)`.
 
+## Raspberry-SatWX v1.14.0 (2026-12-31)
+
+### Changed
+- **The antenna rotator follows both passes when they overlap only briefly.** Two passes in a row that
+  share less than a minute no longer compete: the rotator follows the first to its end, then turns to
+  the second. Longer overlaps still go to the higher pass. Admin > Rotator says *Follows it once … is
+  over*. When the rotator is shared with Raspberry-Downlink, this needs its v1.18.0; with an older one
+  the higher pass gets the rotator, as before.
+
 ## Raspberry-SatWX v1.13.0 (2026-12-24)
 
 ### Added

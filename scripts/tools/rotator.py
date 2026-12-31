@@ -21,6 +21,9 @@ reads the other project's list (ROTATOR_PEER, its web panel's address) and its o
 follows the pass only if it beats every pass it overlaps (from LEAD s before the start to the
 end): the higher maximum elevation wins, then the earlier start, then the project's name, then
 the satellite's. Both stations reach the same answer on their own, so they never fight over it.
+Two passes one after the other that share less than HANDOVER s don't compete: the rotator follows
+the first to its end, then turns to the second (with the other project only when its plan says
+"handover": true, i.e. it knows this rule too).
 
 Settings (from the project's conf, through scripts/rotator.sh): ROTATOR_ENABLE, ROTATOR_HOST,
 ROTATOR_PORT, ROTATOR_AZ_MIN, ROTATOR_AZ_MAX, ROTATOR_EL_MAX, ROTATOR_AZ_OFFSET, ROTATOR_PARK,
@@ -44,6 +47,7 @@ STEP = 1.0           # s between target updates while following a pass
 POLL = 2.0           # s between position reads (and status file writes)
 SAMPLE = 5           # s between precomputed track points
 SETTLE = 30          # s after the end that a pass still holds the rotator
+HANDOVER = 60        # s two passes in a row may share and still both get the rotator
 PARK_GAP = 300       # no parking when this project's next pass starts within this many s
 TRACK_POINTS = 10    # s between the track points written for the web panel
 SHIFT = float(os.environ.get('ROTATOR_TEST_SHIFT', '0') or 0)   # tests only: replay a past pass
@@ -304,7 +308,7 @@ def own_passes(cfg, since, until, every=False):
   except sqlite3.Error:
     return []
   return [{'project': cfg.project, 'sat': r[0], 'start': int(r[1]), 'end': int(r[2]),
-           'max_elev': float(r[3] or 0), 'lead': cfg.lead} for r in rows if every or uses(cfg, r[0])]
+           'max_elev': float(r[3] or 0), 'lead': cfg.lead, 'handover': True} for r in rows if every or uses(cfg, r[0])]
 
 
 def peer_plan(cfg, timeout=6):
@@ -330,7 +334,7 @@ def peer_plan(cfg, timeout=6):
     try:
       out.append({'project': proj, 'sat': str(p['sat']), 'start': int(p['start']),
                   'end': int(p['end']), 'max_elev': float(p.get('max_elev') or 0),
-                  'lead': int(p.get('lead', 60))})
+                  'lead': int(p.get('lead', 60)), 'handover': data.get('handover') is True})
     except (KeyError, TypeError, ValueError):
       continue
   return out, ''
@@ -346,6 +350,13 @@ def overlaps(a, b):
   return a0 < b1 and b0 < a1
 
 
+def hands_over(a, b):
+  '''Does b follow a so closely that they touch, but share less than HANDOVER s? Then both get
+  the rotator: a to its end, b from there.'''
+  return bool(a.get('handover') and b.get('handover') and overlaps(a, b) and
+              a['start'] < b['start'] and a['end'] < b['end'] and a['end'] - b['start'] < HANDOVER)
+
+
 def rank(p):
   '''Bigger wins: higher pass, then earlier start, then project name, then satellite.'''
   return (round(p['max_elev'], 1), -p['start'], p['project'] == 'downlink', p['sat'])
@@ -358,20 +369,30 @@ def same(a, b):
 def winner(p, others):
   '''None if p gets the rotator, else the pass it loses to.'''
   for o in others:
-    if same(o, p) or not overlaps(p, o):
+    if same(o, p) or not overlaps(p, o) or hands_over(o, p) or hands_over(p, o):
       continue
     if rank(o) > rank(p):
       return o
   return None
 
 
+def before(p, others):
+  '''The pass that has the rotator until p can take it over (the last to end), or None.'''
+  held = [o for o in others if not same(o, p) and hands_over(o, p) and winner(o, others) is None]
+  return max(held, key=lambda o: o['end']) if held else None
+
+
 def decide(passes):
-  '''Every pass with its "use": "track", or "clash" with the pass that wins.'''
+  '''Every pass with its "use": "track" (with "after", the pass it takes over from, if any), or
+  "clash" with the pass that wins.'''
   out = []
   for p in passes:
     w = winner(p, passes)
     q = dict(p)
     q['use'] = 'track' if w is None else 'clash'
+    first = before(p, passes) if w is None else None
+    if first is not None:
+      q['after'] = {'project': first['project'], 'sat': first['sat'], 'end': first['end']}
     if w is not None:
       q['by'] = {'project': w['project'], 'sat': w['sat'], 'start': w['start'], 'max_elev': w['max_elev']}
     out.append(q)
@@ -550,6 +571,16 @@ def cmd_track(cfg, tle_file, sat, start, end):
         % (sat, who, lost_to['sat'], lost_to['max_elev'], me['max_elev']), 'INFO')
     write_status(cfg, dict(base, state='clash', by=lost_to))
     return 0
+  first = before(me, own + peer)
+  if first is not None and first['end'] + 2 > now():
+    # the pass before still has the rotator (and the status file): wait for its end
+    log('%s: the rotator follows %s to its end at %s first' % (sat, first['sat'],
+        time.strftime('%H:%M:%S', time.localtime(first['end']))), 'INFO')
+    while now() < first['end'] + 2:
+      time.sleep(min(1.0, max(0.05, first['end'] + 2 - now())))
+    if not any(same(p, me) for p in own_passes(cfg, start - 3600, end + 3600)):
+      log('%s at %d is no longer scheduled: not following it' % (sat, start), 'INFO')
+      return 0
   body = sat_body(tle_file, sat)
   if body is None:
     log('no orbit for %s in %s' % (sat, tle_file), 'WARN')
@@ -620,7 +651,7 @@ def cmd_track(cfg, tle_file, sat, start, end):
   if not sleep_until(start - cfg.lead, cfg, start):
     write_status(cfg, dict(base, state='stopped'))
     return 0
-  first = (moves[0][1], moves[0][2])
+  first = at(moves, now())                     # the rise point, or where it is by now (taken over late)
   send(first, force=True)
   while now() < start and not done['flag']:
     if stopped(cfg, start):
@@ -641,7 +672,10 @@ def cmd_track(cfg, tle_file, sat, start, end):
     time.sleep(STEP)
 
   # afterwards: park, unless this project's next pass for the rotator comes soon
-  soon = [p for p in own_passes(cfg, end, end + PARK_GAP) if p['start'] > end + 1]
+  # or another pass takes over right now (parking would work against its tracker)
+  own = own_passes(cfg, start - 3600, end + 3600)
+  soon = [p for p in own if end + 1 < p['start'] <= end + PARK_GAP]
+  soon += [p for p in own + peer if hands_over(me, p) and winner(p, own + peer) is None]
   if cfg.park_after and not soon:
     raz, rel = to_rotator(cfg, *cfg.park)
     send((raz, rel), force=True)

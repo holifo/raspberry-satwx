@@ -308,7 +308,7 @@ it turns to the rise point a minute before, follows the satellite and parks afte
 Rotator** shows where it points, moves it by hand (click the sky, then **Point**; **Park**; **Stop**)
 and lists the coming passes it will follow; the Passes page shows a small sky while it follows one.
 One rotator can be shared with Raspberry-Downlink, on this computer or another: when passes overlap, the
-higher one gets it, and you can choose which satellites use it at all. Settings in Admin > Settings, *Antenna rotator*; the whole story, and the
+higher one gets it (both do when they share less than a minute), and you can choose which satellites use it at all. Settings in Admin > Settings, *Antenna rotator*; the whole story, and the
 commands, in [rotator.md](rotator.md).
 
 ## Backups, alerts and a full disk

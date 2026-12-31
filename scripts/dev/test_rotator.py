@@ -103,6 +103,26 @@ def test_rule():
     check(w1 != w2, 'exactly one of %s / %s gets it' % (one['sat'], two['sat']))
 
 
+def test_handover():
+  '''Passes in a row that share less than a minute both get the rotator (public discussion #15).'''
+  def q(*a, **k):
+    return dict(p(*a, **k), handover=True)
+  a, b = q('downlink', 'UMKA-1', 1000, 600, 30), q('downlink', 'MONITOR-4', 1590, 600, 60)
+  for order in ([a, b], [b, a]):
+    d = {x['sat']: x for x in rotator.decide(order)}
+    check(d['UMKA-1']['use'] == 'track' and d['MONITOR-4']['use'] == 'track', '10 s shared: both are followed')
+    check('after' not in d['UMKA-1'] and d['MONITOR-4']['after']['sat'] == 'UMKA-1', 'the second takes over from the first')
+  check(rotator.before(q('downlink', 'MONITOR-4', 1620, 600, 60), [a])['end'] == 1600, 'a gap shorter than the lead: the first keeps it to its end')
+  check([x['use'] for x in rotator.decide([a, q('downlink', 'MONITOR-4', 1541, 600, 60)])] == ['track', 'track'], '59 s shared: both')
+  check([x['use'] for x in rotator.decide([a, q('downlink', 'MONITOR-4', 1540, 600, 60)])] == ['clash', 'track'], '60 s shared: the higher one')
+  check([x['use'] for x in rotator.decide([a, q('downlink', 'MONITOR-4', 1560, 30, 60)])] == ['clash', 'track'], 'one inside the other: the higher one')
+  old = p('satwx', 'METEOR-M2 3', 1590, 600, 60)                   # a peer that doesn't know the rule
+  check([x['use'] for x in rotator.decide([a, old])] == ['clash', 'track'], 'a peer without the rule: the higher one, as it thinks')
+  c = q('satwx', 'METEOR-M2 4', 900, 400, 80)                      # beats a, so b has nobody to wait for
+  d = {x['sat']: x for x in rotator.decide([a, b, c])}
+  check(d['UMKA-1']['use'] == 'clash' and 'after' not in d['MONITOR-4'], 'no waiting for a pass that lost')
+
+
 def test_sats():
   '''ROTATOR_SATS: only the satellites on the list use the rotator (public issue #13).'''
   every, some = cfg(), cfg(sats=rotator.sat_list('meteor-m2-3, SO-50'))
@@ -237,6 +257,32 @@ def test_live():
     check(st.get('state') == 'parked' and st.get('track'), 'parked afterwards, with the track for the panel')
     check(st.get('mode') in ('normal', 'jump', 'flip'), 'the mode is recorded (%s)' % st.get('mode'))
 
+    # two passes in a row that share 6 s: one tracker each, the second takes over, parks at the end
+    s2, sat2 = rise + 14, 'METEOR-M2 9'
+    with open(tle_path) as f:
+      both = f.read()
+    tle2 = os.path.join(tmp, 'two.tle')
+    with open(tle2, 'w') as f:
+      f.write(both + both.replace('METEOR-M2 3', sat2))
+    make_db(c.db + '3', [('METEOR-M2 3', rise, rise + 20, 30), (sat2, s2, s2 + 20, 60)])
+    env3 = dict(env, DB_FILE=c.db + '3', ROTATOR_PEER='', ROTATOR_TEST_SHIFT=str(rise - 2 - time.time()))
+    procs = [subprocess.Popen([sys.executable, os.path.join(ROOT, 'scripts', 'tools', 'rotator.py'), 'track', tle2, n,
+                               str(s), str(s + 20)], env=env3, stderr=subprocess.PIPE, text=True)
+             for n, s in (('METEOR-M2 3', rise), (sat2, s2))]
+    seq, t0 = [], time.time()
+    while any(x.poll() is None for x in procs) and time.time() - t0 < 90:
+      st = rotator.read_status(c)
+      if st.get('start') in (rise, s2) and (not seq or seq[-1] != (st['sat'], st['state'])):
+        seq.append((st['sat'], st['state']))
+      time.sleep(0.2)
+    errs = [x.stderr.read() for x in procs]
+    names = [s[0] for s in seq]
+    check(('METEOR-M2 3', 'tracking') in seq and (sat2, 'tracking') in seq, 'both passes were followed (%s)' % seq)
+    check(names == sorted(names), 'one after the other, never mixed (%s)' % seq)
+    check('parking' not in errs[0] and 'parking' in errs[1], 'parked only after the second')
+    st = rotator.read_status(c)
+    check((st.get('sat'), st.get('state')) == (sat2, 'parked'), 'parked at the end (%s)' % st.get('state'))
+
     # the same pass when the peer's is higher: no tracking at all
     Peer.plan['passes'][0]['max_elev'] = top + 5
     env['ROTATOR_TEST_SHIFT'] = str(rise - 2 - time.time())
@@ -266,6 +312,7 @@ if __name__ == '__main__':
     f.write(TLE)
   test_geometry()
   test_rule()
+  test_handover()
   test_sats()
   test_live()
   shutil.rmtree(tmpd, ignore_errors=True)

@@ -1159,6 +1159,7 @@ return array(
   "rot_peer_none" => "Non partagé : aucune adresse de l'autre projet n'est définie (Admin > Réglages, Rotor d'antenne).",
   "rot_coming" => "Prochains passages",
   "rot_use_track" => "Le suit",
+  "rot_use_after" => "Le suit dès que {sat} est terminé",
   "rot_use_clash" => "Non : {sat} est plus haut",
   "rot_use_off" => "Pas utilisé pour ce satellite",
   "rot_none" => "Aucun passage dans les 36 prochaines heures.",

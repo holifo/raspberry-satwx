@@ -19,7 +19,7 @@ class RotatorController extends \Lib\Controller {
 
   public function planAction($args) {
     $out = array('project' => self::PROJECT, 'rotator' => (bool) Config::ROTATOR_ON,
-                 'lead' => (int) Config::ROTATOR_LEAD, 'time' => time(), 'passes' => array());
+                 'lead' => (int) Config::ROTATOR_LEAD, 'handover' => true, 'time' => time(), 'passes' => array());
     if (Config::ROTATOR_ON) {
       $sql = 'SELECT sat_name, pass_start, pass_end, max_elev FROM predict_passes
               WHERE is_active = 1 AND pass_end >= :from AND pass_start <= :to'
