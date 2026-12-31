@@ -16,7 +16,8 @@ are finished. One satellite at a time (setting geo_sat).
                                         ok (false: this receiver can't take that mode) and why
   geo_sats.py json LAT LON ALT          JSON for the web panel (every satellite, with az/el)
 
-RECEIVER is receiver_type's spelling (rtlsdr, airspy_mini, airspy_r2, hackrf, sdrplay, mirisdr).
+RECEIVER is receiver_type's spelling (rtlsdr, airspy_mini, airspy_r2, hackrf, sdrplay, mirisdr,
+rtltcp = an RTL-SDR on another computer).
 The positions were checked on 07/12/2026 (WMO OSCAR, NOAA, KMA, CMA, Roshydromet news and
 RTL-SDR.com); update POS and NOTE when a satellite moves.
 """
@@ -62,7 +63,7 @@ SATS = {
 # above about 2.4 MS/s)
 RATES = {
     'rtlsdr': [1.024e6, 2.048e6, 2.4e6],
-    'rtltcp': [1.024e6, 2.048e6],
+    'rtltcp': [1.024e6, 2.048e6, 2.4e6],
     'airspy_mini': [3e6, 6e6],
     'airspy_r2': [2.5e6, 10e6],
     'hackrf': [2e6, 4e6, 8e6, 10e6],

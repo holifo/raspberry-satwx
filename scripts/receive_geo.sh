@@ -11,7 +11,8 @@
 # minutes) turns the finished pictures into captures.
 #
 # The dish needs a receiver of its own: an RTL-SDR the Meteors and Raspberry-Downlink don't use (geo_sdr_device,
-# empty = the first free one), or another kind of SDR (geo_receiver). SatDump's own messages go to
+# empty = the first free one), another kind of SDR (geo_receiver), or an RTL-SDR on another computer
+# through rtl_tcp (geo_rtltcp_address). SatDump's own messages go to
 # tmp/geo/satdump.log (kept under 20 MB); the station log gets the starts, stops and problems.
 
 CONF="$HOME/.raspberry-satwx.conf"
@@ -49,7 +50,7 @@ EOF
 }
 
 sig() { stat -c %Y "$CONF" 2>/dev/null; }
-settings_key() { echo "${GEO_SAT^^}|$GEO_MODE|$GEO_RECEIVER|$GEO_SDR_DEVICE|$GEO_GAIN|$GEO_BIAS_TEE|${SDR_GAINS:-}"; }
+settings_key() { echo "${GEO_SAT^^}|$GEO_MODE|$GEO_RECEIVER|${GEO_RTLTCP_ADDRESS:-}|${RECEIVER_TYPE:-}|${RTLTCP_ADDRESS:-}|$GEO_SDR_DEVICE|$GEO_GAIN|$GEO_BIAS_TEE|${SDR_GAINS:-}"; }
 last_problem=""
 problem() {          # once per new problem in the station log, every time in geo.json
   status error "$1"
@@ -85,6 +86,7 @@ print(int(bool(p.get("ok"))), p.get("pipeline", "-"), p.get("mhz", 0), int(p.get
 
   # the receiver: never the Meteors' or Raspberry-Downlink's RTL-SDR
   id_args=()
+  tcp_port=""
   gain=${GEO_GAIN:-40}
   case "$source" in
     rtlsdr)
@@ -101,6 +103,20 @@ print(int(bool(p.get("ok"))), p.get("pipeline", "-"), p.get("mhz", 0), int(p.get
       sg=$(sdr_gain "$idx")                  # sdr_gains (v2.23.0): this dongle's, or geo=
       [ -n "$sg" ] && gain=$sg
       gain_args=(--gain "$gain") ;;
+    rtltcp)                               # an RTL-SDR on another computer
+      read -r tcp_host tcp_port state < <(geo_tcp)
+      if [ "$state" == "none" ]; then
+        problem "no address for the dish's rtl_tcp server (geo_rtltcp_address)"
+        sleep 60 & wait $!; continue
+      fi
+      if [ "$state" == "taken" ]; then
+        problem "geo_rtltcp_address is the Meteors' rtl_tcp server, which serves one at a time: the dish needs its own"
+        sleep 60 & wait $!; continue
+      fi
+      id_args=(--ip_address "$tcp_host" --port "$tcp_port")
+      sg=$(sdr_gain geo)                     # sdr_gains: lrit=
+      [ -n "$sg" ] && gain=$sg
+      gain_args=(--gain "$(awk -v g="$gain" 'BEGIN { g = int(g + 0.5); if (g < 0) g = 0; if (g > 49) g = 49; print g }')") ;;
     airspy)
       [ -n "${GEO_SDR_DEVICE:-}" ] && id_args=(--source_id "$GEO_SDR_DEVICE")
       gain_args=(--general_gain "$(awk -v g="$gain" 'BEGIN { g = int(g + 0.5); if (g > 21) g = 21; if (g < 0) g = 0; print g }')") ;;
@@ -136,7 +152,9 @@ print(int(bool(p.get("ok"))), p.get("pipeline", "-"), p.get("mhz", 0), int(p.get
     "${id_args[@]}" "${gain_args[@]}" "${bias[@]}" --http_server "127.0.0.1:$PORT" >> "$SD_LOG" 2>&1 &
   sd_pid=$!
 
-  # while SatDump runs: the signal every 30 s, a restart when the settings change
+  # while SatDump runs: the signal every 30 s, a restart when the settings change. SatDump 1.2.3 waits
+  # for ever when its rtl_tcp server goes away: no new samples in 30 s = start again
+  got=""
   while kill -0 "$sd_pid" 2>/dev/null; do
     python3 "$TOOLS/geo_collect.py" status "$PORT" "$STATUS" state=receiving "sat=$GEO_SAT" "mode=$mode" \
       "mhz=$mhz" "rate=$rate" "lon=$sat_lon" "receiver=$source" "start=$started" "az=${az:-}" "el=${el:-}" "gain=$gain" 2>/dev/null
@@ -152,6 +170,16 @@ print(int(bool(p.get("ok"))), p.get("pipeline", "-"), p.get("mhz", 0), int(p.get
         break
       fi
     fi
+    if [ -n "$tcp_port" ]; then
+      now_got=$(tcp_bytes "$sd_pid" "$tcp_port")
+      if [ -n "$got" ] && [ "$now_got" == "$got" -o -z "$now_got" ]; then
+        problem "no more samples from the rtl_tcp server at $tcp_host:$tcp_port: connecting again"
+        stop_satdump
+        sleep 15 & wait $!
+        break
+      fi
+      got=$now_got
+    fi
     sleep 30 & wait $!
   done
   if [ -n "$sd_pid" ]; then
@@ -159,7 +187,11 @@ print(int(bool(p.get("ok"))), p.get("pipeline", "-"), p.get("mhz", 0), int(p.get
     code=$?
     sd_pid=""
     ran=$(( $(date +%s) - started ))
-    problem "SatDump stopped after ${ran} s (exit $code; see tmp/geo/satdump.log)"
+    if [ -n "$tcp_port" ] && tail -n 20 "$SD_LOG" | grep -q "Could not connect to RTL-TCP"; then
+      problem "no answer from the rtl_tcp server at $tcp_host:$tcp_port (is rtl_tcp running there?)"
+    else
+      problem "SatDump stopped after ${ran} s (exit $code; see tmp/geo/satdump.log)"
+    fi
     # a receiver that isn't there stops it at once: wait longer before the next try
     if [ $ran -lt 60 ]; then sleep 120 & wait $!; else sleep 15 & wait $!; fi
   fi

@@ -2,6 +2,18 @@
 
 All notable changes to Raspberry-SatWX. Releases are `## Raspberry-SatWX vX (date)`.
 
+## Raspberry-SatWX v1.15.0 (2026-12-31)
+
+### Added
+- **The geostationary dish can use an RTL-SDR on another computer, through `rtl_tcp`** (issue #2), as the
+  Meteors already could: *Receiver* and *rtl_tcp server* in Admin > Settings, Geostationary dish
+  (`geo_receiver: rtltcp`, `geo_rtltcp_address`). LRIT and HRIT, except GK-2A's HRIT. It needs a server
+  of its own, not the Meteors'. When the server or the network stops, the station says so and connects
+  again by itself ([how](docs/geostationary.md#an-rtl-sdr-at-the-dish-rtl_tcp)).
+
+### Changed
+- Admin > Settings greys out a setting also when the one it depends on is itself switched off.
+
 ## Raspberry-SatWX v1.14.0 (2026-12-31)
 
 ### Changed

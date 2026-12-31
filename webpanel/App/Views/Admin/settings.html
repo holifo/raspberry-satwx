@@ -188,6 +188,9 @@
             var want = r.dataset.whenValues;
             on = want ? want.split('|').indexOf(v) >= 0 : !(v === '' || v === 'false' || v === '0' || v === 'off');
           }
+          var up = document.getElementById('f-' + r.dataset.when);      // that one may be off itself
+          up = up && up.closest('.set-row');
+          if (up && up.classList.contains('is-off')) on = false;
           r.classList.toggle('is-off', !on);
         });
       }

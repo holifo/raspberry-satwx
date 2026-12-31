@@ -72,6 +72,7 @@ SPACE_WEATHER={{ 'true' if space_weather|default(false) else 'false' }}
 GEO_SAT={{ geo_sat|default('')|string|upper|quote }}
 GEO_MODE={{ geo_mode|default('lrit')|quote }}
 GEO_RECEIVER={{ geo_receiver|default('rtlsdr')|quote }}
+GEO_RTLTCP_ADDRESS={{ geo_rtltcp_address|default('')|string|quote }}
 GEO_SDR_DEVICE={{ geo_sdr_device|default('')|string|quote }}
 GEO_GAIN={{ geo_gain|default(40) }}
 GEO_BIAS_TEE={{ 'true' if geo_bias_tee|default(false) else 'false' }}

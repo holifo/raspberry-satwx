@@ -43,7 +43,8 @@ Positions change now and then (a satellite is moved or retired). The list is in
 - **An LNA at the dish**, for 1.7 GHz (a "GOES" LNA with a filter is best). Power it through the
   cable with the receiver's bias tee (`geo_bias_tee: true`) or its own supply.
 - **A receiver of its own**: an RTL-SDR (Blog V3/V4 or similar) other than the Meteors' and
-  Raspberry-Downlink's on the same Pi, or an Airspy, HackRF, SDRplay or MiriSDR. An RTL-SDR takes every LRIT and GOES, Elektro
+  Raspberry-Downlink's on the same Pi, an Airspy, HackRF, SDRplay or MiriSDR, or an RTL-SDR on
+  [another computer](#an-rtl-sdr-at-the-dish-rtl_tcp). An RTL-SDR takes every LRIT and GOES, Elektro
   and FY-4A HRIT; GK-2A HRIT needs 6 MS/s (Airspy Mini, R2, HackRF, SDRplay).
 
 ## Setting it up
@@ -60,7 +61,8 @@ or Admin > Settings > Geostationary dish. The settings (`config/settings.yml`):
 |---|---|
 | `geo_sat` | the satellite (empty = off) |
 | `geo_mode` | `lrit` or `hrit` (a satellite with one broadcast uses that) |
-| `geo_receiver` | `rtlsdr`, `airspy_mini`, `airspy_r2`, `hackrf`, `sdrplay` or `mirisdr` |
+| `geo_receiver` | `rtlsdr`, `airspy_mini`, `airspy_r2`, `hackrf`, `sdrplay`, `mirisdr` or `rtltcp` (an RTL-SDR on another computer) |
+| `geo_rtltcp_address` | with `rtltcp`: its `rtl_tcp` server, `host:port` (port 1234 when left out) |
 | `geo_sdr_device` | which RTL-SDR: its serial, part of it or of the model name, or its index; empty = the first one the Meteors (and Raspberry-Downlink on the same Pi) don't use. One of theirs is refused. |
 | `geo_gain` | dB (RTL-SDR 0-49) |
 | `geo_bias_tee` | power the LNA through the cable |
@@ -71,6 +73,34 @@ Aim the dish with a compass (remember magnetic declination) and the elevation fr
 `scripts/geo.sh`, then turn it slowly while watching the signal: `scripts/geo.sh` prints SatDump's
 SNR and whether the decoder is locked, and so does the line at the top of the Passes,
 Captures and Satellites pages (updated every 30 s). A few dB of SNR with the decoder locked is enough.
+
+## An RTL-SDR at the dish (rtl_tcp)
+
+The dish's RTL-SDR can be plugged into another computer, for example a small one next to the dish, so
+the station needs no long coaxial cable. On that computer:
+
+```bash
+rtl_tcp -a 0.0.0.0 -p 1234          # serves its RTL-SDR to the network
+```
+
+and on the station, in Admin > Settings > Geostationary dish, *Receiver* `rtl_tcp` and *rtl_tcp server*
+its address, or:
+
+```bash
+python3 scripts/tools/settings.py set geo_receiver rtltcp
+python3 scripts/tools/settings.py set geo_rtltcp_address 192.168.1.50:1234
+./install_and_upgrade.sh
+```
+
+- **It must not be the Meteors' server.** `rtl_tcp` serves one client at a time and the dish never lets
+  go, so the same address in `rtltcp_address` is refused. Two dongles on one computer need two
+  servers: `rtl_tcp -d 0 -p 1234` and `rtl_tcp -d 1 -p 1235`.
+- **The network** carries 2 MB/s for LRIT (1.024 MS/s) and up to 5 MB/s for HRIT (2.4 MS/s), all day:
+  use a cable if you can. GK-2A's HRIT is too wide for an RTL-SDR.
+- **The bias tee** (`geo_bias_tee`) needs an `rtl_tcp` that knows it: the RTL-SDR Blog version does.
+- **`rtl_tcp` has no password.** Keep its port on your own network.
+- When the server stops or the network drops, the station notices within about a minute and keeps
+  trying until it is back; the Home tab and `scripts/geo.sh` say so.
 
 ## How it works
 

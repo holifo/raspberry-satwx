@@ -442,6 +442,26 @@ def test_elevation_advice():
     check(c is None, f'minElevationAdvice: a band with pictures gave {c}')
     check(d is None, f'minElevationAdvice: a minimum above the band gave {d}')
 
+
+def test_geo_tcp():
+    """The dish's rtl_tcp server (common.sh geo_tcp): the default port, and never the Meteors' server."""
+    src = open(os.path.join(ROOT, 'scripts/common.sh')).read()
+    fn = src[src.index('geo_tcp() {'):]
+    fn = fn[:fn.index('\n}\n') + 3]
+    for geo, rx, meteor, want in (
+            ('', 'rtlsdr', '', '- - none'),
+            ('192.168.1.50', 'rtlsdr', '192.168.1.50:1234', '192.168.1.50 1234 ok'),   # unused address: no clash
+            ('dish.lan:1235', 'rtltcp', 'dish.lan', 'dish.lan 1235 ok'),
+            ('Dish.lan', 'rtltcp', 'dish.lan:1234', 'Dish.lan 1234 taken'),
+            ('127.0.0.1:1234', 'rtltcp', '', '127.0.0.1 1234 taken')):
+        out = subprocess.run(['bash', '-c', fn + 'geo_tcp'], capture_output=True, text=True, timeout=10,
+                             env=dict(os.environ, GEO_RTLTCP_ADDRESS=geo, RECEIVER_TYPE=rx, RTLTCP_ADDRESS=meteor)).stdout.strip()
+        check(out == want, f'geo_tcp {geo!r} with the Meteors on {rx} {meteor!r}: {out!r}, not {want!r}')
+    import geo_sats
+    check(geo_sats.plan('ELEKTRO-L5', 'hrit', 'rtltcp')['rate'] == 2.4e6, 'Elektro HRIT through rtl_tcp at 2.4 MS/s')
+    check(not geo_sats.plan('GK-2A', 'hrit', 'rtltcp')['ok'], 'GK-2A HRIT is too wide for rtl_tcp')
+
+
 if __name__ == '__main__':
     n = test_rtlsdr_callers()
     test_meteor_check()
@@ -453,5 +473,6 @@ if __name__ == '__main__':
     test_aerolink_handover()
     test_zipout()
     test_elevation_advice()
+    test_geo_tcp()
     print(f'unit tests: {n} rtlsdr_list.py calls checked, {len(FAILS)} failures')
     sys.exit(1 if FAILS else 0)

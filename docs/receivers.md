@@ -152,6 +152,7 @@ and on the station, the setting `rtltcp_address` (asked by the install, or Admin
 `satdump live … --source rtltcp --ip_address 192.168.1.196 --port 1234` with the gain,
 PPM correction and bias tee settings, like a local RTL-SDR.
 
+- The geostationary dish can use one too, a server of its own: [geostationary](geostationary.md#an-rtl-sdr-at-the-dish-rtl_tcp).
 - `rtl_tcp` serves one client at a time: don't use the same server for anything else during a pass.
 - The network has to carry about 2 MB/s (1.024 MS/s, 8-bit IQ); a wired link or good Wi-Fi works.
 - The Live log's receiver card shows "connected" when the server answers, and the install's

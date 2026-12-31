@@ -130,6 +130,25 @@ geo_sdr() {
   python3 "$SATWX_HOME/scripts/tools/rtlsdr_list.py" geo "${GEO_SDR_DEVICE:-}" "$meteor" \
     "${RECEIVER_TYPE:-rtlsdr}" "$other" "$([ -n "$other" ] && echo true || echo false)" 2>> "${SATWX_LOG:-/dev/null}" || echo "- - none"
 }
+# geo_tcp: the rtl_tcp server of the dish (geo_receiver rtltcp): prints "<host> <port> <ok|none|taken>";
+# taken = the Meteors' server too (rtl_tcp serves one client at a time, and the dish never lets go)
+geo_tcp() {
+  local a="${GEO_RTLTCP_ADDRESS:-}" m="${RTLTCP_ADDRESS:-127.0.0.1:1234}"
+  [ -n "$a" ] || { echo "- - none"; return; }
+  [[ "$a" == *:* ]] || a="$a:1234"
+  [[ "$m" == *:* ]] || m="$m:1234"
+  if [ "${RECEIVER_TYPE:-rtlsdr}" == "rtltcp" ] && [ "${a,,}" == "${m,,}" ]; then
+    echo "${a%:*} ${a##*:} taken"
+  else
+    echo "${a%:*} ${a##*:} ok"
+  fi
+}
+# tcp_bytes PID PORT: the bytes process PID has received from port PORT of another computer (nothing
+# without a connection)
+tcp_bytes() {
+  ss -Htnip "dport = :$2" 2>/dev/null | awk -v pid="pid=$1," '
+    /^[^ \t]/ { mine = index($0, pid) } mine && match($0, /bytes_received:[0-9]+/) { print substr($0, RSTART + 15, RLENGTH - 15); exit }'
+}
 # a geostationary recording (receive_geo.sh): SatDump running one of the xRIT pipelines
 GEO_SATDUMP='(^|/)satdump live (elektro|gk2a|goes|fengyun4)_'
 

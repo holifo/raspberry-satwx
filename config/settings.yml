@@ -126,7 +126,10 @@ keep_recordings: 5
 #             (scripts/geo.sh list shows where each one is in your sky: it must be above 5°)
 #   geo_mode - lrit (a 60 cm-1 m dish, any RTL-SDR) or hrit (a bigger dish, more and sharper
 #              pictures; GK-2A's needs 6 MS/s, not an RTL-SDR); a satellite with one mode uses it
-#   geo_receiver - the dish's SDR: rtlsdr, airspy_mini, airspy_r2, hackrf, sdrplay or mirisdr
+#   geo_receiver - the dish's SDR: rtlsdr, airspy_mini, airspy_r2, hackrf, sdrplay, mirisdr or
+#                  rtltcp (an RTL-SDR on another computer that runs rtl_tcp)
+#   geo_rtltcp_address - with geo_receiver rtltcp: that rtl_tcp server, 'host:port' (port 1234 when
+#                        left out); not the Meteors' (rtltcp_address): rtl_tcp serves one at a time
 #   geo_sdr_device - which one: an RTL-SDR's serial (or part of it, or of the model name, or its
 #                    index); empty = the first RTL-SDR the Meteors and Raspberry-Downlink don't use
 #   geo_gain - dB; geo_bias_tee - power the LNA at the dish through the cable
@@ -135,6 +138,7 @@ keep_recordings: 5
 geo_sat: ""
 geo_mode: lrit
 geo_receiver: rtlsdr
+geo_rtltcp_address: ""
 geo_sdr_device: ""
 geo_gain: 40
 geo_bias_tee: false

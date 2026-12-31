@@ -156,8 +156,13 @@
         "airspy_r2",
         "hackrf",
         "sdrplay",
-        "mirisdr"
+        "mirisdr",
+        "rtltcp"
       ]
+    },
+    "geo_rtltcp_address": {
+      "type": "string",
+      "pattern": "^([A-Za-z0-9_.-]+(:[0-9]{1,5})?)?$"
     },
     "geo_sdr_device": {
       "type": "string",
@@ -627,6 +632,7 @@
     "geo_sat",
     "geo_mode",
     "geo_receiver",
+    "geo_rtltcp_address",
     "geo_sdr_device",
     "geo_gain",
     "geo_bias_tee",

@@ -37,6 +37,14 @@ if p["ok"] and p["why"]: print("  " + p["why"])'
       *) echo "RTL-SDR: none free (connected: $(python3 "$SATWX_HOME/scripts/tools/rtlsdr_list.py" | wc -l))" ;;
     esac
   fi
+  if [ "${GEO_RECEIVER:-}" == "rtltcp" ]; then
+    read -r host port state < <(geo_tcp)
+    case "$state" in
+      ok) echo "rtl_tcp server: $host:$port" ;;
+      taken) echo "rtl_tcp server: $host:$port is the Meteors' - the dish needs its own (geo_rtltcp_address)" ;;
+      *) echo "rtl_tcp server: no address set (geo_rtltcp_address)" ;;
+    esac
+  fi
   echo "Receiver service: $(systemctl is-active sw1-geo 2>/dev/null || echo unknown)"
   [ -f "$STATUS_DIR/geo.json" ] && python3 -c '
 import json, sys, time

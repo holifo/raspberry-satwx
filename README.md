@@ -362,7 +362,7 @@ cd ~ && git clone https://github.com/holifo/raspberry-aerolink && cd raspberry-a
 | Receiver | Meteor LRPT | Geostationary dish | Notes |
 |---|:---:|:---:|---|
 | RTL-SDR (Blog V3/V4 and others) | ✅ | ✅ (LRIT) | The install builds the RTL-SDR Blog drivers; two dongles are told apart by serial |
-| RTL-SDR through `rtl_tcp` | ✅ | ❌ | The dongle on another computer on the network |
+| RTL-SDR through `rtl_tcp` | ✅ | ✅ | The dongle on another computer on the network; the dish needs a server of its own |
 | Airspy Mini, R2, HF+ Discovery | ✅ | ✅ (Mini, R2) | |
 | HackRF One | ✅ | ✅ | |
 | SDRplay RSP | ✅ | ✅ | The install fetches SDRplay's API (you accept its licence) |
