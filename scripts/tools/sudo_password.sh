@@ -30,3 +30,8 @@ sudo_run() {
   rm -rf "$dir"
   return $rc
 }
+
+# sudo_again: after "composer install", which makes sudo forget the password (sudo -K) on every start
+sudo_again() {
+  [ -z "$SUDO_PASSWORD" ] || printf '%s\n' "$SUDO_PASSWORD" | sudo -S -p '' -v 2>/dev/null
+}

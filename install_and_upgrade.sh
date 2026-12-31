@@ -221,6 +221,7 @@ echo "$MACHINE" > "$WEB_HOME"/MACHINE || die "Writing MACHINE failed"           
 cp -f "$SATWX_HOME"/CHANGELOG.md "$WEB_HOME"/CHANGELOG.md || warn "Copying CHANGELOG.md failed"   # About > Changes
 sudo chown -R "$USER":www-data "$WEB_HOME"/ || die "Setting web panel ownership failed"
 composer install -q --no-interaction -d "$WEB_HOME"/ || die "composer install failed"
+sudo_again      # Composer makes sudo forget the password
 if [ "$ENABLE_NON_TLS" = true ]; then
   code=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:${WEBPANEL_PORT}/passes")
   if [ "$code" = "200" ]; then ok "Web panel answers (HTTP 200)"; else warn "Web panel returned HTTP $code - check nginx and PHP"; fi

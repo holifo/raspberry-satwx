@@ -13,8 +13,9 @@ echo "sudo $*" >> "$T/calls"
 [ -e "$T/nopasswd" ] && exit 0
 case " $* " in
   *" -n "*) exit 1 ;;
-  *" -S "*) IFS= read -r p; [ "$p" = "$PW" ] ;;
-  *) exit 1 ;;
+  *" -S "*) IFS= read -r p; [ "$p" = "$PW" ] && touch "$T/ticket" ;;
+  *" -K "*) rm -f "$T/ticket" ;;
+  *) [ -e "$T/ticket" ] ;;
 esac
 X
 cat > "$T/bin/fake-ansible" <<'X'
@@ -28,11 +29,13 @@ chmod +x "$T/bin/"*
 cat > "$T/run.sh" <<'X'
 . scripts/tools/sudo_password.sh
 sudo_start || exit 9
-OTHER=kept sudo_run fake-ansible one "two three"
+OTHER=kept sudo_run fake-ansible one "two three" || exit
+sudo -K; sudo_again      # as Composer does, and what the install does after it
+sudo last-step || exit 7
 X
 export T PW TMPDIR="$T/tmp" PATH="$T/bin:$PATH"
 # go TYPED…: the run in a terminal of its own, with these lines typed; its exit code is the answer
-go() { rm -f "$T"/{calls,got,env,args}; printf '%s\n' "$@" | script -qec "bash $T/run.sh" /dev/null > "$T/out" 2>&1; }
+go() { rm -f "$T"/{calls,got,env,args,ticket}; printf '%s\n' "$@" | script -qec "bash $T/run.sh" /dev/null > "$T/out" 2>&1; }
 
 go "$PW"; rc=$?
 [ $rc -eq 0 ] && [ "$(cat "$T/got" 2>/dev/null)" = "$PW" ] || fail "a password asked for doesn't reach Ansible (exit $rc)"
@@ -56,6 +59,7 @@ rm "$T/nopasswd"
 timeout 10 setsid -w bash "$T/run.sh" < /dev/null > "$T/out" 2>&1; rc=$?
 [ $rc -eq 9 ] || fail "without a terminal it doesn't stop at once (exit $rc)"
 
-grep -q '^sudo_start || die' install_and_upgrade.sh && grep -q '^sudo_run ansible-playbook ' install_and_upgrade.sh || fail "the installer doesn't use it"
+grep -q '^sudo_start || die' install_and_upgrade.sh && grep -q '^sudo_run ansible-playbook ' install_and_upgrade.sh &&
+  grep -A1 '^composer install' install_and_upgrade.sh | grep -q '^sudo_again' || fail "the installer doesn't use it"
 [ $bad -eq 0 ] && echo "sudo password tests: passed"
 exit $bad
