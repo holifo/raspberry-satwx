@@ -133,11 +133,11 @@
     var rowsOfDay = day.querySelectorAll('.pass-row:not(.skipped)'), best = 0, per = {};
     Array.prototype.forEach.call(rowsOfDay, function (r) {
       best = Math.max(best, parseInt(r.dataset.elev, 10) || 0);
-      var c = /sat-(m2[34])\b/.exec(r.className); c = c ? c[1] : 'm23';
+      var c = /sat-(m2[34]|hrpt)\b/.exec(r.className); c = c ? c[1] : 'm23';
       per[c] = (per[c] || 0) + 1;
     });
     var html = rowsOfDay.length + ' ' + tr('passes_lower', 'passes');
-    ['m23', 'm24'].filter(function (c) { return per[c]; }).forEach(function (c) { html += '<span class="sat-dot sat-' + c + '"></span>' + per[c]; });
+    ['m23', 'm24', 'hrpt'].filter(function (c) { return per[c]; }).forEach(function (c) { html += '<span class="sat-dot sat-' + c + '"></span>' + per[c]; });
     if (best) { html += ' · ' + tr('best', 'best') + ' ' + best + '°'; }
     day.querySelector('.day-sum').innerHTML = html;
   });
@@ -175,7 +175,7 @@
     }
     if (!show) { card.hidden = true; return; }
     card.hidden = false;
-    var nc = /sat-(m2[34])\b/.exec(show.el.className);
+    var nc = /sat-(m2[34]|hrpt)\b/.exec(show.el.className);
     card.className = 'next-card sat-' + (nc ? nc[1] : 'm23') + (live ? ' rec' : '');
     el('next-label').textContent = live ? T.recording : T.next;
     el('next-count').textContent = live ? duration(show.end - now, true) + ' ' + T.left
@@ -256,7 +256,7 @@
       }
       dr.forEach(function (r) {
         var b = document.createElement('span'), x0 = (r.start - day0) / 864e5 * 100, w = (r.end - r.start) / 864e5 * 100;
-        var c = /sat-(m2[34])\b/.exec(r.el.className);
+        var c = /sat-(m2[34]|hrpt)\b/.exec(r.el.className);
         var failed = r.el.classList.contains('failed'), dark = r.el.dataset.fail && !failed;
         b.className = 'tl-pass sat-' + (c ? c[1] : 'm23') + (r.skipped ? ' skipped' : '') +
                       (r.captured && !failed && !dark ? ' done' : '') + (failed ? ' failed' : '') + (dark ? ' dark' : '') +
@@ -282,6 +282,7 @@
     var leg = document.createElement('div');
     leg.className = 'tl-legend';
     leg.innerHTML = '<span><span class="sat-dot sat-m23"></span>M2 3</span><span><span class="sat-dot sat-m24"></span>M2 4</span>' +
+      (list.querySelector('.sat-hrpt') ? '<span><span class="sat-dot sat-hrpt"></span>HRPT</span>' : '') +
       '<span><i class="tl-sw done"></i>' + D.tDone + '</span><span><i class="tl-sw failed"></i>' + D.tFailed + '</span>' +
       '<span><i class="tl-sw planned"></i>' + D.tPlanned + '</span>' +
       '<span><i class="tl-sky day"></i>' + T.day + '</span><span><i class="tl-sky tw"></i>' + D.tTwilight + '</span>' +
@@ -324,6 +325,25 @@
   try { savedView = localStorage.getItem('sw1-pass-view') || 'list'; } catch (e) {}
   if (/[?&#]view=timeline/.test(window.location.href)) { savedView = 'timeline'; }
   setView(savedView);
+
+  // ---- the HRPT dish's line while one of its passes is recorded (hrpt_status.html) ----------
+  var hs = document.getElementById('hrpt-status');
+  function hrptLine() {
+    var now = Date.now();
+    var on = rows.some(function (r) { return !r.skipped && r.el.classList.contains('sat-hrpt') && now >= r.start && now < r.end; });
+    if (!on) { hs.hidden = true; return; }
+    if (document.hidden) { return; }
+    fetch('/images/live/hrpt.json?t=' + now, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      if (!d || !d.sat || now / 1000 - d.made > 60) { hs.hidden = true; return; }
+      hs.hidden = false;
+      hs.classList.toggle('gs-good', !!d.lock); hs.classList.toggle('gs-warn', !d.lock);
+      hs.querySelector('.hs-sat').textContent = d.sat;
+      hs.querySelector('.hs-mhz').textContent = d.mhz;
+      hs.querySelector('.hs-state').textContent = (d.lock ? hs.dataset.tLock : hs.dataset.tNolock) +
+        (typeof d.snr === 'number' ? ' · SNR ' + d.snr.toFixed(1) + ' dB' : '');
+    }, function () { hs.hidden = true; });
+  }
+  if (hs) { setInterval(hrptLine, 5000); }
 
   // pick up schedule changes (the scheduler runs nightly and after reboots)
   setTimeout(function () { if (!document.hidden) { window.location.reload(); } }, 30 * 60000);

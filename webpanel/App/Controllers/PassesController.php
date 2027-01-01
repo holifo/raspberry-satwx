@@ -27,7 +27,8 @@ class PassesController extends \Lib\Controller {
     $health = (count($recent) == self::HEALTH_PASSES && count($failed) == count($recent)) ? array_values($recent) : null;
     $args = array_merge($args, array('page' => 'passes', 'pass' => $pass, 'health' => $health,
                                      # the geostationary dish, received all day: no passes, a state line
-                                     'geo' => CapturesController::geoStatus()));
+                                     'geo' => CapturesController::geoStatus(),
+                                     'hrpt' => CapturesController::hrptStatus()));
     View::renderTemplate('Passes/index.html', $args);
   }
 
@@ -59,7 +60,9 @@ class PassesController extends \Lib\Controller {
         $out['ber'] = isset($dec['viterbi_ber']) ? round($dec['viterbi_ber'], 4) : null;
         $out['viterbi_lock'] = !empty($dec['viterbi_lock']);
         $out['deframer_lock'] = !empty($dec['deframer_lock']);
-        $out['rs_avg'] = isset($dec['rs_avg']) ? round($dec['rs_avg'], 2) : null;
+        # before the deframer locks SatDump's average is whatever its memory held (-205026752)
+        $rs = $dec['rs_avg'] ?? null;
+        $out['rs_avg'] = (is_numeric($rs) && $out['deframer_lock'] && $rs >= 0 && $rs <= 16) ? round($rs, 2) : null;
         $out['timeout_left'] = $api['timeout_left'] ?? null;
         $out['fft'] = $this->spectrum($api['fft_values'] ?? array(), (int) ($info['samplerate'] ?? 0));
         $out['span'] = $out['fft'] ? min(self::LIVE_SPAN, (int) ($info['samplerate'] ?? self::LIVE_SPAN)) : null;

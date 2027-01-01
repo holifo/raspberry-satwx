@@ -8,6 +8,9 @@
   --m24-bg: #d9f5f2;
   --m24-text: #0f6b62;
   --accent: #7c5cd6;     /* the antenna drawings' second colour (map: #a78bfa) */
+  --hrpt: #8b5cf6;       /* HRPT with the tracking dish (hrpt_sats), violet */
+  --hrpt-bg: #ece6fd;
+  --hrpt-text: #5b2fc4;
   --geo: #2f6fd6;        /* geostationary dish (geo_sat), blue (map: #60a5fa) */
   --geo-bg: #e1ebfb;
   --geo-text: #1d4a96;
@@ -343,6 +346,18 @@ html.fs-lock, html.fs-lock body { overflow: hidden; }
   font-size: .82em; font-weight: 600; text-align: center; line-height: 1.45; }
 .ch-list .ch-vis { background: #fde9b8; color: #7a5200; }
 .ch-list .ch-ir { background: #f8d0c8; color: #8a2414; }
+
+/* ---- HRPT with the tracking dish (v1.19.0) ---- */
+html[data-theme="dark"] { --hrpt: #a78bfa; --hrpt-bg: rgba(167,139,250,0.16); --hrpt-text: #c4b5fd; }
+html[data-palette][data-theme] { --hrpt: var(--t-accent); --hrpt-bg: var(--t-raise); --hrpt-text: var(--t-accent); }
+.sat-hrpt .sat-chip, .sat-chip.sat-hrpt { background: var(--hrpt-bg); color: var(--hrpt-text); }
+.sat-hrpt .sat-dot, .sat-dot.sat-hrpt, .sat-dot.hrpt { background: var(--hrpt); }
+.sat-hrpt .elev-bar span { background: var(--hrpt); }
+.sat-hrpt .elev-bar.low span { background: var(--pl-low); }
+a.cap-card.sat-hrpt:hover { border-color: var(--hrpt); }
+.sw.hrpt { background: var(--hrpt); }
+.ov-bar.hrpt { fill: var(--hrpt); }
+.geo-status.hrpt-status { background: var(--hrpt-bg); color: var(--hrpt-text); }
 
 /* ---- geostationary dish (v2.21.0): its colour and its status line ---- */
 .sat-geo .sat-chip, .sat-chip.sat-geo { background: var(--geo-bg); color: var(--geo-text); }

@@ -13,6 +13,8 @@ needs no Hamlib library of its own.
                                          goto - reads {"az": .., "el": ..} on stdin)
   rotator.py stop                       stop at once (also ends a pass being followed)
   rotator.py park                       go to ROTATOR_PARK
+  rotator.py sun                        point at the sun (a dish's feed then shadows its middle:
+                                         how to check and correct the aim)
   rotator.py plan [HOURS]               JSON: the coming passes of both projects, and which get it
   rotator.py uses SAT                   "yes" when this satellite's passes use the rotator, else "no"
 
@@ -26,8 +28,9 @@ the first to its end, then turns to the second (with the other project only when
 "handover": true, i.e. it knows this rule too).
 
 Settings (from the project's conf, through scripts/rotator.sh): ROTATOR_ENABLE, ROTATOR_HOST,
-ROTATOR_PORT, ROTATOR_AZ_MIN, ROTATOR_AZ_MAX, ROTATOR_EL_MAX, ROTATOR_AZ_OFFSET, ROTATOR_PARK,
-ROTATOR_PARK_AFTER, ROTATOR_LEAD, ROTATOR_TOLERANCE, ROTATOR_PEER, ROTATOR_SATS (the satellites
+ROTATOR_PORT, ROTATOR_AZ_MIN, ROTATOR_AZ_MAX, ROTATOR_EL_MAX, ROTATOR_AZ_OFFSET, ROTATOR_EL_OFFSET,
+ROTATOR_PARK, ROTATOR_PARK_AFTER, ROTATOR_LEAD, ROTATOR_TOLERANCE, ROTATOR_AHEAD (seconds ahead of
+the satellite it is sent, for a rotator that lags), ROTATOR_PEER, ROTATOR_SATS (the satellites
 that use it, empty = all; a name's spaces as dashes: METEOR-M2-3); LAT, LON, ALT; DB_FILE,
 STATUS_DIR, PROJECT.
 '''
@@ -43,9 +46,9 @@ import time
 import urllib.request
 
 PROJECTS = {'satwx': 'Raspberry-SatWX', 'downlink': 'Raspberry-Downlink'}
-STEP = 1.0           # s between target updates while following a pass
+STEP = 1.0           # s between target updates while following a pass (half with a fine aim)
 POLL = 2.0           # s between position reads (and status file writes)
-SAMPLE = 5           # s between precomputed track points
+SAMPLE = 1           # s between precomputed track points
 SETTLE = 30          # s after the end that a pass still holds the rotator
 HANDOVER = 60        # s two passes in a row may share and still both get the rotator
 PARK_GAP = 300       # no parking when this project's next pass starts within this many s
@@ -92,6 +95,8 @@ class Config:
     self.az_max = num('ROTATOR_AZ_MAX', 360)
     self.el_max = num('ROTATOR_EL_MAX', 90)
     self.offset = num('ROTATOR_AZ_OFFSET', 0)
+    self.el_offset = num('ROTATOR_EL_OFFSET', 0)
+    self.ahead = min(10.0, max(0.0, num('ROTATOR_AHEAD', 0)))
     park = env('ROTATOR_PARK', '0 0').replace(',', ' ').split()
     try:
       self.park = (float(park[0]), float(park[1]))
@@ -100,6 +105,7 @@ class Config:
     self.park_after = env('ROTATOR_PARK_AFTER', 'true').lower() == 'true'
     self.lead = max(0, int(num('ROTATOR_LEAD', 60)))
     self.tolerance = max(0.1, num('ROTATOR_TOLERANCE', 2))
+    self.step = STEP if self.tolerance >= 1 else STEP / 2     # a dish's narrow beam: twice a second
     self.peer = env('ROTATOR_PEER').strip().rstrip('/')
     self.sats = sat_list(env('ROTATOR_SATS'))
     self.lat, self.lon, self.alt = num('LAT', 0), num('LON', 0), num('ALT', 0)
@@ -225,7 +231,7 @@ def plan_moves(points, cfg, now_az=None):
   swings round once where the pass crosses the stop).'''
   lo, hi = cfg.az_min, cfg.az_max
   az = unwrap([p[1] + cfg.offset for p in points])
-  el = [min(max(p[2], 0.0), min(cfg.el_max, 90.0)) for p in points]
+  el = [min(max(p[2] + cfg.el_offset, 0.0), min(cfg.el_max, 90.0)) for p in points]
   near = now_az if now_az is not None else None
   run = fit(az, lo, hi, near)
   if run is not None:
@@ -239,14 +245,31 @@ def plan_moves(points, cfg, now_az=None):
 
 def to_rotator(cfg, az, el):
   '''A position given by hand (true azimuth/elevation) in the rotator's frame.'''
-  return plain(az + cfg.offset, cfg.az_min, cfg.az_max), min(max(el, 0.0), cfg.el_max)
+  return plain(az + cfg.offset, cfg.az_min, cfg.az_max), min(max(el + cfg.el_offset, 0.0), cfg.el_max)
 
 
 def from_rotator(cfg, az, el):
   '''What the rotator reports, as a true azimuth (0-360) and elevation (0-90).'''
   if el > 90:                                  # flipped over the top
     az, el = az + 180, 180 - el
-  return round((az - cfg.offset) % 360, 1), round(el, 1)
+  return round((az - cfg.offset) % 360, 1), round(el - cfg.el_offset, 1)
+
+
+def apart(az1, el1, az2, el2):
+  '''The angle on the sky between two directions (degrees): how far off the antenna points.'''
+  a, b, d = math.radians(el1), math.radians(el2), math.radians(az1 - az2)
+  return math.degrees(math.acos(max(-1.0, min(1.0, math.sin(a) * math.sin(b) + math.cos(a) * math.cos(b) * math.cos(d)))))
+
+
+def sun_now(cfg):
+  '''The sun's true azimuth and elevation now.'''
+  import datetime
+  import ephem
+  obs = ephem.Observer()
+  obs.lat, obs.lon, obs.elevation = str(cfg.lat), str(cfg.lon), cfg.alt
+  obs.date = ephem.Date(datetime.datetime.fromtimestamp(now(), datetime.timezone.utc).replace(tzinfo=None))
+  sun = ephem.Sun(obs)
+  return math.degrees(sun.az), math.degrees(sun.alt)
 
 
 def at(moves, t):
@@ -510,6 +533,13 @@ def cmd_park(cfg, force=False):
   return cmd_goto(cfg, cfg.park[0], cfg.park[1], force)
 
 
+def cmd_sun(cfg):
+  az, el = sun_now(cfg)
+  if el < 1:
+    return {'ok': False, 'error': 'sun_down'}
+  return cmd_goto(cfg, round(az, 2), round(el, 2))
+
+
 def cmd_plan(cfg, hours=36):
   t = now()
   own = own_passes(cfg, t - 3600, t + hours * 3600, every=True)
@@ -613,6 +643,7 @@ def cmd_track(cfg, tle_file, sat, start, end):
       % (sat, time.strftime('%H:%M:%S', time.localtime(start - cfg.lead)), mode, len(moves)))
 
   state = {'sent': None, 'pos': None, 'err': None, 'polled': 0}
+  aim = {'n': 0, 'sum': 0.0, 'max': 0.0}       # how far off the satellite the antenna pointed
 
   def poll(phase, target):
     if now() - state['polled'] < POLL:
@@ -622,6 +653,13 @@ def cmd_track(cfg, tle_file, sat, start, end):
       raz, rel = rot.position()
       state['pos'] = from_rotator(cfg, raz, rel)
       state['err'] = None
+      if phase == 'tracking':
+        sat_az, sat_el = at(moves, now())       # both in the rotator's frame
+        off = apart(raz, rel, sat_az, sat_el)
+        aim['n'] += 1
+        aim['sum'] += off
+        aim['max'] = max(aim['max'], off)
+        base['aim'] = {'now': round(off, 1), 'mean': round(aim['sum'] / aim['n'], 1), 'max': round(aim['max'], 1)}
     except RotatorError as e:
       if state['err'] is None:
         log(str(e), 'WARN')
@@ -651,7 +689,7 @@ def cmd_track(cfg, tle_file, sat, start, end):
   if not sleep_until(start - cfg.lead, cfg, start):
     write_status(cfg, dict(base, state='stopped'))
     return 0
-  first = at(moves, now())                     # the rise point, or where it is by now (taken over late)
+  first = at(moves, now() + cfg.ahead)         # the rise point, or where it is by now (taken over late)
   send(first, force=True)
   while now() < start and not done['flag']:
     if stopped(cfg, start):
@@ -666,10 +704,12 @@ def cmd_track(cfg, tle_file, sat, start, end):
       log('%s: stopped by hand' % sat)
       write_status(cfg, dict(base, state='stopped'))
       return 0
-    target = at(moves, now())
-    send(target)
-    poll('tracking', target)
-    time.sleep(STEP)
+    send(at(moves, now() + cfg.ahead))
+    poll('tracking', at(moves, now()))
+    time.sleep(cfg.step)
+  if aim['n']:
+    log('%s: the antenna pointed %.1f° off the satellite on average, %.1f° at most'
+        % (sat, aim['sum'] / aim['n'], aim['max']))
 
   # afterwards: park, unless this project's next pass for the rotator comes soon
   # or another pass takes over right now (parking would work against its tracker)
@@ -711,6 +751,8 @@ def main(argv):
       out = cmd_stop(cfg)
     elif cmd == 'park':
       out = cmd_park(cfg, '--force' in argv)
+    elif cmd == 'sun':
+      out = cmd_sun(cfg)
     elif cmd == 'plan':
       out = cmd_plan(cfg, float(argv[2]) if len(argv) > 2 else 36)
     else:

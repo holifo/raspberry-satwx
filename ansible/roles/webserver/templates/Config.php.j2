@@ -86,6 +86,8 @@ class Config {
   const LOCK_ADMIN = '{{ lock_admin_page|lower }}';
   const ADMIN_USER = '{{ admin_username|string|replace('\\', '\\\\')|replace("'", "\\'") }}';
   const ADMIN_PASS = '{{ admin_password|string|replace('\\', '\\\\')|replace("'", "\\'") }}';
+  # HRPT with a tracking dish (docs/hrpt.md): its satellites, '' = off
+  const HRPT_SATS = '{{ hrpt_sats|default('')|string|upper|trim|replace('\\', '\\\\')|replace("'", "\\'") }}';
   # the antenna rotator (Admin > Rotator, /rotator/plan for the other project; docs/rotator.md)
   const ROTATOR_ON = {{ 'true' if rotator_enable|default(false) else 'false' }};
   const ROTATOR_TAB = {{ 'true' if (rotator_enable|default(false) or rotator_model|default(0)|int > 0) else 'false' }};

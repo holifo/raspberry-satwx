@@ -2,6 +2,25 @@
 
 All notable changes to Raspberry-SatWX. Releases are `## Raspberry-SatWX vX (date)`.
 
+## Raspberry-SatWX v1.19.0 (2027-01-01)
+
+### Added
+- **HRPT with a tracking dish:** MetOp-B, MetOp-C and METEOR-M2 4 in full resolution on 1.7 GHz, with a dish on the
+  antenna rotator and a receiver of its own, beside the Meteors on 137 MHz. Passes are scheduled, followed, recorded and
+  decoded by themselves, with every composite, the map with capitals, GeoTIFF and KMZ
+  ([how](docs/hrpt.md)). Off until `hrpt_sats` names a satellite.
+  **Not yet tried on a real dish:** it was tested with simulated signals. Reports are welcome.
+- **Rotator:** an elevation correction, a **Sun** button to check the aim, and the measured aiming error during a pass and
+  in the log. A dish's narrow beam is followed twice a second and a little ahead.
+- The Satellites map shows the MetOps when they are received.
+
+### Changed
+- The install sets up the drivers of a dish's receiver too (geostationary or HRPT), not only the Meteors'.
+
+### Fixed
+- The live decode panel showed a nonsense number for the RS corrections (such as -205026752) until the decoder locked.
+- On the Satellites page, passes that are not scheduled were too faint to read.
+
 ## Raspberry-SatWX v1.18.0 (2027-01-01)
 
 ### Added

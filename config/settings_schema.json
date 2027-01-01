@@ -192,6 +192,59 @@
       "minimum": 1,
       "maximum": 365
     },
+    "hrpt_sats": {
+      "type": "string",
+      "pattern": "^\\s*((M2-3|M2-4|METOP-B|METOP-C)(\\s+|$))*$"
+    },
+    "hrpt_receiver": {
+      "type": "string",
+      "enum": [
+        "airspy_mini",
+        "airspy_r2",
+        "hackrf",
+        "sdrplay",
+        "mirisdr",
+        "rtlsdr"
+      ]
+    },
+    "hrpt_sdr_device": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._-]*$",
+      "maxLength": 40
+    },
+    "hrpt_gain": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 102
+    },
+    "hrpt_bias_tee": {
+      "type": "boolean"
+    },
+    "hrpt_min_elevation": {
+      "type": "integer",
+      "minimum": 5,
+      "maximum": 85
+    },
+    "hrpt_start_elevation": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 30
+    },
+    "hrpt_aim_step": {
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 5
+    },
+    "hrpt_aim_ahead": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 10
+    },
+    "hrpt_keep_frames": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 50
+    },
     "daily_map": {
       "type": "boolean"
     },
@@ -575,6 +628,11 @@
       "minimum": -180,
       "maximum": 180
     },
+    "rotator_el_offset": {
+      "type": "number",
+      "minimum": -30,
+      "maximum": 30
+    },
     "rotator_park": {
       "type": "string",
       "pattern": "^ *-?[0-9]{1,3}(\\.[0-9]+)? *[ ,] *[0-9]{1,3}(\\.[0-9]+)? *$"
@@ -644,6 +702,16 @@
     "geo_bias_tee",
     "geo_interval",
     "geo_keep_days",
+    "hrpt_sats",
+    "hrpt_receiver",
+    "hrpt_sdr_device",
+    "hrpt_gain",
+    "hrpt_bias_tee",
+    "hrpt_min_elevation",
+    "hrpt_start_elevation",
+    "hrpt_aim_step",
+    "hrpt_aim_ahead",
+    "hrpt_keep_frames",
     "page_analytics",
     "image_likes",
     "live_log_public",
@@ -724,6 +792,7 @@
     "rotator_az_max",
     "rotator_el_max",
     "rotator_az_offset",
+    "rotator_el_offset",
     "rotator_park",
     "rotator_park_after",
     "rotator_lead",

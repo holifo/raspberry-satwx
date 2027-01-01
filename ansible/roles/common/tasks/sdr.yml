@@ -8,11 +8,21 @@
       {{ 'airspy' if receiver_type in ['airspy_mini', 'airspy_r2']
          else ('airspyhf' if receiver_type == 'airspy_hf_plus_discovery'
          else ('rtlsdr' if receiver_type == 'rtltcp' else receiver_type)) }}
+    # the dishes' own receivers too (geo_receiver, hrpt_receiver), when their dish is on
+    dish_receivers: >-
+      {{ ([geo_receiver | default('rtlsdr')] if geo_sat | default('') | string | length > 0 else [])
+         + ([hrpt_receiver | default('airspy_mini')] if hrpt_sats | default('') | string | trim | length > 0 else []) }}
     satdump_plugins: "/usr/lib/{{ 'aarch64-linux-gnu' if system_architecture == 'arm64' else 'x86_64-linux-gnu' }}/satdump/plugins"
+
+- name: Receiver families (the station's and the dishes')
+  set_fact:
+    sdr_families: >-
+      {{ ([sdr_family] + (dish_receivers | map('regex_replace', '^airspy_(mini|r2)$', 'airspy')
+          | map('regex_replace', '^rtltcp$', 'rtlsdr') | list)) | unique | list }}
 
 # ---- RTL-SDR -------------------------------------------------------------------------------
 - name: RTL-SDR
-  when: sdr_family == 'rtlsdr'
+  when: "'rtlsdr' in sdr_families"
   block:
     - name: RTL-SDR kernel driver blacklisted
       become: yes
@@ -115,9 +125,9 @@
 - name: Airspy tools
   become: yes
   apt:
-    name: "{{ 'airspy' if sdr_family == 'airspy' else 'airspyhf' }}"
+    name: "{{ sdr_families | intersect(['airspy', 'airspyhf']) }}"
     state: present
-  when: sdr_family in ['airspy', 'airspyhf']
+  when: sdr_families | intersect(['airspy', 'airspyhf']) | length > 0
 
 - name: Airspy kernel driver blacklisted and udev rules
   become: yes
@@ -132,7 +142,7 @@
     - { src: 52-airspy.rules, dest: /etc/udev/rules.d/52-airspy.rules }
   loop_control:
     label: "{{ item.dest }}"
-  when: sdr_family in ['airspy', 'airspyhf']
+  when: sdr_families | intersect(['airspy', 'airspyhf']) | length > 0
 
 # ---- HackRF ---------------------------------------------------------------------------------
 # the package brings the hackrf_* tools and libhackrf0's udev rules
@@ -141,7 +151,7 @@
   apt:
     name: hackrf
     state: present
-  when: sdr_family == 'hackrf'
+  when: "'hackrf' in sdr_families"
 
 # ---- MiriSDR and SDRplay: both are Mirics chips (USB vendor 1df7) ------------------------------
 - name: Mirics kernel drivers blacklisted (MiriSDR, SDRplay)
@@ -152,21 +162,21 @@
     owner: root
     group: root
     mode: 0644
-  when: sdr_family in ['mirisdr', 'sdrplay']
+  when: sdr_families | intersect(['mirisdr', 'sdrplay']) | length > 0
 
 - name: Mirics kernel blacklist removed (other receivers)
   become: yes
   file:
     path: /etc/modprobe.d/blacklist-msi.conf
     state: absent
-  when: sdr_family not in ['mirisdr', 'sdrplay']
+  when: sdr_families | intersect(['mirisdr', 'sdrplay']) | length == 0
 
 - name: Mirics kernel drivers unloaded
   become: yes
   command: modprobe -r msi2500 msi001
   changed_when: false
   failed_when: false
-  when: sdr_family in ['mirisdr', 'sdrplay']
+  when: sdr_families | intersect(['mirisdr', 'sdrplay']) | length > 0
 
 - name: MiriSDR udev rules
   become: yes
@@ -176,18 +186,18 @@
     owner: root
     group: root
     mode: 0644
-  when: sdr_family == 'mirisdr'
+  when: "'mirisdr' in sdr_families"
 
 # ---- SDRplay: SDRplay's own API (closed source) and SatDump's plugin for it --------------------
 - import_tasks: sdrplay.yml
-  when: sdr_family == 'sdrplay'
+  when: "'sdrplay' in sdr_families"
 
 - name: SDRplay service restart rule removed (other receivers)
   become: yes
   file:
     path: /etc/sudoers.d/040_sw1-sdrplay-restart
     state: absent
-  when: sdr_family != 'sdrplay'
+  when: "'sdrplay' not in sdr_families"
 
 - name: Udev rules reloaded
   become: yes

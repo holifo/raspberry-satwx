@@ -32,7 +32,7 @@ set -u
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 OUT="${PWD}/webpanel-test-output"
 KEEP=0
-PAGES="/ /home /passes /passes?view=timeline /best /feed /latest /stats /stats?days=30 /satellite /about /about#changes /about#antennas /captures?page_no=1 /captures/listImages?pass_id=1 /captures/listImages?pass_id=2 /captures/listImages?pass_id=5 /captures/listImages?pass_id=GEO_ID /daily /satellite/map /admin/passes /admin/captures?page_no=1 /admin/settings /admin/scan /admin/reception /admin/rotator /rotator/plan /rotator/live /admin/analytics /admin/analytics?days=7 /admin/security /log"
+PAGES="/ /home /passes /passes?view=timeline /best /feed /latest /stats /stats?days=30 /satellite /about /about#changes /about#antennas /captures?page_no=1 /captures/listImages?pass_id=1 /captures/listImages?pass_id=2 /captures/listImages?pass_id=5 /captures/listImages?pass_id=GEO_ID /captures/listImages?pass_id=HRPT_ID /daily /satellite/map /admin/passes /admin/captures?page_no=1 /admin/settings /admin/scan /admin/reception /admin/rotator /rotator/plan /rotator/live /admin/analytics /admin/analytics?days=7 /admin/security /log"
 CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/sw1-webtest"
 
 while getopts ":o:kp:" opt; do
@@ -91,6 +91,9 @@ v.update(yaml.safe_load(open(os.path.join(repo, 'ansible/group_vars/all.yml'))))
 # the antenna rotator on (Admin > Rotator, the live box; TEST_ROTATOR=0 leaves it off)
 if os.environ.get('TEST_ROTATOR', '1') == '1':
     v['rotator_enable'] = True
+# the HRPT dish's passes and pictures (hrpt_sats, docs/hrpt.md; TEST_HRPT=0 leaves them out)
+if os.environ.get('TEST_HRPT', '1') == '1':
+    v['hrpt_sats'] = 'M2-4 METOP-B METOP-C'
 v.update(target_user='tester', system_timezone={'stdout': 'Europe/Athens'},
          raspbian_version={'stdout': os.environ.get('TEST_CODENAME', 'bookworm')},
          system_architecture='arm64')
@@ -125,6 +128,8 @@ open(os.path.join(wp, 'Config/Config.php'), 'w').write(cfg)
 
 # Meteor orbits for the live map (a fixed sample: the map propagates it to now)
 shutil.copy(os.path.join(repo, 'scripts/dev/fixtures/meteor.tle'), os.path.join(wp, 'App/Static/meteor.tle'))
+if os.environ.get('TEST_HRPT', '1') == '1':          # schedule_hrpt.sh adds the MetOps'
+    open(os.path.join(wp, 'App/Static/meteor.tle'), 'a').write(open(os.path.join(repo, 'scripts/dev/fixtures/metop.tle')).read())
 
 # database: schema from the migrations, then sample passes and captures
 db = sqlite3.connect(v['db_file'])
@@ -359,6 +364,44 @@ for sat_name, ps in db.execute("SELECT sat_name, pass_start FROM predict_passes 
                        capture_output=True, text=True, env=penv)
     if r.stdout.strip() not in ('', '{}'):
         db.execute('UPDATE predict_passes SET plan = ? WHERE pass_start = ?', (r.stdout.strip(), ps))
+
+# HRPT (v1.19.0): a MetOp pass being recorded (live/hrpt.json), coming ones, one the rotator left for a
+# higher pass and a decoded one with made-up pictures
+if os.environ.get('TEST_HRPT', '1') == '1':
+    try:
+        import numpy as np
+        from PIL import Image
+        hsql = ('INSERT OR REPLACE INTO predict_passes (sat_name, pass_start, pass_end, max_elev, is_active, pass_start_azimuth, '
+                'azimuth_at_max, direction, at_job_id, fail_reason, plan) VALUES (?,?,?,?,?,?,?,?,0,?,?)')
+        def hplan(name):
+            r = subprocess.run(['python3', os.path.join(repo, 'scripts/tools/hrpt.py'), 'planjson', name], capture_output=True, text=True,
+                               env=dict(os.environ, HRPT_RECEIVER='airspy_mini', HRPT_GAIN='18', HRPT_BIAS_TEE='true'))
+            return r.stdout.strip()
+        done = now - 7 * 3600 + 17
+        for name, t0, dur, elev, active, az, top, dirn, why in (
+                ('METOP-B', done, 742, 61, 1, 24, 98, 'Southbound', None), ('METOP-C', done + 3100, 690, 34, 1, 20, 290, 'Southbound', 'rotator'),
+                ('METOP-B', now - 213, 800, 46, 1, 147, 72, 'Northbound', None), ('M2-4 HRPT', now + 9031, 760, 70, 1, 9, 286, 'Southbound', None),
+                ('METOP-C', now + 9200, 700, 38, 0, 12, 280, 'Southbound', None), ('METOP-C', now + 90000, 750, 81, 1, 170, 80, 'Northbound', None)):
+            db.execute(hsql, (name, t0, t0 + dur, elev, active, az, top, dirn, why, hplan(name)))
+        rel = time.strftime('hrpt/METOP-B/%Y-%m-%d/METOP-B-%Y%m%d-%H%M%S', time.gmtime(done))
+        yy, xx = np.mgrid[0:900, 0:1024]
+        cl = np.clip(np.sin(xx / 61.0) * np.cos(yy / 47.0) + np.sin((xx + 2 * yy) / 83.0), 0, 1)[..., None]
+        for root in ('images', 'images/thumb'):
+            os.makedirs(os.path.dirname(os.path.join(srv, root, rel)), exist_ok=True)
+        for k, pic in enumerate(('Natural_Color_corrected', '3a21_corrected', 'MCIR_corrected', 'MHS_Rainfall', 'website-thumbnail')):
+            land = np.dstack([40 + 50 * np.sin(xx / 200.0 + k), 90 + 20 * np.cos(yy / 150.0 + k), 110 - 30 * np.sin(xx / 200.0 + k)])
+            im = Image.fromarray(np.clip(land * (1 - cl) + 235 * cl, 0, 255).astype('uint8'))
+            if pic != 'website-thumbnail':
+                im.save(os.path.join(srv, 'images', rel + '-' + pic + '.jpg'), quality=85)
+            im.resize((300, 264)).save(os.path.join(srv, 'images/thumb', rel + '-' + pic + '.jpg'), quality=85)
+        hid = db.execute('INSERT INTO decoded_passes (pass_start, file_path, daylight_pass, sat_type, img_count, decoded, has_spectrogram, '
+                         'has_polar_az_el, has_polar_direction, has_pristine, has_histogram, gain, quality, snr_peak, snr_avg, locked_s, sat_name) '
+                         "VALUES (?,?,1,3,4,1,0,0,0,0,0,'18',84,14.3,11.2,623,'METOP-B')", (done, rel)).lastrowid
+        open(os.path.join(work, 'hrpt_id'), 'w').write(str(hid))
+        json.dump({'sat': 'METOP-B', 'mhz': '1701.3', 'start': str(now - 213), 'max_elev': '46', 'state': 'receiving', 'made': now + 3600,
+                   'end': now + 587, 'lock': True, 'snr': 12.8}, open(os.path.join(srv, 'images', 'live', 'hrpt.json'), 'w'))
+    except ImportError as e:
+        print('  (HRPT sample skipped: %s)' % e)
 
 # the geostationary dish (v2.21.0): a fake SatDump output tree of ELEKTRO-L5 LRIT (three full disks
 # today, channels and a Natural Color composite) through the station's own geo_collect.py, and the
@@ -642,6 +685,7 @@ say "Checking pages on http://127.0.0.1:$PORT"
 # the first geostationary capture's id depends on how much sample history was seeded
 GEO_ID=$(sqlite3 "$WORK/panel.db" "SELECT min(id) FROM decoded_passes WHERE sat_type = 2;" 2>/dev/null)
 PAGES=${PAGES//GEO_ID/${GEO_ID:-1}}
+PAGES=${PAGES//HRPT_ID/$(cat "$WORK/hrpt_id" 2>/dev/null || echo 1)}
 for page in $PAGES; do
   code=$(curl -s -o "$WORK/page.html" -w '%{http_code}' "http://127.0.0.1:$PORT$page")
   # PHP writes "<b>Deprecated</b>:", so the tags go before the search

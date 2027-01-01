@@ -10,7 +10,7 @@
 {% block body %}
 {% set info = capture.info %}
 {% set geo = capture.sat_type == 2 %}
-{% set colour = geo ? 'geo' : {'METEOR-M2 3': 'm23', 'METEOR-M2 4': 'm24'}[info.sat_name|default('')]|default('m23') %}
+{% set colour = geo ? 'geo' : {'METEOR-M2 3': 'm23', 'METEOR-M2 4': 'm24', 'M2-3 HRPT': 'hrpt', 'M2-4 HRPT': 'hrpt', 'METOP-B': 'hrpt', 'METOP-C': 'hrpt'}[info.sat_name|default('')]|default('m23') %}
 {% set names = {
   'polar-direction': lang['sky_track']|default('Sky track'),
   'polar-azel': lang['elevation_azimuth']|default('Elevation & azimuth'),
@@ -135,6 +135,8 @@
 
 {% if info.decoded is defined and not info.decoded %}
 {% set fail_text = {
+  'hrpt_rx': lang['fail_hrpt_rx']|default('Not recorded: the dish\'s receiver could not be used (the Live log says why)'),
+  'rotator': lang['fail_rotator']|default('Not recorded: the rotator followed another, higher pass'),
   'receiver': lang['fail_receiver']|default('Receiver problem: SatDump stopped early'),
   'no_samples': lang['fail_no_samples']|default('Receiver problem: no samples from the SDR (unplug and replug it, or reboot)'),
   'no_sdr': lang['fail_no_sdr']|default('No receiver: the RTL-SDR set for the Meteors is not connected'),

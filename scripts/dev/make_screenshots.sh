@@ -29,7 +29,7 @@ done
 
 # ---- test copy ---------------------------------------------------------------------
 say "Building a test copy of the web panel"
-log=$("$REPO/scripts/dev/test_webpanel.sh" -k -p "/passes" -o "$(mktemp -d)" 2>&1) || { echo "$log"; fail "test_webpanel.sh failed"; }
+log=$(TEST_HRPT=${TEST_HRPT:-0} "$REPO/scripts/dev/test_webpanel.sh" -k -p "/passes" -o "$(mktemp -d)" 2>&1) || { echo "$log"; fail "test_webpanel.sh failed"; }
 WORK=$(echo "$log" | sed -n 's/^Kept test copy: //p' | tail -1)
 [ -d "$WORK/wp" ] || fail "No test copy"
 PORT=""

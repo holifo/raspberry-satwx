@@ -43,8 +43,23 @@ class RotatorController extends \Lib\Controller {
   # any case, a dash for a space
   private static function uses($sat) {
     $key = function ($s) { return preg_replace('/\s+/', '-', strtoupper(trim($s))); };
-    $list = preg_split('/[\s,]+/', Config::ROTATOR_SATS, -1, PREG_SPLIT_NO_EMPTY);
+    $list = preg_split('/[\s,]+/', self::sats(), -1, PREG_SPLIT_NO_EMPTY);
     return !$list || in_array($key($sat), array_map($key, $list), true);
+  }
+
+  # rotator_sats as the station's scripts use it: with an HRPT dish (hrpt_sats, Raspberry-SatWX only)
+  # an empty one means the dish's satellites alone (scripts/tools/hrpt.py rotator-sats does the same)
+  private static function sats() {
+    $hrpt = defined('Config\\Config::HRPT_SATS') ? trim(constant('Config\\Config::HRPT_SATS')) : '';
+    if ($hrpt === '') { return Config::ROTATOR_SATS; }
+    $mine = preg_split('/\s+/', preg_replace('/\b(M2-\d)\b/', '$1-HRPT', $hrpt));
+    $have = preg_split('/[\s,]+/', strtoupper(Config::ROTATOR_SATS), -1, PREG_SPLIT_NO_EMPTY);
+    if (!$have) { return implode(' ', $mine); }
+    # a Meteor followed for its HRPT needs no second turn for its LRPT: the same satellite
+    return implode(' ', array_filter($have, function ($s) use ($mine, $have) {
+      $h = substr($s, 7) . '-HRPT';
+      return !(strncmp($s, 'METEOR-', 7) === 0 && in_array($h, $mine, true) && in_array($h, $have, true));
+    }));
   }
 
   public function liveAction($args) {
@@ -63,6 +78,9 @@ class RotatorController extends \Lib\Controller {
         }
         foreach (array('az', 'el', 'taz', 'tel') as $k) {
           if (isset($st[$k]) && is_numeric($st[$k])) { $out[$k] = round((float) $st[$k], 1); }
+        }
+        if (isset($st['aim']['mean']) && is_numeric($st['aim']['mean'])) {      # degrees off the satellite
+          $out['aim'] = array('now' => round((float) ($st['aim']['now'] ?? 0), 2), 'mean' => round((float) $st['aim']['mean'], 2));
         }
         if (isset($st['track']) && is_array($st['track'])) {
           $out['track'] = array_values(array_filter(array_slice($st['track'], 0, 400), function ($p) {

@@ -247,6 +247,8 @@
     mode: 0755
   loop:
     - receive_meteor.sh
+    - receive_hrpt.sh
+    - schedule_hrpt.sh
     - schedule.sh
     - common.sh
     - tools/scratch_perms.sh

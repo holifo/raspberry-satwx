@@ -418,6 +418,8 @@ def check_value(key, raw):
         value = value.strip().lower().rstrip('.')
     if 'enum' in prop and value not in prop['enum']:
         raise ValueError('%s takes one of: %s' % (key, ', '.join(str(v) for v in prop['enum'])))
+    if key == 'hrpt_sats':
+        value = ' '.join(value.replace(',', ' ').upper().split())
     if prop.get('pattern') and not re.search(prop['pattern'], str(value)):
         raise ValueError('%s: %r is not valid' % (key, value))
     if key == 'geo_sat':                  # a satellite from the catalogue (geo_sats.py)

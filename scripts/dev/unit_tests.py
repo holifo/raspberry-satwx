@@ -94,7 +94,7 @@ def shell_words(text):
 
 def test_rtlsdr_callers():
     ar = rtlsdr_arities()
-    check({'pick', 'meteor', 'serial', 'geo', 'gain', 'roles', 'claims', 'holders'} <= set(ar),
+    check({'pick', 'meteor', 'serial', 'geo', 'hrpt', 'gain', 'roles', 'claims', 'holders'} <= set(ar),
           f'rtlsdr_list.py commands not all found by the test: {sorted(ar)}')
     n = 0
     for f in files('.sh'):
@@ -558,6 +558,38 @@ def test_geo_tcp():
     check(not geo_sats.plan('GK-2A', 'hrit', 'rtltcp')['ok'], 'GK-2A HRIT is too wide for rtl_tcp')
 
 
+def test_hrpt():
+    # HRPT with the tracking dish (v1.19.0): receivers, the rotator's list, the folders, whose receiver
+    import hrpt
+    check(hrpt.plan('METOP-B', 'airspy_mini')['rate'] == 6e6, 'MetOp AHRPT with an Airspy Mini at 6 MS/s')
+    check(not hrpt.plan('METOP-C', 'rtlsdr')['ok'] and hrpt.plan('M2-4 HRPT', 'rtlsdr')['ok'],
+          'an RTL-SDR takes the Meteors\' HRPT, not the MetOps\'')
+    check(hrpt.rotator_sats('M2-4 METOP-B', '') == ['M2-4-HRPT', 'METOP-B'], 'an empty rotator_sats: the dish\'s satellites')
+    check(hrpt.rotator_sats('M2-4', 'METEOR-M2-3 METEOR-M2-4 M2-4-HRPT') == ['METEOR-M2-3', 'M2-4-HRPT'],
+          'M2 4 in HRPT needs no second turn for its LRPT')
+    check(hrpt.NIGHT_OK.search('avhrr_3_rgb_AVHRR_3b45_IR_False_Color_corrected.png') and hrpt.NIGHT_OK.search('avhrr_3_rgb_10.8um_Thermal_IR_corrected.png')
+          and not hrpt.NIGHT_OK.search('avhrr_3_rgb_Natural_Color_corrected.png') and not hrpt.NIGHT_OK.search('avhrr_3_rgb_MSA_(channel_1)_corrected.png'),
+          'a night pass keeps the infrared composites only')
+    src = open(os.path.join(ROOT, 'scripts/common.sh')).read()
+    fn = ''.join(re.search(r'^%s\(\) \{\n.*?^\}\n' % f, src, re.S | re.M).group(0) for f in ('pass_rel', 'hrpt_sdr'))
+    for base, want in (('METOP-B-20270102-145555', 'hrpt/METOP-B/2027-01-02/METOP-B-20270102-145555'),
+                       ('M2-4-HRPT-20270102-012949', 'hrpt/M2-4-HRPT/2027-01-02/M2-4-HRPT-20270102-012949'),
+                       ('METEOR-M2-4-20270102-012949', 'meteor/METEOR-M2-4/2027-01-02/METEOR-M2-4-20270102-012949')):
+        out = subprocess.run(['bash', '-c', fn + 'pass_rel "$1"', '-', base], capture_output=True, text=True).stdout.strip()
+        check(out == want, f'pass_rel {base}: {out!r}, not {want!r}')
+    for env, want in (({'RECEIVER_TYPE': 'rtlsdr'}, 'ok -'), ({'RECEIVER_TYPE': 'airspy_mini'}, 'taken -'),
+                      ({'RECEIVER_TYPE': 'airspy_r2', 'HRPT_SDR_DEVICE': 'AA', 'USE_DEVICE_STRING': 'true', 'METEOR_M2_3_SDR_DEVICE_ID': 'BB'}, 'ok AA'),
+                      ({'RECEIVER_TYPE': 'rtlsdr', 'GEO_SAT': 'GOES-19', 'GEO_RECEIVER': 'airspy_mini'}, 'taken -')):
+        out = subprocess.run(['bash', '-c', fn + 'hrpt_sdr'], capture_output=True, text=True,
+                             env=dict(PATH=os.environ['PATH'], HRPT_RECEIVER='airspy_mini', SATWX_HOME=ROOT, **env)).stdout.strip()
+        check(out == want, f'hrpt_sdr with {env}: {out!r}, not {want!r}')
+    import rtlsdr_list
+    devs = [('a', 'b', '777'), ('a', 'b', '888'), ('a', 'b', '999')]
+    check(rtlsdr_list.hrpt_pick('', 0, 'rtlsdr', '', '-', devs)[0] == 1, 'the first RTL-SDR that is not the Meteors\'')
+    check(rtlsdr_list.hrpt_pick('', 0, 'rtlsdr', '', '888', devs)[0] == 2, 'nor the geostationary dish\'s')
+    check(rtlsdr_list.hrpt_pick('777', 0, 'rtlsdr', '', '-', devs)[1] == 'taken', 'the Meteors\' dongle is refused')
+
+
 if __name__ == '__main__':
     n = test_rtlsdr_callers()
     test_meteor_check()
@@ -575,5 +607,6 @@ if __name__ == '__main__':
     test_zipout()
     test_elevation_advice()
     test_geo_tcp()
+    test_hrpt()
     print(f'unit tests: {n} rtlsdr_list.py calls checked, {len(FAILS)} failures')
     sys.exit(1 if FAILS else 0)

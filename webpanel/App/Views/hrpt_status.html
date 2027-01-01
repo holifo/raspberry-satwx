@@ -1,0 +1,12 @@
+{# the HRPT dish while it records a pass (v1.19.0, live/hrpt.json by scripts/tools/hrpt.py): on the
+   Passes and Captures pages; `hrpt` from CapturesController::hrptStatus(). passes.js keeps the
+   numbers fresh. #}
+{% if constant('Config\\Config::HRPT_SATS') %}
+<div class="geo-status hrpt-status gs-{{ hrpt and hrpt.lock|default(false) ? 'good' : 'warn' }}" id="hrpt-status"{% if not hrpt %} hidden{% endif %}
+     data-t-lock="{{ lang['geo_locked']|default('receiving, decoder locked') }}" data-t-nolock="{{ lang['geo_unlocked']|default('listening, no lock') }}">
+  <i class="fas fa-satellite-dish"></i>
+  <span class="sat-dot hrpt"></span><strong class="hs-sat">{{ hrpt.sat|default('') }}</strong>
+  <span>· <span class="hs-mhz">{{ hrpt.mhz|default('') }}</span> MHz ·</span>
+  <span class="hs-state">{% if hrpt %}{{ hrpt.lock|default(false) ? lang['geo_locked']|default('receiving, decoder locked') : lang['geo_unlocked']|default('listening, no lock') }}{% if hrpt.snr is defined and hrpt.snr is not null %} · SNR {{ hrpt.snr }} dB{% endif %}{% endif %}</span>
+</div>
+{% endif %}

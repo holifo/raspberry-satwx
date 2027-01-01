@@ -4,7 +4,7 @@
  *            follows, points at or has just finished a pass, and draws the sky: the pass's track,
  *            where the satellite is and where the antenna points.
  * #rot-admin (Views/Admin/rotator.html): polls /admin/rotator?json=status, draws the antenna on the
- *            sky, and sends Point / Stop / Park (POST act=goto|stop|park with the page's token).
+ *            sky, and sends Point / Sun / Stop / Park (POST act=goto|sun|stop|park with the page's token).
  *            A click on the sky fills in the azimuth and elevation.
  * Texts come from the elements' data-t-* attributes. */
 (function () {
@@ -74,6 +74,7 @@
     if (d.state === 'clash') { map.sat = (d.by || {}).sat || ''; }
     var line = fill(t(box, 'st-' + d.state, d.state || ''), map);
     if (d.why === 'no_connection') { line += ' · ' + t(box, 'noconn-short', 'no answer from rotctld'); }
+    if (d.aim && d.state === 'tracking') { line += ' · ' + fill(t(box, 'aim', '{deg}° off'), { deg: (+d.aim.now).toFixed(1) }); }
     if (d.mode === 'flip' || d.mode === 'jump') { line += ' · ' + t(box, 'mode-' + d.mode, d.mode); }
     return line;
   }
@@ -151,6 +152,7 @@
       send('goto', { az: form.elements.az.value, el: form.elements.el.value });
     });
     a('.rot-stop').addEventListener('click', function () { send('stop'); });
+    a('.rot-sun').addEventListener('click', function () { send('sun'); });
     a('.rot-park').addEventListener('click', function () { send('park'); });
     svg.addEventListener('click', function (e) {
       var pt = svg.createSVGPoint();

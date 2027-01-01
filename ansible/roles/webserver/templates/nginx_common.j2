@@ -42,6 +42,13 @@
     alias {{ videos_output }}/;
   }
 
+  location ^~ /recordings/hrpt/ {
+    alias {{ audio_output }}/hrpt/;
+    default_type application/octet-stream;
+    add_header Content-Disposition "attachment";
+    add_header X-Content-Type-Options nosniff always;
+  }
+
   location ^~ /recordings/ {
     alias {{ audio_output }}/meteor/;
     default_type application/octet-stream;

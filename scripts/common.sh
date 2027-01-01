@@ -42,13 +42,14 @@ fi
 CONVERT="/usr/bin/convert"
 FFMPEG="/usr/bin/ffmpeg"
 # v2.8.0: every file has its place (docs/folders.md). A pass's pictures go to
-#   $IMAGE_OUTPUT/<meteor|geo>/<SAT>/<YYYY-MM-DD>/<base>-*  (thumbnails the same under thumb/)
+#   $IMAGE_OUTPUT/<meteor|geo|hrpt>/<SAT>/<YYYY-MM-DD>/<base>-*  (thumbnails the same under thumb/)
 # and decoded_passes.file_path holds that relative path, so the web panel finds them as before.
 # pass_rel BASE prints it: METEOR-M2-3-20261203-072921 -> meteor/METEOR-M2-3/2026-12-03/METEOR-…
 pass_rel() {
   local base=$1 sat=${1%-*-*} d cat=meteor
   d=$(echo "$base" | sed -nE 's/.*-([0-9]{4})([0-9]{2})([0-9]{2})-[0-9]{6}$/\1-\2-\3/p')
   [[ "$sat" =~ ^(ELEKTRO|GK-2|GOES|FY-4) ]] && cat=geo
+  [[ "$sat" =~ ^(M2-[0-9]-HRPT|METOP-[A-Z])$ ]] && cat=hrpt
   echo "${cat}/${sat}/${d:-undated}/${base}"
 }
 # pass_dirs REL: makes the pass's picture and thumbnail folders
@@ -76,7 +77,7 @@ METEOR_RUNNING='^(/usr)?/bin/bash [^ ]*/receive_meteor\.sh '
 # minutes after that (products, rain and capitals maps, labels), with the dongle already free:
 # others waiting for the dongle (the band scan, Raspberry-Downlink on the same Pi) need not wait.
 meteor_sdr_busy() {
-  pgrep -f '(^|/)satdump live meteor_' >/dev/null || return 1
+  pgrep -f '(^|/)satdump live meteor_m2' >/dev/null || return 1      # (meteor_hrpt is the dish's)
   local end
   end=$(sed -n 's/.*"end": *\([0-9]*\).*/\1/p' "${STATUS_DIR}/live.json" 2>/dev/null)
   [ -z "$end" ] && return 0
@@ -152,6 +153,25 @@ geo_tcp() {
     echo "${a%:*} ${a##*:} ok"
   fi
 }
+# hrpt_sdr: the HRPT dish's receiver (hrpt_receiver, hrpt_sdr_device): prints "<ok|none|taken> <its
+# SatDump --source_id, or ->"; taken = the Meteors', the geostationary dish's or Raspberry-Downlink's
+hrpt_sdr() {
+  local rx="${HRPT_RECEIVER:-airspy_mini}" want="${HRPT_SDR_DEVICE:-}" meteor=0 geo=- mid=""
+  [ "$USE_DEVICE_STRING" == "true" ] && { meteor="${METEOR_M2_3_SDR_DEVICE_ID:-0}"; mid="${METEOR_M2_3_SDR_DEVICE_ID:-}"; }
+  if [ "$rx" == "rtlsdr" ]; then
+    [ -n "${GEO_SAT:-}" ] && [ "${GEO_RECEIVER:-rtlsdr}" == "rtlsdr" ] && geo="${GEO_SDR_DEVICE:-*}"
+    python3 "$SATWX_HOME/scripts/tools/rtlsdr_list.py" hrpt "$want" "$meteor" "${RECEIVER_TYPE:-rtlsdr}" "$(downlink_dongle)" "$geo" \
+      2>> "${SATWX_LOG:-/dev/null}" || echo "none -"
+    return
+  fi
+  # another kind: two of one kind are told apart by their numbers only
+  if { [ "${RECEIVER_TYPE%%_*}" == "${rx%%_*}" ] && { [ -z "$want" ] || [ "$want" == "$mid" ] || [ -z "$mid" ]; }; } ||
+     { [ -n "${GEO_SAT:-}" ] && [ "${GEO_RECEIVER%%_*}" == "${rx%%_*}" ] && { [ -z "$want" ] || [ "$want" == "${GEO_SDR_DEVICE:-}" ] || [ -z "${GEO_SDR_DEVICE:-}" ]; }; }; then
+    echo "taken -"
+  else
+    echo "ok ${want:--}"
+  fi
+}
 # tcp_bytes PID PORT: the bytes process PID has received from port PORT of another computer (nothing
 # without a connection)
 tcp_bytes() {
@@ -169,7 +189,8 @@ sdr_roles() {
   other=$(downlink_dongle)
   python3 "$SATWX_HOME/scripts/tools/rtlsdr_list.py" roles "$other" "$meteor" \
     "${RECEIVER_TYPE:-rtlsdr}" "$([ -n "$other" ] && echo true || echo false)" \
-    "$( [ -n "${GEO_SAT:-}" ] && [ "${GEO_RECEIVER:-rtlsdr}" == "rtlsdr" ] && echo "${GEO_SDR_DEVICE:-*}" || echo -)"
+    "$( [ -n "${GEO_SAT:-}" ] && [ "${GEO_RECEIVER:-rtlsdr}" == "rtlsdr" ] && echo "${GEO_SDR_DEVICE:-*}" || echo -)" \
+    "$( [ -n "${HRPT_SATS:-}" ] && [ "${HRPT_RECEIVER:-}" == "rtlsdr" ] && echo "${HRPT_SDR_DEVICE:-*}" || echo -)"
 }
 
 # the pass's start time: set once, by the script that starts the pass (receive_meteor.sh,
@@ -347,7 +368,7 @@ work_dir() {
 # and memory a live decode needs.
 pass_clear() {
   local now; now=$(date +%s)
-  pgrep -f "^(/usr)?/bin/bash [^ ]*/receive_meteor\.sh " >/dev/null 2>&1 && return 1
+  pgrep -f "^(/usr)?/bin/bash [^ ]*/receive_(meteor|hrpt)\.sh " >/dev/null 2>&1 && return 1
   [ -n "$($SQLITE3 "$DB_FILE" "SELECT 1 FROM predict_passes WHERE is_active = 1
         AND pass_start < $((now + ${1:-900})) AND pass_end > $now LIMIT 1;" 2>/dev/null)" ] && return 1
   # Raspberry-Downlink's passes on the same Pi count too (its shared list, docs/two_projects.md)
@@ -489,10 +510,11 @@ channel_products() {
 # capitals_map DIR DAYLIGHT EPOCH [OUT_BASE SAT]: with OUT_BASE also the map files (geo_export.py)
 capitals_map() {
   [ "${CAPITALS_MAP:-true}" == "true" ] || return 0
-  local dir=$1 comp=MCIR out="$1/msu_mr_Capitals_map_projected.png" w e s n res tmp line
+  local dir=$1 comp=MCIR res_all=${CAPITALS_RES:-0.025} out="$1/msu_mr_Capitals_map_projected.png" w e s n res tmp line
   [ -f "$dir/product.cbor" ] && ls "$dir"/*map.png >/dev/null 2>&1 || return 0
   satdump_times_ok "$(dirname "$dir")" "$3" || return 0
   [ "$2" == "1" ] && comp=MSA
+  comp=${CAPITALS_COMP:-$comp}                  # receive_hrpt.sh: the MetOps' own name for it, a finer map
   read -r w e s n <<< "${CAPITALS_MAP_AREA:-}"
   if [ -n "$n" ]; then
     res=0.01
@@ -501,7 +523,7 @@ capitals_map() {
     read -r w e s n <<< "$(awk -v la="$LAT" -v lo="$LON" 'BEGIN {
       s = la - 35; n = la + 40; if (s < -85) s = -85; if (n > 85) n = 85
       printf "%.2f %.2f %.2f %.2f", lo - 45, lo + 45, s, n }')"
-    res=0.025
+    res=$res_all
   fi
   tmp="$dir/capitals_map.tmp.png"
   local gis=0 overlays=(--draw_map_overlay --draw_qth_overlay

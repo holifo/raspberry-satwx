@@ -10,7 +10,7 @@
 {% endblock %}
 
 {% block body %}
-{% set sat_colours = {'METEOR-M2 3': 'm23', 'METEOR-M2 4': 'm24'} %}
+{% set sat_colours = {'METEOR-M2 3': 'm23', 'METEOR-M2 4': 'm24', 'M2-3 HRPT': 'hrpt', 'M2-4 HRPT': 'hrpt', 'METOP-B': 'hrpt', 'METOP-C': 'hrpt'} %}
 {% set tf = 'H:i' %}
 {% set df = constant('Config\\Config::PASSES_DATE_FORMAT') %}
 {% set now_s = 'now'|date('U') %}

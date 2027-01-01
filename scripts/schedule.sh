@@ -101,9 +101,12 @@ if [ "${update_tle}" == "1" ]; then
   done
   # backups when CelesTrak can't be reached: TLE API, then AMSAT, then the SatNOGS DB
   if [ "$got_tle" = 0 ]; then
+    # with HRPT on, its satellites too; one of them missing at a source doesn't stop the Meteors'
+    hrpt_norads=()
+    [ -n "${HRPT_SATS:-}" ] && mapfile -t hrpt_norads < <(python3 "$SATWX_HOME/scripts/tools/hrpt.py" norads "$HRPT_SATS" | grep -v METEOR)
     for src in tleapi amsat satnogs; do
-      if python3 "$SATWX_HOME/scripts/tools/backup_tle.py" $src "$tle_tmp" 57166="METEOR-M2 3" 59051="METEOR-M2 4" >> $SATWX_LOG 2>&1 &&
-         tle_file_ok "$tle_tmp"; then
+      if python3 "$SATWX_HOME/scripts/tools/backup_tle.py" $src "$tle_tmp" 57166="METEOR-M2 3" 59051="METEOR-M2 4" "${hrpt_norads[@]}" >> $SATWX_LOG 2>&1 ||
+         [ ${#hrpt_norads[@]} -gt 0 ] && tle_file_ok "$tle_tmp"; then
         got_tle=1
         log "CelesTrak failed - TLEs from $(tle_source_name $src) instead" "WARN"
         break
@@ -158,6 +161,7 @@ shared_claims
 # a station whose days were already scheduled kept the old list until those days had passed.
 SCHED_SIG_FILE="${SATWX_HOME}/tmp/schedule.sig"
 sched_sig="satwx1|${SDR_GAINS:-}|${METEOR_M2_3_SCHEDULE}|${METEOR_M2_4_SCHEDULE}|${DAYS_TO_SCHEDULE_PASSES}|rot:${ROTATOR_ENABLE:-false}:${ROTATOR_LEAD:-60}:${ROTATOR_SATS:-}|${SATWX_HOME}"
+[ -n "${HRPT_SATS:-}" ] && sched_sig="$sched_sig|hrpt:${HRPT_SATS}:${HRPT_RECEIVER}:${HRPT_MIN_ELEV}:${HRPT_START_ELEV}:${HRPT_GAIN}"
 if [ "${wipe_existing}" != "1" ] && [ "$(cat "$SCHED_SIG_FILE" 2>/dev/null)" != "$sched_sig" ]; then
   log "The satellites to record changed since the last schedule - scheduling every pass again" "INFO"
   wipe_existing=1
@@ -216,6 +220,8 @@ if [ "$METEOR_M2_4_SCHEDULE" == "true" ]; then
   log "Scheduling Meteor-M2 4 captures..." "INFO"
   $SATWX_HOME/scripts/schedule_captures.sh "METEOR-M2 4" "receive_meteor.sh" $TLE_OUTPUT $start_time_ms $end_time_ms >> $SATWX_LOG 2>&1
 fi
+# the HRPT passes for the tracking dish (hrpt_sats, docs/hrpt.md)
+[ -n "${HRPT_SATS:-}" ] && "$SATWX_HOME/scripts/schedule_hrpt.sh" "$start_time_ms" "$end_time_ms" >> $SATWX_LOG 2>&1
 log "Done scheduling jobs!" "INFO"
 echo "$sched_sig" > "$SCHED_SIG_FILE" 2>/dev/null
 

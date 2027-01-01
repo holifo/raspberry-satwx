@@ -52,6 +52,7 @@ for id in $ids; do
 
   shopt -s nullglob
   rm_count "$IMAGE_OUTPUT/$fp"-* "$IMAGE_OUTPUT/thumb/$fp"-*
+  rm_count "${METEOR_AUDIO_OUTPUT%/meteor}/hrpt/$base".*
   rm_count "$METEOR_AUDIO_OUTPUT/$base".* "$METEOR_AUDIO_OUTPUT/$base"-*
   rm_count "$IMAGE_OUTPUT/daily/meteor/frames/$base".*
   shopt -u nullglob
@@ -68,13 +69,13 @@ for id in $ids; do
   deleted=$((deleted + 1))
   log "Capture $base deleted$FROM ($((files - before)) files)" "INFO" > /dev/null
 
-  if [[ "$start" =~ ^[0-9]+$ ]]; then
+  if [[ "$start" =~ ^[0-9]+$ ]] && [ "$sat_type" != "3" ]; then     # (HRPT isn't on the daily map)
     [[ " $meteor_days " == *" $(date -d "@$start" +%F) "* ]] || { meteor_days="$meteor_days $(date -d "@$start" +%F)"; [ -n "${SW1_NO_DAILY:-}" ] || daily_map_later "$start"; }
   fi
 done
 
 # the per-satellite, per-day folders left empty (v2.8.0)
-find "$IMAGE_OUTPUT/meteor" "$IMAGE_OUTPUT/geo" "$IMAGE_OUTPUT/thumb/meteor" "$IMAGE_OUTPUT/thumb/geo" \
+find "$IMAGE_OUTPUT/meteor" "$IMAGE_OUTPUT/geo" "$IMAGE_OUTPUT/hrpt" "$IMAGE_OUTPUT/thumb/meteor" "$IMAGE_OUTPUT/thumb/geo" "$IMAGE_OUTPUT/thumb/hrpt" \
      -mindepth 2 -type d -empty -delete 2>/dev/null
 
 echo "{\"ok\": true, \"deleted\": $deleted, \"files\": $files}"

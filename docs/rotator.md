@@ -29,7 +29,8 @@ rotator can be plugged into either computer.
      example `http://192.168.1.20` or, on the same computer, `http://127.0.0.1:8080`. Set it in
      both projects when both use the rotator.
 3. Open **Admin > Rotator**, click the sky and press **Point** to check that it turns the right
-   way. If its north is off, set *Azimuth correction*.
+   way. If its north is off, set *Azimuth correction*; if its horizon is, *Elevation correction*. **Sun** points at the
+   sun, which is how to check a dish: the shadow of its feed falls on the middle when the aim is right.
 
 `rotctld` listens on the home network, without a password, so that the other computer can
 reach it: don't forward its port (4533) at the router.
@@ -38,7 +39,9 @@ reach it: don't forward its port (4533) at the router.
 
 - Each scheduled pass of a satellite that uses the rotator gets a second job, *Point early by* seconds (60) before it starts. It
   reads which passes compete for the rotator (below), turns to the rise point and then sends the
-  satellite's position every second, whenever it has moved more than *Move every* degrees (2).
+  satellite's position every second, whenever it has moved more than *Move every* degrees (2). With a step under 1 degree it does so twice a second.
+- It measures how far off the satellite the antenna points: the Passes page shows it during the pass, and the log the
+  average and the largest error afterwards.
 - **Crossing the rotator's stop.** A pass that crosses the point where the rotator cannot turn
   further (usually north) is followed without a swing when the rotator has overlap (*Azimuth from*
   below 0 or *Azimuth to* above 360, for example -180 to 540), or, with *Elevation up to* 180, by
@@ -80,6 +83,7 @@ points.
 scripts/rotator.sh status          # where it points, what it is doing (JSON)
 scripts/rotator.sh goto 180 45     # point by hand (refused while it follows a pass)
 scripts/rotator.sh park
+scripts/rotator.sh sun             # point at the sun, to check the aim
 scripts/rotator.sh stop
 scripts/rotator.sh plan            # the coming passes of both projects and which get it
 ```

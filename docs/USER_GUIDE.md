@@ -23,7 +23,8 @@ goes wrong. For installing, see the [README](../README.md).
 
 Everything runs by itself. Once a day the station downloads fresh orbits and schedules the passes;
 each pass is then recorded, decoded and published without anyone touching it. A geostationary
-dish, if there is one, is received all day by a service of its own ([geostationary](geostationary.md)).
+dish, if there is one, is received all day by a service of its own ([geostationary](geostationary.md)). A dish on a
+rotator can record the polar satellites' HRPT beside the Meteors ([HRPT](hrpt.md)).
 
 ```mermaid
 flowchart LR

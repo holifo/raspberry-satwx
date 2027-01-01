@@ -2,7 +2,7 @@
 
 {# /best (v1.6.0, BestController): each week's best Meteor passes by quality, the best one large #}
 {% block body %}
-{% set sat_colours = {'METEOR-M2 3': 'm23', 'METEOR-M2 4': 'm24'} %}
+{% set sat_colours = {'METEOR-M2 3': 'm23', 'METEOR-M2 4': 'm24', 'M2-3 HRPT': 'hrpt', 'M2-4 HRPT': 'hrpt', 'METOP-B': 'hrpt', 'METOP-C': 'hrpt'} %}
 {% set df = constant('Config\\Config::PASSES_DATE_FORMAT') %}
 <div class="page-head">
   <h1 class="page-title"><i class="fas fa-star best-star" aria-hidden="true"></i> {{ lang['best_page']|default('Best of the weeks') }}</h1>

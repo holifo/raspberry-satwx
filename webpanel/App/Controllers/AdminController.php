@@ -341,10 +341,10 @@ class AdminController extends \Lib\Controller {
   # receiver self-test (scripts/selftest.sh status|start as the station user, sudo rule
   # 030_sw1-www-data). POST act=selftest starts one, then back to /admin/reception?r=<result>.
   const RECEPTION_RESULTS = ['started', 'running', 'scan', 'no_device', 'fail', 'gains_saved', 'gains_busy', 'gains_fail', 'sweep_started'];
-  # Admin > Rotator (v1.12.0, docs/rotator.md): scripts/rotator.sh --web status|stop|park|plan|goto as
+  # Admin > Rotator (v1.12.0, docs/rotator.md): scripts/rotator.sh --web status|stop|park|sun|plan|goto as
   # the station user (sudo rule 030_sw1-www-data). The page's script (assets/js/rotator.js) polls
   # ?json=status and POSTs act=goto (az, el), stop or park with the page's token; both answer JSON.
-  const ROT_ACTS = ['goto', 'stop', 'park'];
+  const ROT_ACTS = ['goto', 'sun', 'stop', 'park'];
   public function rotatorAction($args) {
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       $act = $_POST['act'] ?? '';

@@ -14,6 +14,7 @@
 # A key that has no value is left empty.
 
 import os
+import re
 import string
 import sys
 
@@ -126,6 +127,9 @@ def main(settings_path, layout_path, out_path, pairs):
     line_h = int(size * 1.35)
     pad, gap, border, radius, logo_box = 8 * s, 16 * s, 2 * s, 16 * s, 64 * s
 
+    dish = values.get('dish_line') or ''       # an HRPT picture (receive_hrpt.sh): not from the 137 MHz antenna
+    if dish:
+        layout['station'] = [dish if re.search(r'137\s*MHz', str(t)) else t for t in (layout.get('station') or [])]
     columns = [[fill(t, values) for t in (layout.get(k) or [])] for k in ('station', 'pass')]
     columns = [[t for t in col if t.strip()] or [''] for col in columns]
     probe = ImageDraw.Draw(Image.new('L', (1, 1)))

@@ -79,7 +79,7 @@ class Pass extends \Lib\Model {
   public function upcoming($n) {
     $now = time();
     $q = $this->db_conn->query("SELECT sat_name, pass_start, pass_end, max_elev, direction, pass_start_azimuth, plan
-                                FROM predict_passes WHERE is_active = 1 AND pass_end > $now AND sat_name LIKE 'METEOR%'
+                                FROM predict_passes WHERE is_active = 1 AND pass_end > $now
                                 ORDER BY pass_start ASC LIMIT " . intval($n) . ";");
     $out = [];
     while ($q && ($row = $q->fetchArray(SQLITE3_ASSOC))) {
@@ -94,7 +94,7 @@ class Pass extends \Lib\Model {
   public function bestWithin($seconds) {
     $now = time(); $until = $now + intval($seconds);
     $row = $this->db_conn->querySingle("SELECT sat_name, pass_start, pass_end, max_elev, direction, pass_start_azimuth
-                                        FROM predict_passes WHERE is_active = 1 AND pass_end > $now AND pass_start < $until AND sat_name LIKE 'METEOR%'
+                                        FROM predict_passes WHERE is_active = 1 AND pass_end > $now AND pass_start < $until
                                         ORDER BY max_elev DESC, pass_start ASC LIMIT 1", true);
     return $row ?: null;
   }

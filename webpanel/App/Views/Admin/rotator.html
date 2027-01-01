@@ -36,6 +36,8 @@
        data-t-st-done="{{ lang['rot_st_done']|default('Pass over') }}"
        data-t-st-stopped="{{ lang['rot_st_stopped']|default('Stopped by hand') }}"
        data-t-st-error="{{ lang['rot_st_error']|default('Could not follow the pass') }}"
+       data-t-aim="{{ lang['rot_aim']|default('{deg}° off the satellite') }}"
+       data-t-r-sun_down="{{ lang['rot_r_sun_down']|default('The sun is below the horizon now.') }}"
        data-t-noconn-short="{{ lang['rot_noconn_short']|default('no answer from rotctld') }}"
        data-t-mode-flip="{{ lang['rot_mode_flip']|default('over the top') }}"
        data-t-mode-jump="{{ lang['rot_mode_jump']|default('turns round once at its stop') }}">
@@ -55,6 +57,7 @@
         <label>{{ lang['rot_az']|default('Azimuth') }} °<input type="number" name="az" min="0" max="360" step="0.1" value="{{ park[0] }}" required></label>
         <label>{{ lang['rot_el']|default('Elevation') }} °<input type="number" name="el" min="0" max="90" step="0.1" value="{{ park[1] }}" required></label>
         <button type="submit" class="rot-go"><i class="fas fa-location-arrow" aria-hidden="true"></i> {{ lang['rot_goto']|default('Point') }}</button>
+        <button type="button" class="rot-sun" title="{{ lang['rot_sun_hint']|default('Point at the sun: the shadow of the feed falls on the middle of the dish when the aim is right') }}"><i class="fas fa-sun" aria-hidden="true"></i> {{ lang['rot_sun']|default('Sun') }}</button>
         <button type="button" class="rot-park"><i class="fas fa-parking" aria-hidden="true"></i> {{ lang['rot_park']|default('Park') }}</button>
         <button type="button" class="rot-stop"><i class="fas fa-stop" aria-hidden="true"></i> {{ lang['rot_stop']|default('Stop') }}</button>
       </form>

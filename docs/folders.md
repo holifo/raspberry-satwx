@@ -1,6 +1,6 @@
 # Where the station keeps its files
 
-Every file has a place by **category** (meteor, geo), then by **satellite** and by **day**, so no folder fills up with
+Every file has a place by **category** (meteor, geo, hrpt), then by **satellite** and by **day**, so no folder fills up with
 thousands of pictures and a file browser shows them in order.
 
 ```
@@ -10,6 +10,8 @@ thousands of pictures and a file browser shows them in order.
 │   └── METEOR-M2-4/2026-12-03/
 ├── geo/
 │   └── ELEKTRO-L5/2026-12-03/             one full disk's channels and composites
+├── hrpt/
+│   └── METOP-B/2027-01-02/                one HRPT pass's pictures (docs/hrpt.md)
 ├── thumb/                                 the thumbnails, in the same folders
 │   ├── meteor/METEOR-M2-3/2026-12-03/
 │   └── geo/ELEKTRO-L5/2026-12-03/
@@ -19,10 +21,11 @@ thousands of pictures and a file browser shows them in order.
 │   │   ├── timelapse/                     the daily time-lapses (.webm, .mp4, poster, .json)
 │   │   └── frames/                        time-lapse frames (kept 7 days)
 ├── live/                                  small status files the web panel reads while passes run
-│                                          (live.json, geo.json, sdr.json, rotator.json, update.json…)
+│                                          (live.json, geo.json, hrpt.json, sdr.json, rotator.json, update.json…)
 └── station/                               the station photo (About page)
 
 /srv/satwx/audio/                               recordings (download links at /recordings/)
+├── hrpt/                                  HRPT frames (.cadu, the newest hrpt_keep_frames)
 └── meteor/                                Meteor frames (.cadu, the newest keep_recordings)
     ├── raw/                               raw recordings (keep_raw_recordings, not served)
     ├── products/                          what the daily map is drawn from (2 days)

@@ -6,12 +6,14 @@
   spectrogram: they sit folded under each day, so the results stay in front.
 #}
 {% block body %}
-{% set sat_colours = {'METEOR-M2 3': 'm23', 'METEOR-M2 4': 'm24'} %}
+{% set sat_colours = {'METEOR-M2 3': 'm23', 'METEOR-M2 4': 'm24', 'M2-3 HRPT': 'hrpt', 'M2-4 HRPT': 'hrpt', 'METOP-B': 'hrpt', 'METOP-C': 'hrpt'} %}
 {% set now_s = 'now'|date('U') %}
 {% set today = now_s|date('Y-m-d') %}
 {% set yesterday = (now_s - 86400)|date('Y-m-d') %}
 {% set dfmt = constant('Config\\Config::PASSES_DATE_FORMAT') %}
 {% set fail_text = {
+  'hrpt_rx': lang['fail_hrpt_rx']|default('Not recorded: the dish\'s receiver could not be used (the Live log says why)'),
+  'rotator': lang['fail_rotator']|default('Not recorded: the rotator followed another, higher pass'),
   'receiver': lang['fail_receiver']|default('Receiver problem: SatDump stopped early'),
   'no_samples': lang['fail_no_samples']|default('Receiver problem: no samples from the SDR (unplug and replug it, or reboot)'),
   'no_sdr': lang['fail_no_sdr']|default('No receiver: the RTL-SDR set for the Meteors is not connected'),
@@ -31,6 +33,7 @@
   {% if page_count > 1 %}<div class="page-meta">{{ lang['page'] }} {{ cur_page }} {{ lang['of'] }} {{ page_count }}</div>{% endif %}
 </div>
 {% include "geo_status.html" %}
+{% include "hrpt_status.html" %}
 
 {# ---- overview of the last days: KPI tiles and a mark per pass ---- #}
 {% set hist = capture.history|default([]) %}
@@ -75,7 +78,7 @@
         <strong>{{ lang['ov_chart_weather']|default('Signal quality of each pass') }}</strong>
         <span class="ov-legend">
           
-            <span><span class="sw m23"></span>M2 3</span><span><span class="sw m24"></span>M2 4</span>
+            <span><span class="sw m23"></span>M2 3</span><span><span class="sw m24"></span>M2 4</span>{% if hist|filter(h => h.sat_type == 3)|length %}<span><span class="sw hrpt"></span>HRPT</span>{% endif %}
             {% for g in geos|map(h => h.sat_name)|reduce((a, x) => x in a ? a : a|merge([x]), []) %}<span><span class="sw geo"></span>{{ g }}</span>{% endfor %}
             <span><span class="sw avg"></span>{{ lang['quality_avg']|default('average') }}</span>
           
@@ -144,6 +147,7 @@
     
       <button type="button" class="cap-f" data-f="m23"><span class="sat-dot m23"></span>M2 3</button>
       <button type="button" class="cap-f" data-f="m24"><span class="sat-dot m24"></span>M2 4</button>
+      {% if capture.list|filter(c => c.sat_type == 3)|length %}<button type="button" class="cap-f" data-f="hrpt"><span class="sat-dot hrpt"></span>HRPT</button>{% endif %}
       {% set geo_names = capture.list|filter(c => c.sat_type == 2)|map(c => c.sat_name)|reduce((a, x) => x in a ? a : a|merge([x]), []) %}
       {% if geo_names|length %}<button type="button" class="cap-f" data-f="geo"><span class="sat-dot geo"></span>{{ geo_names|join(', ') }}</button>{% endif %}
       <button type="button" class="cap-f" data-f="day"><i class="fas fa-sun dn"></i> {{ lang['day']|default('day')|capitalize }}</button>
@@ -187,6 +191,8 @@
           {% set nday = good|filter(c => c.daylight_pass == 1)|length %}
           {% if n23 %}<span class="sum-sat"><span class="sat-dot m23"></span>{{ n23 }}</span>{% endif %}
           {% if n24 %}<span class="sum-sat"><span class="sat-dot m24"></span>{{ n24 }}</span>{% endif %}
+          {% set nhrpt = items|filter(c => c.sat_type == 3)|length %}
+          {% if nhrpt %}<span class="sum-sat"><span class="sat-dot hrpt"></span>{{ nhrpt }}</span>{% endif %}
           {% set ngeo = items|filter(c => c.sat_type == 2)|length %}
           {% if ngeo %}<span class="sum-sat"><span class="sat-dot geo"></span>{{ ngeo }}</span>{% endif %}
           {% if good|length %}<span class="sum-dn">{% if nday %}<i class="fas fa-sun dn"></i> {{ nday }}{% endif %}{% if good|length - nday %} <i class="fas fa-moon dn"></i> {{ good|length - nday }}{% endif %}</span>{% endif %}

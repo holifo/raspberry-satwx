@@ -138,6 +138,11 @@
     { name: 'METEOR-M2 3', short: 'M2 3', id: 57166, color: '#f2b33d' },
     { name: 'METEOR-M2 4', short: 'M2 4', id: 59051, color: '#4fd1c5' }
   ];
+  // the MetOps received in HRPT (hrpt_sats): the station adds their orbits to the file
+  [{ name: 'METOP-B', short: 'METOP-B', id: 38771, color: '#b794f6' },
+   { name: 'METOP-C', short: 'METOP-C', id: 43689, color: '#f687b3' }].forEach(function (s) {
+    if (new RegExp('^1 ' + s.id, 'm').test(window.SW1_TLE || '')) { SATS.push(s); }
+  });
   if (LIVE) {
     var one = SATS.filter(function (s) { return s.name === LIVE; });
     if (one.length) { SATS = one; } else { LIVE = ''; }

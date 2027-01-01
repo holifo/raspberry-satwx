@@ -12,7 +12,8 @@ class Capture extends \Lib\Model {
   public $info = [];
 
   # the captures: the Meteors (sat_type 0) and the geostationary dish's full disks (sat_type 2)
-  const WEATHER = 'decoded_passes.sat_type < 3';
+  # and the tracking dish's HRPT passes (sat_type 3)
+  const WEATHER = 'decoded_passes.sat_type < 4';
   # a geostationary set has no predicted pass: its row carries the satellite and the dish's elevation
   const SAT_NAME = 'COALESCE(decoded_passes.sat_name, predict_passes.sat_name)';
   const MAX_ELEV = 'COALESCE(predict_passes.max_elev, decoded_passes.elev)';
@@ -340,6 +341,10 @@ class Capture extends \Lib\Model {
     if ($base === '') return;
     $file = Config::RECORDING_PATH . '/' . $base . '.cadu';
     $url = '/recordings/' . rawurlencode($base . '.cadu');
+    if (!is_file($file)) {                 # an HRPT pass's (hrpt_keep_frames)
+      $file = dirname(Config::RECORDING_PATH) . '/hrpt/' . $base . '.cadu';
+      $url = '/recordings/hrpt/' . rawurlencode($base . '.cadu');
+    }
     if (is_file($file)) {
       $this->recording = ['name' => basename($file), 'url' => $url, 'size' => round(filesize($file) / 1048576, 1)];
     }

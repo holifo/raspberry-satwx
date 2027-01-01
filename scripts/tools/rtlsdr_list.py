@@ -4,7 +4,7 @@
   rtlsdr_list.py                       list them: index, maker, model, serial (tab-separated)
   rtlsdr_list.py pick WANT METEOR RX   print "<index> <mode>" for the dongle WANT names (its own,
                                        shared with the Meteors, or none: "- none")
-  rtlsdr_list.py roles WANT METEOR RX OTHER_ON [GEO_WANT]
+  rtlsdr_list.py roles WANT METEOR RX OTHER_ON [GEO_WANT [HRPT_WANT]]
                                        JSON for the web panel's Live log: every dongle with its
                                        index, maker, model, serial and role (meteor, geo,
                                        downlink = Raspberry-Downlink's on the same Pi, or spare);
@@ -16,6 +16,9 @@
                                        geostationary dish (geo_sdr_device WANT, empty = the first
                                        one the Meteors and Raspberry-Downlink don't use); taken =
                                        it is one of theirs ("- - none": no free RTL-SDR)
+  rtlsdr_list.py hrpt WANT METEOR RX OTHER_WANT GEO_WANT
+                                       "<ok|taken|none> <serial>": the same for the HRPT dish
+                                       (hrpt_sdr_device), which the geostationary one's isn't either
   rtlsdr_list.py gain ENTRIES WHICH METEOR RX OTHER_WANT [GEO_WANT]
                                        the sdr_gains gain (dB) for a dongle, or nothing: WHICH is
                                        its index, or meteor / geo (lrit); ENTRIES "meteor=max
@@ -180,9 +183,18 @@ def other_index(other_want, devs):
     return resolve(other_want, devs) if other_want else None
 
 
-def geo_pick(want, meteor, receiver, other_want, devs):
-    """The dongle the geostationary dish uses: (index, ok|taken|none)."""
+def hrpt_pick(want, meteor, receiver, other_want, geo_want, devs):
+    """The dongle the HRPT dish uses: (index, ok|taken|none)."""
     used = set()
+    if geo_want != '-':
+        g, _ = geo_pick('' if geo_want == '*' else geo_want, meteor, receiver, other_want, devs)
+        used.add(g)
+    return geo_pick('' if want == '*' else want, meteor, receiver, other_want, devs, used)
+
+
+def geo_pick(want, meteor, receiver, other_want, devs, taken=()):
+    """The dongle the geostationary dish uses: (index, ok|taken|none)."""
+    used = set(taken)
     if receiver == 'rtlsdr':
         used.add(meteor)
     other = other_index(other_want, devs)
@@ -291,13 +303,18 @@ def main():
         else:
             print('{} {} {}'.format(idx, devs[idx][2] or '-', state))
         return 0
+    if sys.argv[1] == 'hrpt' and len(sys.argv) == 7:
+        meteor = resolve(sys.argv[3] or '0', devs)
+        idx, state = hrpt_pick(sys.argv[2], 0 if meteor is None else meteor, *sys.argv[4:7], devs)
+        print('{} {}'.format(state, (devs[idx][2] or '-') if idx is not None else '-'))
+        return 0
     if sys.argv[1] == 'gain' and len(sys.argv) in (7, 8):
         g = gain_entry(sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5], sys.argv[6],
                        sys.argv[7] if len(sys.argv) == 8 and sys.argv[7] != '-' else None, devs)
         if g is not None:
             print(int(g) if g == int(g) else g)
         return 0
-    if sys.argv[1] == 'roles' and len(sys.argv) in (6, 7):
+    if sys.argv[1] == 'roles' and len(sys.argv) in (6, 7, 8):
         import json
         meteor = resolve(sys.argv[3] or '0', devs)
         if meteor is None:
@@ -312,10 +329,13 @@ def main():
                 role = 'meteor+downlink' if i == other else 'meteor'
             elif i == other:
                 role = 'downlink'
-            if len(sys.argv) == 7 and sys.argv[6] != '-':
+            if len(sys.argv) >= 7 and sys.argv[6] != '-':
                 g, state = geo_pick(sys.argv[6] if sys.argv[6] != '*' else '', meteor, rx, other_want, devs)
                 if g == i:
                     role = 'geo' if role == 'spare' else role + '+geo'
+            if len(sys.argv) == 8 and sys.argv[7] != '-' and role == 'spare' and \
+                    hrpt_pick(sys.argv[7], meteor, rx, other_want, sys.argv[6], devs)[0] == i:
+                role = 'hrpt'
             out.append({'index': i, 'maker': m, 'model': p, 'serial': s, 'role': role})
         print(json.dumps(out))
         return 0
@@ -330,7 +350,8 @@ def main():
             rows = []
         out = []
         for r in rows:
-            parts = [x for x in str(r.get('role', '')).split('+') if x in ROLES]
+            # the HRPT dish's dongle is never lent, like the other dish's: the other projects know it as that
+            parts = [x for x in str(r.get('role', '')).replace('hrpt', 'geo').split('+') if x in ROLES]
             if parts and r.get('serial'):
                 out.append({'role': '+'.join(parts), 'serial': r['serial'], 'index': r.get('index')})
         print(json.dumps({'project': 'satwx', 'made': int(time.time()), 'dongles': out}))

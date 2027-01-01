@@ -21,4 +21,4 @@ find "$IMAGE_OUTPUT" "$IMAGE_OUTPUT/thumb" -type f \( -name '*.jpg' -o -name '*.
 find "$IMAGE_OUTPUT/daily/meteor" -maxdepth 1 -type f -name '*.json' -mtime +$PRUNE_OLDER_THAN -delete 2>/dev/null   # daily maps (their images go above)
 find "$IMAGE_OUTPUT/daily/meteor/timelapse" -maxdepth 1 -type f -mtime +$PRUNE_OLDER_THAN -delete 2>/dev/null       # daily time-lapses
 # the per-satellite, per-day folders left empty (v2.8.0)
-find "$IMAGE_OUTPUT/meteor" "$IMAGE_OUTPUT/geo" "$IMAGE_OUTPUT/thumb/meteor" "$IMAGE_OUTPUT/thumb/geo" -mindepth 2 -type d -empty -delete 2>/dev/null
+find "$IMAGE_OUTPUT/meteor" "$IMAGE_OUTPUT/geo" "$IMAGE_OUTPUT/hrpt" "$IMAGE_OUTPUT/thumb/meteor" "$IMAGE_OUTPUT/thumb/geo" "$IMAGE_OUTPUT/thumb/hrpt" -mindepth 2 -type d -empty -delete 2>/dev/null

@@ -105,7 +105,7 @@ fi
 
 # don't restart services or swap libraries in the middle of a pass: ours, or Raspberry-Downlink's on
 # the same computer (the RTL-SDR driver is shared)
-recording() { pgrep -f "satdump live|^(/usr)?/bin/bash [^ ]*/receive_(sat|meteor)\.sh " >/dev/null; }
+recording() { pgrep -f "satdump live|^(/usr)?/bin/bash [^ ]*/receive_(sat|meteor|hrpt)\.sh " >/dev/null; }
 if recording; then
   warn "A pass is being recorded right now."
   if ask "Wait for it to finish before installing?"; then

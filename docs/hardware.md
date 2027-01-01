@@ -30,6 +30,7 @@ receiver of its own ([geostationary](geostationary.md)); the amateur satellites 
 |---|---|
 | METEOR-M2 (137.9 MHz) | a QFH or a V-dipole for 137 MHz |
 | A geostationary satellite's LRIT / HRIT (1.7 GHz) | a 60 cm-1 m dish with a 1.7 GHz feed and LNA |
+| The polar satellites' HRPT (1.7 GHz) | an 80 cm-1.2 m dish on a rotator, with a 1.7 GHz feed and LNA ([HRPT](hrpt.md)) |
 
 QFH building guides: [John Coppens' QFH calculator](http://jcoppens.com/ant/qfh/index.en.php).
 

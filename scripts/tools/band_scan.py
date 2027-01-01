@@ -106,7 +106,8 @@ def roles():
     try:
         r = subprocess.run([sys.executable, os.path.join(HOME, 'scripts', 'tools', 'rtlsdr_list.py'), 'roles',
                             '', meteor or '0', env('RECEIVER_TYPE', 'rtlsdr'), 'false',
-                            (env('GEO_SDR_DEVICE') or '*') if env('GEO_SAT') and env('GEO_RECEIVER', 'rtlsdr') == 'rtlsdr' else '-'],
+                            (env('GEO_SDR_DEVICE') or '*') if env('GEO_SAT') and env('GEO_RECEIVER', 'rtlsdr') == 'rtlsdr' else '-',
+                            (env('HRPT_SDR_DEVICE') or '*') if env('HRPT_SATS') and env('HRPT_RECEIVER') == 'rtlsdr' else '-'],
                            capture_output=True, text=True, timeout=20)
         rows = json.loads(r.stdout or '[]')
     except Exception:
@@ -142,6 +143,8 @@ def conflicts(role, start, end):
     sats = []
     if 'meteor' in role:
         sats.append("sat_name LIKE 'METEOR%'")
+    if 'hrpt' in role:
+        sats.append("(sat_name LIKE '%HRPT' OR sat_name LIKE 'METOP%')")
     if not sats:
         return []
     try:
@@ -159,6 +162,8 @@ def recording(role):
     pats = []
     if 'meteor' in role:
         pats.append(r'/receive_meteor\.sh ')
+    if 'hrpt' in role:
+        pats.append(r'/receive_hrpt\.sh ')
     for pat in pats:
         if subprocess.run(['pgrep', '-f', '^(/usr)?/bin/bash [^ ]*' + pat], capture_output=True).returncode == 0:
             return True
@@ -224,6 +229,8 @@ def gain_for(role, index=None):
             pass
     if role == 'geo':
         return env('GEO_GAIN', '40')
+    if role == 'hrpt':
+        return env('HRPT_GAIN', '40')
     return env('METEOR_M2_3_GAIN', '30')
 
 

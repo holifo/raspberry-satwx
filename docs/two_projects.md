@@ -6,7 +6,7 @@ Raspberry-AeroLink, listens to aircraft:
 
 | Project | Records | Repository |
 |---|---|---|
-| **Raspberry-SatWX** | Meteor-M LRPT (137.9 MHz), a geostationary satellite's LRIT / HRIT (1.7 GHz, on a dish) | [holifo/raspberry-satwx](https://github.com/holifo/raspberry-satwx) |
+| **Raspberry-SatWX** | Meteor-M LRPT (137.9 MHz), polar HRPT (1.7 GHz, on a tracking dish), a geostationary satellite's LRIT / HRIT (1.7 GHz, on a dish) | [holifo/raspberry-satwx](https://github.com/holifo/raspberry-satwx) |
 | **Raspberry-Downlink** | The amateur satellites (see its own README) | [holifo/raspberry-downlink](https://github.com/holifo/raspberry-downlink) |
 | **Raspberry-AeroLink** | Aircraft data messages: VDL Mode 2 (near 137 MHz) and classic ACARS (near 131 MHz) | [holifo/raspberry-aerolink](https://github.com/holifo/raspberry-aerolink) |
 

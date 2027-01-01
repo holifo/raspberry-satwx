@@ -28,16 +28,13 @@ class SatelliteController extends \Lib\Controller {
     $pass->list = $this->loadModel('Stats')->annotate($pass->list ?: []);
     # the pass in progress and the next ones
     $now = time();
-    # the Meteor passes only
-    $meteor = function ($p) { return strncmp((string) $p['sat_name'], 'METEOR', 6) === 0; };
-    $coming = array_values(array_filter($pass->list, function ($p) use ($now, $meteor) {
-      return $p['pass_end'] >= $now && $meteor($p);
+    $coming = array_values(array_filter($pass->list, function ($p) use ($now) {
+      return $p['pass_end'] >= $now;
     }));
     # every pass (today on) for the pass box beside the map: what it records (pass_plan.py),
     # its times and result; the Passes page links here with #pass=…
     $info = array();
     foreach ($pass->list as $p) {
-      if (!$meteor($p)) { continue; }
       $info[(string) $p['pass_start']] = array(
         'sat' => $p['sat_name'], 'start' => (int) $p['pass_start'], 'end' => (int) $p['pass_end'],
         'max_elev' => (int) $p['max_elev'], 'dir' => $p['direction'], 'az' => $p['pass_start_azimuth'],

@@ -19,11 +19,14 @@
     } catch (e) { var d = new Date(ms); return d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2); }
   }
 
+  // a Meteor received in HRPT ("M2-4 HRPT") is the same satellite on the map
+  function onMap(sat) { return String(sat).replace(/^(M2-\d) HRPT$/, function (x, m) { return 'METEOR-' + m.replace('-', ' '); }); }
+
   // the map keeps a message that comes before its orbit data is loaded and draws it once ready
   function send(p) {
     if (!frame.contentWindow) { return; }
     frame.contentWindow.postMessage(p
-      ? { type: 'sw1-pass', sat: p.sat, aos: p.aos, los: p.los, aosText: hhmm(p.aos), losText: hhmm(p.los) }
+      ? { type: 'sw1-pass', sat: onMap(p.sat), aos: p.aos, los: p.los, aosText: hhmm(p.aos), losText: hhmm(p.los) }
       : { type: 'sw1-pass', clear: true }, window.location.origin);
   }
 
@@ -63,7 +66,7 @@
     var p = sel ? PASSES[String(Math.round(sel.aos / 1000))] : null;
     if (!p) { passEl.hidden = true; passEl.innerHTML = ''; return; }
     var now = Date.now(), aos = p.start * 1000, los = p.end * 1000, h = '';
-    var colour = /^METEOR-M2 4/.test(p.sat) ? 'm24' : 'm23';
+    var colour = /HRPT$|^METOP/.test(p.sat) ? 'hrpt' : (/^METEOR-M2 4/.test(p.sat) ? 'm24' : 'm23');
     h += '<div class="pp-head sat-' + colour + '"><span class="sat-dot"></span><b>' + pesc(p.sat) + '</b> · ' +
          pesc(PT.title || 'Pass details') + '<button type="button" class="pp-close" aria-label="' + pesc(PT.close || 'Clear track') + '">&times;</button></div>';
     h += '<dl>';
@@ -143,7 +146,7 @@
       return b.dataset.sat === want.sat && parseInt(b.dataset.start, 10) * 1000 === want.aos;
     })[0] || null;
     selected = want;
-    chosen = want.sat;
+    chosen = onMap(want.sat);
     items.forEach(function (b) { b.classList.toggle('selected', b === match); });
     if (clearBtn) { clearBtn.hidden = false; }
     if (match) { match.scrollIntoView({ block: 'nearest' }); }
@@ -184,12 +187,13 @@
   var tr = window.tr || function (k, d) { return d; };
   var infoBody = document.getElementById('si-body');
   var tabs = Array.prototype.slice.call(document.querySelectorAll('.si-tab'));
-  var DOWNLINK = { 'METEOR-M2 3': '137.900 MHz LRPT', 'METEOR-M2 4': '137.900 MHz LRPT' };
-  var COLOUR = { 'M2 3': 'm23', 'M2 4': 'm24' };
+  var DOWNLINK = { 'METEOR-M2 3': '137.900 MHz LRPT', 'METEOR-M2 4': '137.900 MHz LRPT',
+                   'METOP-B': '1701.3 MHz AHRPT', 'METOP-C': '1701.3 MHz AHRPT' };
+  var COLOUR = { 'M2 3': 'm23', 'M2 4': 'm24', 'METOP-B': 'hrpt', 'METOP-C': 'hrpt' };
   var lastState = null;
 
   function pick(sat) {
-    chosen = sat;
+    chosen = sat ? onMap(sat) : sat;
     if (lastState) { render(lastState); }
   }
   tabs.forEach(function (t) { t.addEventListener('click', function () { pick(t.dataset.sat); }); });
@@ -235,7 +239,7 @@
     // the pass being recorded (from the schedule), then a satellite in range, then the next to rise
     var rec = items.filter(function (b) { return b.classList.contains('live'); })[0];
     if (rec) {
-      var r = sats.filter(function (x) { return x.name === rec.dataset.sat; })[0];
+      var r = sats.filter(function (x) { return x.name === onMap(rec.dataset.sat); })[0];
       if (r) { return r; }
     }
     var live = sats.filter(function (x) { return x.inRange; })[0];

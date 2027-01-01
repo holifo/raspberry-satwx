@@ -14,6 +14,7 @@
 /* ---- next pass / recording card ---- */
 .next-card { border: 1px solid var(--pl-line); border-left: 4px solid var(--m23); border-radius: 0;
   background: var(--pl-card); padding: 12px 16px; margin-top: 14px; }
+.next-card.sat-hrpt { border-left-color: var(--hrpt); }
 .next-card.sat-m24 { border-left-color: var(--m24); }
 .next-card.rec { border-left-color: var(--rec); }
 .next-top { display: flex; justify-content: space-between; color: var(--pl-dim); font-size: 0.85rem; }
@@ -52,6 +53,7 @@
 .pass-row:focus { outline: none; }
 .pass-row:focus-visible { box-shadow: inset 0 0 0 2px #4a90e2; }
 .pass-row.selected { background: var(--pl-hover); box-shadow: inset 3px 0 0 var(--m23); }
+.pass-row.sat-hrpt.selected { box-shadow: inset 3px 0 0 var(--hrpt); }
 .pass-row.sat-m24.selected { box-shadow: inset 3px 0 0 var(--m24); }
 .pass-row.live { background: rgba(229, 72, 77, 0.07); }
 .pass-row.past, .pass-row.skipped { color: var(--pl-faint); }
@@ -207,6 +209,7 @@
 .tl-grid { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(127, 140, 160, .25); }
 .tl-pass { position: absolute; bottom: 0; min-width: 4px; border-radius: 3px 3px 0 0; background: var(--m23); cursor: pointer;
   opacity: .55; transition: transform .12s, opacity .12s; transform-origin: bottom; }
+.tl-pass.sat-hrpt { background: var(--hrpt); }
 .tl-pass.sat-m24 { background: var(--m24); }
 .tl-pass.done { opacity: 1; box-shadow: 0 0 0 1px rgba(255, 255, 255, .7); }
 .tl-pass.failed { opacity: 1; background-image: repeating-linear-gradient(135deg, rgba(229, 72, 77, .95) 0 3px, transparent 3px 6px);
@@ -242,3 +245,6 @@ html[data-theme="dark"] .tl-track { box-shadow: inset 0 0 0 1px rgba(255, 255, 2
 }
 @media (prefers-reduced-motion: reduce) { .tl-pass.live { animation: none; } }
 .pass-list.tl-on + .pass-legend { display: none; }
+
+/* phones: the HRPT satellites' longer names wrap instead of being cut */
+@media (max-width: 575.98px) { .pass-row.sat-hrpt .c-sat { white-space: normal; overflow: visible; font-size: .78rem; line-height: 1.2; } }

@@ -232,7 +232,7 @@ class HomeController extends \Lib\Controller {
     header('Cache-Control: no-store');
     $now = time();
     $q = $this->db_conn->query("SELECT sat_name, pass_start, pass_end, max_elev FROM predict_passes
-                                WHERE is_active = 1 AND pass_start > $now AND pass_start < " . ($now + 3 * 3600) . " AND sat_name LIKE 'METEOR%'
+                                WHERE is_active = 1 AND pass_start > $now AND pass_start < " . ($now + 3 * 3600) . "
                                 ORDER BY pass_start LIMIT 20;");
     $passes = array();
     while ($q && ($r = $q->fetchArray(SQLITE3_ASSOC))) {

@@ -19,6 +19,7 @@ div#meteor-map.sat-map { grid-area: map; width: 100%; height: 100%; min-height: 
 .si-tab:focus { outline: none; }
 .si-tab:focus-visible { box-shadow: inset 0 0 0 2px var(--pl-dim); }
 .si-tab.active { color: inherit; border-bottom-color: var(--m23); }
+.si-tab.sat-hrpt.active { border-bottom-color: var(--hrpt); }
 .si-tab.sat-m24.active { border-bottom-color: var(--m24); }
 
 .si-body { overflow-y: auto; overflow-x: hidden; min-height: 0; padding: 10px 12px 12px; font-size: 0.86rem; }
@@ -55,8 +56,11 @@ div#meteor-map iframe { border: 0; width: 100%; height: 100%; display: block; }
 .sat-pass:focus { outline: none; }
 .sat-pass:focus-visible { box-shadow: inset 0 0 0 2px var(--m23); }
 .sat-pass.selected { background: var(--pl-hover); box-shadow: inset 3px 0 0 var(--m23); }
+.sat-pass.sat-hrpt.selected { box-shadow: inset 3px 0 0 var(--hrpt); }
 .sat-pass.sat-m24.selected { box-shadow: inset 3px 0 0 var(--m24); }
-.sat-pass.skipped { opacity: 0.55; }
+.sat-pass.skipped, .sat-pass.skipped .sp-sat, .sat-pass.skipped .sp-time, .sat-pass.skipped .sp-elev { color: var(--pl-dim); }
+.sat-pass.skipped .sp-time { text-decoration: line-through; }
+.sat-pass.skipped .sat-dot { opacity: .5; }
 .sp-top, .sp-bottom { display: flex; align-items: center; gap: 8px; }
 .sp-top .sat-dot { margin-right: 0; }
 .sp-sat { font-weight: 600; }
@@ -113,3 +117,5 @@ div#meteor-map iframe { border: 0; width: 100%; height: 100%; display: block; }
 html[data-theme="dark"] .si-pass .pp-down.main b { color: #5fd38a; }
 html[data-theme="dark"] .si-pass .pp-fail { color: #ff8b7e; }
 .sat-info .si-pass dd { text-align: start; }
+
+@media (max-width: 575.98px) { .si-tab.sat-hrpt { font-size: .8rem; white-space: nowrap; padding-inline: 4px; } }

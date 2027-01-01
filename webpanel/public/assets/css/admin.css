@@ -303,3 +303,6 @@
   .sec-table th:not(:first-child), .sec-table td:not(.an-name) { white-space: normal !important; }
   .sec-table th, .sec-table td { overflow-wrap: anywhere; }
 }
+
+@media (max-width: 575.98px) { .admin-row.sat-hrpt .a-sat { white-space: normal; font-size: .64rem; letter-spacing: -.02em; line-height: 1.2; }
+  .admin-row.sat-hrpt .a-sat .sat-dot { display: none; } }

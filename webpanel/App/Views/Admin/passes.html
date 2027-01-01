@@ -72,7 +72,7 @@
 
   <p class="note"><i class="fas fa-exclamation-triangle"></i>{{ lang['admin_pass_delete_warning'] }}</p>
 
-  {% set sat_colours = {'METEOR-M2 3': 'm23', 'METEOR-M2 4': 'm24'} %}
+  {% set sat_colours = {'METEOR-M2 3': 'm23', 'METEOR-M2 4': 'm24', 'M2-3 HRPT': 'hrpt', 'M2-4 HRPT': 'hrpt', 'METOP-B': 'hrpt', 'METOP-C': 'hrpt'} %}
   {% set now_s = 'now'|date('U') %}
   {% set today = now_s|date('Y-m-d') %}
   {% set tomorrow = (now_s + 86400)|date('Y-m-d') %}
@@ -115,7 +115,7 @@
                   data-pass-start="{{ pass.pass_start|date(constant('Config\\Config::DATETIME_FORMAT')) }}"
                   data-pass-end="{{ pass.pass_end|date(constant('Config\\Config::DATETIME_FORMAT')) }}"
                   data-target="#confirmDeletePass" title="{{ lang['delete']|default('Delete') }}"><i class="fa fa-trash"></i></button>
-          <span class="a-sat"><span class="sat-dot"></span>{{ pass.sat_name|replace({'METEOR-': ''}) }}
+          <span class="a-sat"><span class="sat-dot"></span>{{ pass.sat_name|replace({'METEOR-': '', '-': '‑'}) }}
             {% if conflict %}<i class="fas fa-exclamation-triangle st-conflict" title="{{ lang['conflicting_pass'] }}"></i>{% endif %}</span>
           <span class="a-time">{{ pass.pass_start|date('H:i') }}<span class="t-end">&ndash;{{ pass.pass_end|date('H:i') }}</span></span>
           <span class="c-elev"><span class="elev-bar{% if pass.max_elev < 30 %} low{% endif %}"><span style="width: {{ (pass.max_elev / 90 * 100)|round }}%"></span></span><span class="elev-val">{{ pass.max_elev }}&deg;</span></span>

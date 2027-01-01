@@ -5,7 +5,7 @@
 > web panel can be reached from the internet, and keep `lock_admin_page: true`.
 
 `/admin/settings` shows every setting of `config/settings.yml` in eleven tabs, one per
-section: Station, Receiver, Meteor satellites, Geostationary dish, Images, Image label, Maps, Web
+section: Station, Receiver, Meteor satellites, Geostationary dish, HRPT dish, Images, Image label, Maps, Web
 panel, Discord, Antenna rotator and Housekeeping. Each section folds its rarely used settings (test scripts, SDR indexes, frequency
 offsets, ...) under **Advanced**, and settings that only matter when another one is on are greyed
 out until it is. The search box finds a setting by its name, key or help text.

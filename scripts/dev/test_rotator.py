@@ -74,6 +74,31 @@ def test_geometry():
   check(rotator.to_rotator(cfg(), -10, 95) == (350.0, 90.0), 'by hand: wrapped azimuth, capped elevation')
 
 
+def test_dish():
+  # a narrow dish (HRPT): elevation correction, distance on the sky, the sun, a lead and a finer step
+  c = cfg(el_offset=2)
+  check(rotator.to_rotator(c, 100, 30) == (100.0, 32.0) and rotator.from_rotator(c, 100, 32) == (100.0, 30.0),
+        'the elevation correction goes out and comes back')
+  mode, mv = rotator.plan_moves([(0, 60, 10), (1, 61, 12)], c)
+  check(abs(mv[0][2] - 12) < 1e-6, 'a pass is followed with the elevation correction')
+  check(abs(rotator.apart(0, 0, 90, 0) - 90) < 1e-6 and abs(rotator.apart(10, 60, 20, 60) - 5.0) < 0.1,
+        'the distance on the sky: 10 degrees of azimuth at 60 up are 5')
+  try:
+    import ephem  # noqa: F401
+  except ImportError:
+    print('  (sun left out: no ephem)')
+    return
+  keep = rotator.now
+  try:
+    rotator.now = lambda: 1782035400                                 # 21/06/2026 09:50 UTC
+    az, el = rotator.sun_now(cfg())
+    check(70 < el < 78 and 120 < az < 180, 'the midsummer sun before noon, high in the south-east (%.1f, %.1f)' % (az, el))
+    rotator.now = lambda: 1782075600                                 # 21:00 UTC
+    check(rotator.cmd_sun(cfg()).get('error') == 'sun_down', 'no pointing at a sun below the horizon')
+  finally:
+    rotator.now = keep
+
+
 def p(project, sat, start, dur, elev, lead=60):
   return {'project': project, 'sat': sat, 'start': start, 'end': start + dur, 'max_elev': elev, 'lead': lead}
 
@@ -311,6 +336,7 @@ if __name__ == '__main__':
   with open(tle_path, 'w') as f:
     f.write(TLE)
   test_geometry()
+  test_dish()
   test_rule()
   test_handover()
   test_sats()

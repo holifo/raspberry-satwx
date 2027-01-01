@@ -79,10 +79,10 @@ satellites, which can run beside it on the same Pi ([sibling projects](docs/two_
 | Family | Satellites | What you get |
 |---|:---:|---|
 | **Polar, LRPT** (137.9 MHz) | METEOR-M2 3, METEOR-M2 4 | Every composite the satellite's channels allow (MSA, Natural Colour, AVHRR 221, MCIR, IR, cold cloud tops, snow and ice, cloud phase, NDVI), a GIS-style capitals map, a daily map per day and night, a time-lapse |
+| **Polar, HRPT** (1.7 GHz, *not yet tried on a real dish*) | MetOp-B, MetOp-C, METEOR-M2 4 | Full resolution and every channel, with a dish on a rotator ([how](docs/hrpt.md)) |
 | **Geostationary, LRIT / HRIT** (1.7 GHz) | ELEKTRO-L3/L4/L5, GK-2A, GOES-18/19, FY-4A/B | Full-disk pictures all day from a small dish: every channel and SatDump's colour composites |
 
-NOAA's APT satellites are gone (the last, NOAA-15, was switched off in August 2025). Polar HRPT
-(Metop, FengYun-3, Meteor) on a tracking dish is planned.
+NOAA's APT satellites are gone (the last, NOAA-15, was switched off in August 2025).
 
 Every pass, also one that gave nothing, keeps a spectrogram (waterfall, SNR, decoder lock and
 elevation), a sky track and an elevation/azimuth graph.
@@ -96,6 +96,15 @@ elevation), a sky track and an elevation/azimuth graph.
 ## What is new
 
 <details open>
+<summary><b>1.19: HRPT with a tracking dish</b></summary>
+
+- MetOp-B, MetOp-C and METEOR-M2 4 in full resolution on 1.7 GHz, with a dish on the antenna rotator and its own
+  receiver ([how](docs/hrpt.md)). Tested with simulated signals, not yet on a real dish: reports are welcome.
+- The rotator has an elevation correction, a Sun button to check the aim, and shows how far off the satellite it points.
+
+</details>
+
+<details>
 <summary><b>1.18: five colour themes</b></summary>
 
 - Solarized Light, Nord, Dracula, Gruvbox and Neon (true black for OLED screens, with neon lines), beside Light and Dark.
@@ -287,6 +296,7 @@ elevation), a sky track and an elevation/azimuth graph.
 | **Receiver** | An RTL-SDR, Airspy, HackRF, SDRplay or MiriSDR, or an RTL-SDR on another computer through `rtl_tcp` | The install sets up its drivers ([receivers](docs/receivers.md)) |
 | **Antenna** | A 137 MHz antenna such as a QFH or V-dipole | The About > Antennas tab calculates one and prints a build sheet. To share it with another dongle, use an LNA and a proper splitter, not a Y cable ([hardware](docs/hardware.md#one-antenna-two-dongles)) |
 | **Geostationary** *(optional)* | A 60 cm-1 m dish with a 1.7 GHz LNA and a receiver of its own | ([geostationary](docs/geostationary.md)) |
+| **HRPT** *(optional)* | An 80 cm-1.2 m dish on a rotator, a 1.7 GHz feed and LNA, and a receiver of its own | ([HRPT](docs/hrpt.md)) |
 
 ```bash
 sudo apt install git -y
@@ -370,6 +380,7 @@ cd ~ && git clone https://github.com/holifo/raspberry-aerolink && cd raspberry-a
 - Schedules every METEOR-M2 3 / M2 4 pass above 15° with `at`, from CelesTrak orbits (backups: the TLE API, AMSAT, the SatNOGS DB).
 - Records and decodes each pass live with SatDump and makes every image the satellite's channels allow, annotated with the station's details.
 - Points an [antenna rotator](docs/rotator.md) at every pass, if you have one; it can be shared with Raspberry-Downlink.
+- Receives [HRPT](docs/hrpt.md), the full-resolution pictures of the MetOps and METEOR-M2 4, with a dish on that rotator (not yet tried on real hardware).
 - Drops the images of channels that carry no picture, and keeps the decoded frames (`.cadu`) of the last passes for re-processing.
 
 **The web panel** (nine languages: English, Deutsch, Français, Italiano, Español, Ελληνικά, 中文, हिन्दी, العربية; light or dark)
@@ -480,7 +491,7 @@ cd ~/raspberry-satwx && ./scripts/reprocess_all.sh
 | Topic | Pages |
 |---|---|
 | **Start here** | [User guide](docs/USER_GUIDE.md) · [two projects](docs/two_projects.md) · [troubleshooting](docs/troubleshooting.md) · [screenshots](docs/webpanel_screenshots.md) · [changelog](CHANGELOG.md) |
-| **Station** | [hardware](docs/hardware.md) · [antenna rotator](docs/rotator.md) · [receivers](docs/receivers.md) · [two RTL-SDRs](docs/two_rtlsdrs.md) · [gain](docs/gain.md) · [Trixie](docs/trixie.md) · [what the install changes](docs/install_changes.md) · [where the files are](docs/folders.md) · [upgrading from raspberry-noaa-v2](docs/upgrade_from_noaa_v2.md) |
+| **Station** | [hardware](docs/hardware.md) · [antenna rotator](docs/rotator.md) · [HRPT with a dish](docs/hrpt.md) · [receivers](docs/receivers.md) · [two RTL-SDRs](docs/two_rtlsdrs.md) · [gain](docs/gain.md) · [Trixie](docs/trixie.md) · [what the install changes](docs/install_changes.md) · [where the files are](docs/folders.md) · [upgrading from raspberry-noaa-v2](docs/upgrade_from_noaa_v2.md) |
 | **Satellites** | [METEOR-M2 LRPT](docs/meteor.md) · [decoding a pass again](docs/raw_recordings.md) · [geostationary](docs/geostationary.md) |
 | **Web panel and images** | [Admin settings](docs/admin_settings.md) · [band scan](docs/band_scan.md) · [the image label](docs/annotation.md) · [posting to Discord](docs/discord.md) |
 | **Upkeep** | [backups](docs/backups.md) · [pruning](docs/pruning.md) · [HTTPS](docs/tls_webserver.md) · [Cloudflare Tunnel](docs/cloudflare_tunnel.md) |

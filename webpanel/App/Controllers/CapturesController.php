@@ -23,7 +23,7 @@ class CapturesController extends \Lib\Controller {
     $like_totals = \Lib\Likes::totals(array_column($capture->list ?: [], 'file_path'));
     $args = array_merge($args, array('page' => 'captures', 'capture' => $capture,
                                      # the geostationary dish's state line
-                                     'geo' => self::geoStatus(),
+                                     'geo' => self::geoStatus(), 'hrpt' => self::hrptStatus(),
                                      'history_days' => self::HISTORY_DAYS,
                                      'like_totals' => $like_totals,
                                      'cur_page' => $page_number,
@@ -41,6 +41,13 @@ class CapturesController extends \Lib\Controller {
     $g['fresh'] = (time() - intval($g['made'] ?? 0)) < 120;
     if (!$g['fresh'] && ($g['state'] ?? '') === 'receiving') { $g['state'] = 'stopped'; }
     return $g;
+  }
+
+  # the HRPT dish while it records (live/hrpt.json, written by scripts/tools/hrpt.py watch); null otherwise
+  public static function hrptStatus() {
+    if (!defined('Config\\Config::HRPT_SATS') || Config::HRPT_SATS === '') { return null; }
+    $h = @json_decode((string) @file_get_contents(Config::IMAGE_PATH . '/live/hrpt.json'), true);
+    return (is_array($h) && !empty($h['sat']) && time() - intval($h['made'] ?? 0) < 60) ? $h : null;
   }
 
   # GET /captures/zip?pass_id=N (v1.11.0, "Download all" on a capture's page): every picture and
