@@ -1,4 +1,8 @@
 <p align="center">
+  If you like this project, please give it a <a href="https://github.com/holifo/raspberry-satwx">⭐ on GitHub</a>. It helps other people find it.
+</p>
+
+<p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/raspberry-satwx-dark.svg">
     <img src="assets/raspberry-satwx-light.svg" alt="Raspberry-SatWX" width="560">
@@ -33,10 +37,6 @@
   <a href="docs/two_projects.md"><b>With Downlink and AeroLink</b></a>&nbsp;·&nbsp;
   <a href="CHANGELOG.md"><b>Changelog</b></a>&nbsp;·&nbsp;
   <a href="https://github.com/holifo/raspberry-satwx/issues"><b>Issues</b></a>
-</p>
-
-<p align="center">
-  If you like this project, please give it a <a href="https://github.com/holifo/raspberry-satwx">⭐ on GitHub</a>. It helps other people find it.
 </p>
 
 <p align="center">
