@@ -208,7 +208,7 @@ PHP_PID=$!
 sleep 1
 
 # ---- photograph ------------------------------------------------------------------------
-[ -d "$CACHE/node_modules/playwright-core" ] || (cd "$CACHE" && npm install --silent playwright-core) || fail "npm install playwright-core failed"
+mkdir -p "$CACHE"; [ -d "$CACHE/node_modules/playwright-core" ] || (cd "$CACHE" && npm install --silent playwright-core) || fail "npm install playwright-core failed"
 mkdir -p "$OUT"
 rm -f "$OUT"/*.jpg
 say "Taking screenshots into ${OUT#$REPO/}"

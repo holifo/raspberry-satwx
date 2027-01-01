@@ -76,6 +76,8 @@ Change all but the webhook in `config/settings.yml` or Admin > Settings.
 `discord_alerts: true`, posts when something needs a look:
 
 - the last 3 Meteor passes made no images
+- the Meteors' signal is 2 dB or more weaker than the station's own average: the last 6 passes against
+  the earlier ones (60 days) that rose about as high. It ends when they are within 1 dB again
 - an RTL-SDR the station uses is missing on USB
 - a disk is 95 % full
 - the Pi is at 80 °C or more, or under-voltage (a weak power supply, which also adds noise)

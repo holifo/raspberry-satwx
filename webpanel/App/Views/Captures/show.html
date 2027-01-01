@@ -101,6 +101,34 @@
 </p>
 {% endif %}
 
+{# the raw recording (v1.17.0): how decoding it again went; the button is the owner's #}
+{% if raw and (raw.state or raw_button or raw_result) %}
+<div class="cap-note raw-note" id="raw">
+  <i class="fas fa-redo" aria-hidden="true"></i>
+  {% if raw_result and raw_result != 'started' %}
+    {{ {'busy': lang['raw_busy']|default('Another pass is being decoded again now: try later.'),
+        'pass': lang['raw_pass']|default('A pass is being recorded or starts within 15 minutes: try after it.'),
+        'gone': lang['raw_gone']|default('The raw recording is no longer there.'),
+        'fail': lang['raw_fail']|default('It could not be started (see the Live log).')}[raw_result] }}
+  {% elseif raw.state == 'running' %}
+    {{ lang['raw_running']|default('Being decoded again from the raw recording: this takes some minutes. Reload the page to see how it went.') }}
+  {% elseif raw.state == 'better' %}
+    {{ (lang['raw_better']|default('Decoded again from the raw recording: {a} frames instead of {b}. The signal numbers above are the live pass\'s.'))|replace({'{a}': raw.after, '{b}': raw.before}) }}
+  {% elseif raw.state == 'same' %}
+    {{ (lang['raw_same']|default('Decoded again from the raw recording, but it gave no more than the live decoding ({a} frames against {b}).'))|replace({'{a}': raw.after, '{b}': raw.before}) }}
+  {% elseif raw.state == 'failed' %}
+    {{ lang['raw_failed']|default('Decoding the raw recording again did not work (see the Live log).') }}
+  {% else %}
+    {{ (lang['raw_has']|default('The raw recording of this pass is kept ({mb} MB).'))|replace({'{mb}': raw.mb}) }}
+  {% endif %}
+  {% if raw_button and raw.state != 'running' and raw.state != 'better' %}
+  <form method="post" action="/admin/redecode" class="d-inline"><input type="hidden" name="sw1_csrf" value="{{ csrf_token }}"><input type="hidden" name="pass_id" value="{{ pass_id }}">
+    <button type="submit" class="btn btn-sm btn-outline-secondary" title="{{ lang['raw_hint']|default('Tries again with the steady interference lines taken out and with other decoder settings; better pictures replace these') }}">{{ lang['raw_again']|default('Decode again') }}</button>
+  </form>
+  {% endif %}
+</div>
+{% endif %}
+
 {% if geo %}
 <p class="cap-note geo-note"><i class="fas fa-globe-europe"></i> {{ (lang['geo_note']|default('A full-disk picture set from {sat}, a geostationary weather satellite: it stays over one point of the equator, so the station\'s dish receives it all day. Each set holds the channels that came in and the colour composites SatDump made of them; the time is the satellite\'s scan time.'))|replace({'{sat}': info.sat_name|default('')})|e }}</p>
 {% endif %}

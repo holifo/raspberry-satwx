@@ -8,7 +8,7 @@ Problems: the last three Meteor passes failed, an RTL-SDR from sdr.json missing 
 full, the Pi at 80 °C or more, under-voltage now, orbits (tmp/orbit.tle) older than two days, the
 HTTPS certificate (tls_auto) running out within ten days, the Meteors' RTL-SDR setting naming a
 dongle that isn't connected, and no Meteor pass scheduled for the next 18 hours (v1.6.0; alerts.sh
-then reschedules). Each new problem is posted once and
+then reschedules), and a signal weaker than the station's own average for six passes (v1.17.0). Each new problem is posted once and
 again every 24 hours while it lasts; a message says when it is fixed. State in tmp/alerts-state.json.
 Settings come from the environment (alerts.sh sources ~/.raspberry-satwx.conf with set -a).
 """
@@ -31,6 +31,7 @@ STATUS = os.path.join(IMAGES, 'live')
 STATE = os.path.join(HOME, 'tmp', 'alerts-state.json')
 REPEAT = 24 * 3600
 NOW = int(time.time())
+ACTIVE = set()           # the problems of the last run: some end later than they start
 
 
 def failed_passes():
@@ -169,9 +170,55 @@ def schedule_gap():
     return None if n else 'No Meteor pass is scheduled for the next 18 hours: the station reschedules.'
 
 
+# The Meteors' signal against the station's own (v1.17.0): each of the newest SIG_LAST passes is
+# compared with the average peak SNR of the earlier passes (SIG_DAYS) that rose about as high
+# (+/-12 degrees). A problem when the middle one is SIG_DROP dB or more below and nearly all are
+# weaker; over when the middle one is within SIG_OVER. Tuned on the station's passes of 21/12/2026 to
+# 01/01/2027: silent in the good week, a warning on 30/12 when the signal had fallen.
+SIG_LAST, SIG_DAYS, SIG_DROP, SIG_OVER, SIG_NEAR, SIG_MIN = 6, 60, 2.0, 1.0, 12, 5
+
+
+def signal_drop(passes, was=False):
+    """passes: [(max elevation, peak SNR)], oldest first. The drop in dB, or None."""
+    last, before = passes[-SIG_LAST:], passes[:-SIG_LAST]
+    diff = []
+    for el, snr in last:
+        like = [s for e, s in before if abs(e - el) <= SIG_NEAR]
+        if len(like) >= SIG_MIN:
+            diff.append(snr - sum(like) / len(like))
+    if len(diff) < SIG_LAST - 1:
+        return None
+    diff.sort()
+    n = len(diff)
+    mid = (diff[(n - 1) // 2] + diff[n // 2]) / 2
+    if was:
+        return -mid if mid < -SIG_OVER else None
+    return -mid if mid <= -SIG_DROP and sum(d < 0 for d in diff) >= n - 1 else None
+
+
+def weak_signal():
+    if not meteors_on():
+        return None
+    try:
+        db = sqlite3.connect('file:%s?mode=ro' % E.get('DB_FILE', os.path.join(HOME, 'db/panel.db')), uri=True, timeout=10)
+        # not the passes that say nothing about the antenna: the satellite's own fault, a receiver problem
+        rows = db.execute("""SELECT p.max_elev, d.snr_peak FROM decoded_passes d
+            JOIN predict_passes p ON p.pass_start = d.pass_start
+            WHERE p.sat_name LIKE 'METEOR%' AND d.snr_peak IS NOT NULL AND p.pass_start > ?
+              AND IFNULL(d.carrier_s, 0) < 30
+              AND IFNULL(p.fail_reason, '') NOT IN ('sat_fault', 'receiver', 'no_samples', 'no_sdr', 'sdr_busy')
+            ORDER BY p.pass_start""", (NOW - SIG_DAYS * 86400,)).fetchall()
+    except sqlite3.Error:
+        return None
+    drop = signal_drop([(float(e), float(s)) for e, s in rows], 'signal' in ACTIVE)
+    return ('The Meteor signal is about %.0f dB weaker than this station\'s own average (the last %d passes against earlier '
+            'ones of the same height). Check the antenna, the cable and its connectors, and what was plugged in nearby.'
+            % (drop, SIG_LAST)) if drop else None
+
+
 CHECKS = [('passes', failed_passes), ('sdr', sdr_missing), ('disk', disk_full), ('hot', hot),
           ('power', power), ('orbits', orbits), ('cert', certificate), ('meteor_sdr', meteor_sdr),
-          ('schedule', schedule_gap)]
+          ('schedule', schedule_gap), ('signal', weak_signal)]
 
 
 def main():
@@ -179,6 +226,7 @@ def main():
         state = json.load(open(STATE))
     except (OSError, ValueError):
         state = {}
+    ACTIVE.update(state)
     now = {}
     for key, fn in CHECKS:
         try:

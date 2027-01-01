@@ -383,6 +383,22 @@ class AdminController extends \Lib\Controller {
     View::renderTemplate('Admin/rotator.html', $args);
   }
 
+  # "Decode again" on a capture's page (v1.17.0): POST pass_id; scripts/redecode_meteor.sh --web as the
+  # station user (sudo rule 030_sw1-www-data), then back to the page with what came of it
+  public function redecodeAction($args) {
+    $id = is_scalar($_POST['pass_id'] ?? null) ? (int) $_POST['pass_id'] : 0;
+    $r = 'fail';
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && $id > 0 && $this->postOk()) {
+      $path = (string) $this->db_conn->querySingle('SELECT file_path FROM decoded_passes WHERE id = ' . $id);
+      list($res, $code) = $this->stationRun('redecode_meteor.sh', '--web', json_encode(['base' => basename($path)]));
+      if (is_array($res)) {
+        $r = !empty($res['ok']) ? 'started' : (in_array($res['error'] ?? '', \Lib\RawRecording::RESULTS, true) ? $res['error'] : 'fail');
+      }
+      if ($r === 'fail') { error_log('redecode_meteor.sh --web failed (' . $code . ')'); }
+    }
+    header('Location: ' . ($id > 0 ? '/captures/listImages?pass_id=' . $id . '&raw_r=' . $r . '#raw' : '/captures'));
+  }
+
   private function rotJson($data) {
     header('Content-Type: application/json; charset=utf-8');
     header('Cache-Control: no-store');

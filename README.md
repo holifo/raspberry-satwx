@@ -92,6 +92,16 @@ elevation), a sky track and an elevation/azimuth graph.
 ## What is new
 
 <details open>
+<summary><b>1.17: weak passes get a second try</b></summary>
+
+- The station can keep the raw recordings of the last passes and decode a weak one again with its
+  interference taken out ([how](docs/raw_recordings.md)).
+- An alert when the Meteors' signal falls below the station's own average.
+- The web panel brings its own styles, icons and map scripts: no other site is needed to show it.
+
+</details>
+
+<details>
 <summary><b>1.16: the satellite's own faults</b></summary>
 
 - A pass on which the satellite sent a bare carrier without data says so, and no longer counts against the
@@ -458,7 +468,7 @@ cd ~/raspberry-satwx && ./scripts/reprocess_all.sh
 |---|---|
 | **Start here** | [User guide](docs/USER_GUIDE.md) · [two projects](docs/two_projects.md) · [troubleshooting](docs/troubleshooting.md) · [screenshots](docs/webpanel_screenshots.md) · [changelog](CHANGELOG.md) |
 | **Station** | [hardware](docs/hardware.md) · [antenna rotator](docs/rotator.md) · [receivers](docs/receivers.md) · [two RTL-SDRs](docs/two_rtlsdrs.md) · [gain](docs/gain.md) · [Trixie](docs/trixie.md) · [what the install changes](docs/install_changes.md) · [where the files are](docs/folders.md) · [upgrading from raspberry-noaa-v2](docs/upgrade_from_noaa_v2.md) |
-| **Satellites** | [METEOR-M2 LRPT](docs/meteor.md) · [geostationary](docs/geostationary.md) |
+| **Satellites** | [METEOR-M2 LRPT](docs/meteor.md) · [decoding a pass again](docs/raw_recordings.md) · [geostationary](docs/geostationary.md) |
 | **Web panel and images** | [Admin settings](docs/admin_settings.md) · [band scan](docs/band_scan.md) · [the image label](docs/annotation.md) · [posting to Discord](docs/discord.md) |
 | **Upkeep** | [backups](docs/backups.md) · [pruning](docs/pruning.md) · [HTTPS](docs/tls_webserver.md) · [Cloudflare Tunnel](docs/cloudflare_tunnel.md) |
 

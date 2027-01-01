@@ -77,18 +77,7 @@ cp "$REPO/VERSION" "$WORK/wp/VERSION"
 cp "$REPO/CHANGELOG.md" "$WORK/wp/CHANGELOG.md"
 (cd "$WORK/wp" && composer install -q --no-interaction) || fail "composer install failed"
 
-# ---- local copies of the CDN libraries (cached between runs) --------------------
-say "Preparing local front-end libraries"
-mkdir -p "$CACHE"
-if [ ! -d "$CACHE/node_modules/three" ]; then
-  (cd "$CACHE" && npm init -y >/dev/null 2>&1 &&
-   npm install --silent bootstrap@4.6.0 @fortawesome/fontawesome-free@5.7.0 jquery@3.5.1 \
-     d3@7.9.0 topojson-client@3.1.0 satellite.js@5.0.0 world-atlas@2 three@0.170.0) || fail "npm install failed"
-fi
-mkdir -p "$WORK/wp/public/vendor"
-cp -r "$CACHE/node_modules/." "$WORK/wp/public/vendor/"
-
-# ---- config, sample data, CDN rewrite ----------------------------------------------
+# ---- config, sample data ------------------------------------------------------------
 say "Rendering Config.php and seeding sample data"
 python3 - "$REPO" "$WORK" "$HAVE_IM" <<'PY' || fail "preparing the test copy failed"
 import sys, os, re, json, glob, sqlite3, time, subprocess, shutil, yaml, jinja2
@@ -133,27 +122,6 @@ if os.environ.get('TEST_ROTATOR', '1') == '1':
                'az': 268.4, 'el': 61.2, 'taz': 270.1, 'tel': 62.0, 'updated': _now + 7200, 'pid': 0},
               open(os.path.join(srv, 'images', 'live', 'rotator.json'), 'w'))
 open(os.path.join(wp, 'Config/Config.php'), 'w').write(cfg)
-
-# CDN links -> local copies
-cdn = {
-  'https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/css/bootstrap.min.css': '/vendor/bootstrap/dist/css/bootstrap.min.css',
-  'https://use.fontawesome.com/releases/v5.7.0/css/all.css': '/vendor/@fortawesome/fontawesome-free/css/all.css',
-  'https://code.jquery.com/jquery-3.5.1.slim.min.js': '/vendor/jquery/dist/jquery.slim.min.js',
-  'https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/js/bootstrap.bundle.min.js': '/vendor/bootstrap/dist/js/bootstrap.bundle.min.js',
-  'https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js': '/vendor/d3/dist/d3.min.js',
-  'https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js': '/vendor/topojson-client/dist/topojson-client.min.js',
-  'https://cdn.jsdelivr.net/npm/satellite.js@5.0.0/dist/satellite.min.js': '/vendor/satellite.js/dist/satellite.min.js',
-  'https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json': '/vendor/world-atlas/countries-50m.json',
-  'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js': '/vendor/three/build/three.module.min.js',
-  'https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json': '/vendor/world-atlas/countries-110m.json',
-}
-for f in glob.glob(os.path.join(wp, 'App/Views/**/*.html'), recursive=True) + glob.glob(os.path.join(wp, 'App/Static/*.html')):
-    s = open(f, encoding='utf-8').read(); o = s
-    for a, b in cdn.items():
-        s = s.replace(a, b)
-    s = re.sub(r'\s+integrity="[^"]+"', '', s)
-    if s != o:
-        open(f, 'w', encoding='utf-8').write(s)
 
 # Meteor orbits for the live map (a fixed sample: the map propagates it to now)
 shutil.copy(os.path.join(repo, 'scripts/dev/fixtures/meteor.tle'), os.path.join(wp, 'App/Static/meteor.tle'))
@@ -713,6 +681,27 @@ for page in /nope /home/nope /home/__construct /captures/listImages "/captures/l
   else
     printf "  \033[31mFAIL\033[0m  %-36s HTTP %s\n" "$page" "$code"; FAILED=1
   fi
+done
+
+# a capture with a raw recording (v1.17.0): the button, and what decoding it again gave
+RAW=$(sqlite3 "$WORK/panel.db" "SELECT id || ' ' || file_path FROM decoded_passes WHERE file_path GLOB '*METEOR-M2-[34]-[0-9]*' ORDER BY id DESC LIMIT 1;")
+raw_page() { curl -s "http://127.0.0.1:$PORT/captures/listImages?pass_id=${RAW%% *}"; }
+raw_base=$(basename "${RAW#* }")
+if [ -n "$RAW" ]; then
+  echo "{\"$raw_base\":{\"start\":1,\"mb\":1840,\"frames\":0}}" > "$WORK/srv/images/live/raw.json"
+  raw_page | grep -q 'action="/admin/redecode"' && echo "{\"base\":\"$raw_base\",\"state\":\"better\",\"before\":0,\"after\":1165,\"time\":1}" > "$WORK/srv/images/live/redecode.json"
+  if raw_page | grep -q '1165 frames instead of 0'; then printf "  \033[32mPASS\033[0m  raw recording on the capture's page\n"
+  else printf "  \033[31mFAIL\033[0m  raw recording on the capture's page\n"; FAILED=1; fi
+fi
+
+# the page's libraries come from the station itself (v1.17.0, scripts/dev/fetch_lib.sh)
+if grep -rnE '(src|href|data-[a-z]+|URL)\s*=\s*.?https?://[^" ]*\.(js|css|json)\b' "$WORK/wp/App/Views" "$WORK/wp/App/Static" --include=*.html; then
+  printf "  \033[31mFAIL\033[0m  a page loads a file from another site\n"; FAILED=1
+fi
+for f in $(grep -rhoE '/assets/lib/[A-Za-z0-9_./@-]+' "$WORK/wp/App/Views" "$WORK/wp/App/Static" | sort -u) \
+         /assets/lib/fontawesome-free/webfonts/fa-{solid-900,regular-400,brands-400}.woff2; do
+  code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$PORT$f")
+  [ "$code" == "200" ] || { printf "  \033[31mFAIL\033[0m  %-36s HTTP %s\n" "$f" "$code"; FAILED=1; }
 done
 
 # script errors in a real browser (a page can render and still have a script that throws)

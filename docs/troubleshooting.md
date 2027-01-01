@@ -179,7 +179,8 @@ passes whose recordings are still kept, run `./scripts/reprocess_meteor.sh`; to 
 the station still has data for, `./scripts/reprocess_all.sh`.
 
 Meteor passes have no audio: SatDump decodes them live and the station keeps the decoded frames (`.cadu`) of the newest
-`keep_recordings` passes.
+`keep_recordings` passes. To try a weak pass again with its interference taken out, the station needs its
+[raw recording](raw_recordings.md).
 
 # White, yellow or Black Images
 

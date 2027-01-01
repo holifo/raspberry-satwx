@@ -282,8 +282,26 @@ fi
 
 log "$SATDUMP live meteor_m2-x_lrpt${mode} $audio_temporary_storage_directory --source $receiver --samplerate $samplerate $ppm_correction ${FREQ_OFFSET} --frequency ${METEOR_FREQUENCY}e6 $sdr_id_option $SDR_DEVICE_ID $gain_args $bias_tee_option $SDR_EXTRA_OPTIONS $finish_processing --fill_missing --timeout $CAPTURE_TIME $spectro_opts" "INFO"
 satdump_started=$(date +%s)
+# a raw copy of what the RTL-SDR sends (v1.17.0, keep_raw_recordings): SatDump runs exactly as
+# before, with rtl_tee.c copying the samples; anything missing for it only leaves the copy out
+RAW_FILE=""; tee_env=()
+if [ "${KEEP_RAW_RECORDINGS:-0}" -gt 0 ] && [ "$receiver" == "rtlsdr" ]; then
+  mkdir -p "$RAW_DIR" && chmod 700 "$RAW_DIR"
+  raw_prune
+  raw_max=$(( CAPTURE_TIME * 2048000 + 20000000 ))
+  raw_free=$(df -Pm "$RAW_DIR" 2>/dev/null | awk 'NR == 2 { print $4 }')
+  if [ "${raw_free:-0}" -lt $(( raw_max / 1000000 + RAW_SPARE_MB )) ]; then
+    log "No raw recording of this pass: only ${raw_free:-0} MB free on its disk" "WARN"
+  elif raw_lib=$(raw_tee_lib); then
+    RAW_FILE="$RAW_DIR/$FILENAME_BASE.cu8"
+    tee_env=(env "LD_PRELOAD=$raw_lib" "SW1_TEE_FILE=$RAW_FILE" "SW1_TEE_MAX=$raw_max")
+    log "Raw recording to $RAW_FILE" "INFO"
+  else
+    log "No raw recording: scripts/tools/rtl_tee.c could not be built (gcc)" "WARN"
+  fi
+fi
 run_live() {     # TIMEOUT
-  $SATDUMP live meteor_m2-x_lrpt${mode} "$audio_temporary_storage_directory" --source $receiver --samplerate $samplerate $ppm_correction ${FREQ_OFFSET} --frequency "${METEOR_FREQUENCY}e6" $sdr_id_option $SDR_DEVICE_ID $gain_args $bias_tee_option $SDR_EXTRA_OPTIONS $finish_processing --fill_missing --timeout "$1" $spectro_opts >> $SATWX_LOG 2>&1
+  "${tee_env[@]}" $SATDUMP live meteor_m2-x_lrpt${mode} "$audio_temporary_storage_directory" --source $receiver --samplerate $samplerate $ppm_correction ${FREQ_OFFSET} --frequency "${METEOR_FREQUENCY}e6" $sdr_id_option $SDR_DEVICE_ID $gain_args $bias_tee_option $SDR_EXTRA_OPTIONS $finish_processing --fill_missing --timeout "$1" $spectro_opts >> $SATWX_LOG 2>&1
 }
 log_mark=$(stat -c %s "$SATWX_LOG" 2>/dev/null || echo 0)
 run_live "$CAPTURE_TIME"
@@ -631,6 +649,14 @@ fi
 # the channels the pass sent, for its page (either row above)
 [ -n "$channels_sent" ] && $SQLITE3 $DB_FILE "UPDATE decoded_passes SET channels = '$channels_sent' WHERE pass_start = $EPOCH_START;" >> $SATWX_LOG 2>&1
 
+# the raw recording's numbers, for the web panel and scripts/redecode_meteor.sh
+if [ -n "$RAW_FILE" ] && [ -s "$RAW_FILE" ]; then
+  printf '{"start":%s,"rate":%d,"mode":"%s","quality":%s,"snr_peak":%s,"carrier_s":%s,"frames":%d}\n' "$EPOCH_START" \
+    "$(awk -v s="$samplerate" 'BEGIN { printf "%d", s }')" "$mode" "${q_quality/NULL/null}" "${q_snr_peak/NULL/null}" \
+    "${q_carrier/NULL/null}" "$(( cadu_bytes / 1024 ))" > "${RAW_FILE%.cu8}.json"
+  log "Raw recording kept ($(du -h "$RAW_FILE" | cut -f1))" "INFO"
+fi
+[ "${KEEP_RAW_RECORDINGS:-0}" -gt 0 ] && raw_prune
 rm -f "${SPECTRO_DATA}" "${SPECTRO_STATS}"
 
 # calculate and report total time for capture

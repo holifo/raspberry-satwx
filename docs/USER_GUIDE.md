@@ -461,6 +461,7 @@ install ntpsec; `ntp_server` is then not used.
 | `meteor_m2_3_sat_min_elevation`, `meteor_m2_4_sat_min_elevation` | 15 | Lowest pass elevation scheduled (suits a QFH) |
 | `days_to_schedule_passes` | 7 | How far ahead passes are scheduled |
 | `keep_recordings` | 5 | How many `.cadu` recordings to keep (0 = none) |
+| `keep_raw_recordings` | 0 | How many raw recordings to keep, to [decode a weak pass again](raw_recordings.md) (1.8 GB each; 0 = off) |
 | `daily_map` | true | The daily map page and its maps |
 | `map_capitals` | true | Capital cities' names on the map images and the daily map |
 | `capitals_map_style` | gis | Each pass's capitals map: `gis` (Lambert conic, grid, white coasts, orange borders, yellow capitals, red station cross) or `classic` (north up, capitals in green) |

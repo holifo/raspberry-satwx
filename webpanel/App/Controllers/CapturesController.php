@@ -92,6 +92,11 @@ class CapturesController extends \Lib\Controller {
                                      'pass_id' => (int) ($pass_id ?? 0),
                                      'likes' => \Lib\Likes::on() ? \Lib\Likes::forPass($capture->image_path) : null));
 
+    # its raw recording (v1.17.0, scripts/redecode_meteor.sh): decoding it again is the owner's button
+    $args['raw'] = \Lib\RawRecording::forPass($capture->image_path);
+    $args['raw_button'] = \Lib\Security::isAdmin();
+    $args['raw_result'] = in_array($args['raw_r'] ?? '', \Lib\RawRecording::RESULTS, true) ? $args['raw_r'] : '';
+
     View::renderTemplate('Captures/show.html', $args);
   }
 }

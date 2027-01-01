@@ -24,6 +24,7 @@ thousands of pictures and a file browser shows them in order.
 
 /srv/satwx/audio/                               recordings (download links at /recordings/)
 └── meteor/                                Meteor frames (.cadu, the newest keep_recordings)
+    ├── raw/                               raw recordings (keep_raw_recordings, not served)
     ├── products/                          what the daily map is drawn from (2 days)
     └── products-skipped/                  why a pass was left off the daily map (3 days)
 

@@ -2,6 +2,22 @@
 
 All notable changes to Raspberry-SatWX. Releases are `## Raspberry-SatWX vX (date)`.
 
+## Raspberry-SatWX v1.17.0 (2027-01-01)
+
+### Added
+- **Decode a weak pass again.** With `keep_raw_recordings` the station keeps everything the RTL-SDR heard during
+  the newest passes and the newest weak ones. **Decode again** on a pass's page (signed in to Admin), or
+  `scripts/redecode_meteor.sh`, takes out the steady interference lines, tries other decoder settings and, when
+  that gives more, replaces the pictures ([how](docs/raw_recordings.md)). About 1.8 GB a pass: for an SSD
+  or a hard disk, and off on a new station.
+- **An alert when the signal weakens:** the last 6 Meteor passes against the station's own earlier passes of the
+  same height. On Home, and on Discord when alerts are on.
+
+### Changed
+- **The web panel needs no other site.** Bootstrap, jQuery, the icons and the map scripts come from the station
+  itself, so the pages look right without internet and visitors' browsers ask nobody else for them.
+- Re-processing a pass keeps its link and its likes.
+
 ## Raspberry-SatWX v1.16.0 (2027-01-01)
 
 ### Added

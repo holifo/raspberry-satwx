@@ -643,3 +643,26 @@ shared_free_dongle() {
     pkill -f "(rtl_fm -f [0-9.]+M -M fm|rtl_sdr -s [0-9]+ -f [0-9]+) .*-d ${idx} " 2>/dev/null
   done
 }
+
+# ---- raw recordings (v1.17.0, keep_raw_recordings, docs/raw_recordings.md) ------------------------
+# $RAW_DIR/<base>.cu8: every sample the RTL-SDR sent during a pass (rtl_tee.c beside SatDump);
+# $RAW_DIR/<base>.json: its numbers. The folder is closed to the web server (1.8 GB files).
+RAW_DIR="${METEOR_AUDIO_OUTPUT:-/srv/satwx/audio/meteor}/raw"
+RAW_SPARE_MB=${RAW_SPARE_MB:-5000}      # left free on the disk after a recording
+
+# raw_tee_lib: the path of the built rtl_tee library (built again when its source is newer); fails
+# when it can't be built
+raw_tee_lib() {
+  local src="$SATWX_HOME/scripts/tools/rtl_tee.c" lib="$SATWX_HOME/tmp/rtl_tee.so"
+  if [ ! -s "$lib" ] || [ "$src" -nt "$lib" ]; then
+    gcc -shared -fPIC -O2 -o "$lib.new" "$src" -ldl -lpthread >> "$SATWX_LOG" 2>&1 && mv "$lib.new" "$lib" || return 1
+  fi
+  echo "$lib"
+}
+
+# raw_prune: keeps the newest KEEP_RAW_RECORDINGS recordings and the newest that many weak ones, and
+# lists them for the web panel ($STATUS_DIR/raw.json)
+raw_prune() {
+  python3 "$SATWX_HOME/scripts/tools/raw_list.py" "$RAW_DIR" "${KEEP_RAW_RECORDINGS:-0}" "$STATUS_DIR/raw.json" 2>> "$SATWX_LOG" |
+    while read -r old; do log "Deleted the raw recording $old" "INFO" > /dev/null; done
+}

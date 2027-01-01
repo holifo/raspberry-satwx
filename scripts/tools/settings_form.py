@@ -66,6 +66,7 @@ FORM = [
     ('select_best_overlapping_passes', 'r', 'Pick the best of overlapping passes', 'When the two satellites\' passes overlap, keep the higher one. Off: both stay and you delete one yourself.'),
     ('days_to_schedule_passes', 'r', 'Days to schedule', 'How many days ahead the passes are scheduled (today counts as 1).'),
     ('keep_recordings', '', 'Recordings to keep', 'The newest N recordings (.cadu frames) stay for download and re-processing (0 = none).'),
+    ('keep_raw_recordings', '', 'Raw recordings to keep', 'All the RTL-SDR heard during the newest N passes and the newest N weak ones, so a weak pass can be decoded again from its page. About 1.8 GB each: for an SSD or a hard disk, not an SD card (0 = off).'),
     ('meteor_m2_3_freq_offset', 'ap', 'Frequency offset', 'PPM correction (RTL-SDR). Admin > Reception suggests a value from your passes.'),
     ('meteor_m2_3_schedule_sun_min_elevation', 'arp', 'Record only with the sun above', 'Degrees; -90 records day and night.'),
     ('meteor_m2_3_80k_interleaving', 'ap', '80k mode', 'Decode the 80 kbit/s interleaved signal instead of the usual 72k.'),
@@ -141,7 +142,7 @@ FORM = [
     ('discord_site_url', '', 'Web panel address', 'The web panel as seen from the internet, for a link to each capture (empty = no link).'),
     ('discord_images', '', 'Images per post', '0-9.'),
     ('discord_sky_track', '', 'Post the sky track', 'Add the sky track graph to each post.'),
-    ('discord_alerts', '', 'Station alerts', 'A message when the station needs a look (failed passes, a missing receiver, a full disk, a hot {machine}, old orbits) and when it is fine again.'),
+    ('discord_alerts', '', 'Station alerts', 'A message when the station needs a look (failed passes, a signal weaker than usual, a missing receiver, a full disk, a hot {machine}, old orbits) and when it is fine again.'),
     ('discord_weekly', '', 'Weekly summary', 'On Monday morning: the last seven days\' passes, how many made pictures, the average quality and the best picture.'),
   ]),
   ('rotator', [

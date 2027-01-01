@@ -118,6 +118,10 @@ delete_older_than_n: 30
 # /srv/satwx/audio/meteor for offline re-processing (other composites, projections, enhancements)
 # and can be downloaded from each capture's page; older ones are deleted (0 = keep none)
 keep_recordings: 5
+# raw recordings (v1.17.0, docs/raw_recordings.md): all the RTL-SDR heard during the newest N Meteor
+# passes, and during the newest N weak ones, so that a weak pass can be decoded again with its
+# interference taken out. About 1.8 GB a pass: for an SSD or a hard disk, not an SD card (0 = off)
+keep_raw_recordings: 0
 
 # Geostationary weather satellite (extra, v2.21.0, docs/geostationary.md): a dish with its own
 # 1.7 GHz LNA, pointed at one of them, receives its LRIT or HRIT broadcast all day

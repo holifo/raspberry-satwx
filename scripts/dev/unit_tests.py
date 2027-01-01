@@ -261,6 +261,65 @@ def test_fail_reason():
         check(got == want, f'pass_fail_reason {args}: {got}, expected {want}')
 
 
+def test_signal_drop():
+    """alerts.py signal_drop: six passes against the station's own earlier ones of the same height."""
+    sys.path.insert(0, os.path.join(ROOT, 'scripts', 'tools'))
+    import alerts
+    good = [(e, 5 + e / 5) for e in (20, 30, 40, 50, 60, 70, 25, 35, 45, 55) * 4]
+    last = [(e, 5 + e / 5) for e in (22, 48, 61, 33, 41, 57)]
+    check(alerts.signal_drop(good + last) is None, 'signal_drop: no change')
+    weak = [(e, s - 3) for e, s in last]
+    got = alerts.signal_drop(good + weak)
+    check(got is not None and 2.5 < got < 3.5, f'signal_drop: 3 dB weaker gave {got}')
+    check(alerts.signal_drop(good + [(e, s - (3 if i < 3 else 0)) for i, (e, s) in enumerate(last)]) is None, 'signal_drop: three weak passes only')
+    some = [(e, s - 1.5) for e, s in last]
+    check(alerts.signal_drop(good + some) is None and alerts.signal_drop(good + some, True) is not None, 'signal_drop: lasts until within 1 dB')
+    check(alerts.signal_drop(good[:3] + weak) is None, 'signal_drop: too little to compare with')
+
+
+def test_raw_list():
+    """raw_list.py choose: the newest passes and the newest weak ones."""
+    import raw_list
+    d = [('a', {'start': 1, 'quality': 10}), ('b', {'start': 2, 'quality': 20, 'carrier_s': 700}), ('c', {'start': 3, 'quality': 90}),
+         ('d', {'start': 4, 'quality': None}), ('e', {'start': 5, 'quality': 95}), ('f', {'start': 6, 'quality': 99})]
+    check(raw_list.choose(d, 2) == {'f', 'e', 'd', 'a'}, f'raw_list: {raw_list.choose(d, 2)}')
+    check(raw_list.choose(d, 0) == set(), 'raw_list: none kept with 0')
+
+
+def test_raw_clean():
+    """raw_clean.py: a steady line inside the signal goes, a signal beside it stays, at a quarter of the rate."""
+    try:
+        import numpy as np
+    except ImportError:
+        return
+    import contextlib
+    import io
+    import tempfile
+    import raw_clean
+    fs, n = 1.024e6, 1 << 22
+    t = np.arange(n) / fs
+    rng = np.random.default_rng(3)
+    x = 8 * (rng.normal(size=n) + 1j * rng.normal(size=n)) + 20 * np.exp(-2j * np.pi * 28100 * t)
+    x += 20 * np.exp(2j * np.pi * (9000 * t + 1500 * t * t))             # moves, like a satellite: 9 to 21 kHz
+    o = np.empty(2 * n)
+    o[0::2], o[1::2] = x.real, x.imag
+    with tempfile.TemporaryDirectory() as d:
+        a, b = os.path.join(d, 'a'), os.path.join(d, 'b')
+        np.clip(o + 127.5, 0, 255).astype(np.uint8).tofile(a)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            raw_clean.main(a, b, fs)
+        y = np.fromfile(b, '<i2').astype(float)
+    check(out.getvalue().split() == ['256000', '-28.1'], f'raw_clean: {out.getvalue().strip()}')
+    y = y[0::2] + 1j * y[1::2]
+    check(abs(len(y) - n / 4) < 9000, f'raw_clean: {len(y)} samples')
+    y = y[:1 << 19] if len(y) >= 1 << 19 else y
+    s = np.abs(np.fft.fft(y[20000:20000 + (1 << 19)] * np.hanning(len(y[20000:20000 + (1 << 19)])))) ** 2
+    f = np.fft.fftfreq(len(s), 4 / fs)
+    line, moving = s[np.abs(f + 28100) < 100].sum(), s[(f > 8000) & (f < 22000)].sum()
+    check(line < moving / 200, f'raw_clean: the line is still there ({line / moving:.4f})')
+
+
 def test_diagnose():
     php = shutil.which('php')
     if not php:
@@ -506,6 +565,9 @@ if __name__ == '__main__':
     test_changelog()
     test_spurs()
     test_satellite_carrier()
+    test_signal_drop()
+    test_raw_list()
+    test_raw_clean()
     test_fail_reason()
     test_diagnose()
     test_expect()
