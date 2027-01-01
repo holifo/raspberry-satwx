@@ -36,6 +36,10 @@
 </p>
 
 <p align="center">
+  If you like this project, please give it a <a href="https://github.com/holifo/raspberry-satwx">⭐ on GitHub</a>. It helps other people find it.
+</p>
+
+<p align="center">
   <a href="docs/webpanel_screenshots.md"><img src="docs/assets/screenshots/home.jpg" alt="The Home page of the web panel" width="720"></a><br>
   <sub>The Home page: station status, the next passes, the newest pictures and maps.</sub>
 </p>
