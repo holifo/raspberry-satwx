@@ -655,15 +655,29 @@ for page in $PAGES; do
   fi
   name=$(echo "$page" | sed 's#^/##; s#[/?=&\#]#_#g'); [ -z "$name" ] && name=root
   for width in 1000 390; do
-    "$CHROME" --headless=new --no-sandbox --disable-gpu --hide-scrollbars --virtual-time-budget=6000 \
+    timeout -k 5 60 "$CHROME" --headless=new --no-sandbox --disable-gpu --hide-scrollbars --virtual-time-budget=6000 \
       --window-size=$width,1100 --screenshot="$OUT/${name}_${width}_light.png" \
       "http://127.0.0.1:$PORT$page" >/dev/null 2>&1
-    "$CHROME" --headless=new --no-sandbox --disable-gpu --hide-scrollbars --virtual-time-budget=6000 \
+    timeout -k 5 60 "$CHROME" --headless=new --no-sandbox --disable-gpu --hide-scrollbars --virtual-time-budget=6000 \
       --force-dark-mode --blink-settings=preferredColorScheme=0 \
       --window-size=$width,1100 --screenshot="$OUT/${name}_${width}_dark.png" \
       "http://127.0.0.1:$PORT$page" >/dev/null 2>&1
   done
 done
+
+# every page in every theme (v1.18.0): contrast, sideways scrolling, cut-off and tiny text
+if NODE_PATH="${NODE_PATH:-$(npm root -g 2>/dev/null)}" node -e "require('playwright')" 2>/dev/null; then
+  LOOK=$(echo "$PAGES" | tr ' ' '\n' | grep -vE '^/(feed|latest|rotator/plan|rotator/live)$|^$')
+  # shellcheck disable=SC2086
+  if NODE_PATH="${NODE_PATH:-$(npm root -g)}" node "$(dirname "$0")/visual_check.js" "http://127.0.0.1:$PORT" "$OUT" \
+      "light dark solarized nord dracula gruvbox neon" "360 1000" $LOOK; then
+    printf "  \033[32mPASS\033[0m  every page in every theme\n"
+  else
+    head -20 "$OUT/visual.txt"; printf "  \033[31mFAIL\033[0m  the visual check (%s/visual.txt)\n" "$OUT"; FAILED=1
+  fi
+else
+  printf "  SKIP  the visual check (no playwright)\n"
+fi
 
 # /meteor (the old Sat info tab) must send old links to /about
 loc=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' "http://127.0.0.1:$PORT/meteor")

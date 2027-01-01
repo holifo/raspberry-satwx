@@ -17,9 +17,10 @@ a.kpi { color: inherit; text-decoration: none; } a.kpi:hover { filter: brightnes
 .st-sat-q { grid-column: 2 / -1; font-size: .82rem; color: var(--pl-dim); }
 
 /* quality against elevation */
-.st-scatter { width: 100%; height: auto; display: block; }
+.st-scatter { width: 100%; height: auto; display: block; overflow: visible; }
 .st-grid { stroke: var(--pl-line); stroke-width: 1; }
-.st-ax { font-size: 11px; fill: var(--pl-dim); }
+.st-ax { font-size: 12px; fill: var(--pl-dim); }
+@media (max-width: 575.98px) { .st-ax { font-size: 20px; } .st-dot { r: 6px; } }   /* the chart is half as big there */
 .st-dot { fill: var(--m23); fill-opacity: .8; stroke: var(--pl-card); stroke-width: 1; }
 .st-dot.sat-m24 { fill: var(--m24); }
 .st-dot.is-none { fill: none; stroke: #dc2626; stroke-width: 1.5; }
@@ -48,15 +49,16 @@ a .st-dot:hover { fill-opacity: 1; stroke: var(--pl-text, #111); }
 .st-hbar > span { display: block; background: var(--m24); }
 .st-spbar > span { display: block; background: #f59e0b; }
 .st-spbar > span.is-in { background: #dc2626; }
-.st-hl { font-size: 10px; color: var(--pl-dim); text-align: center; line-height: 14px; overflow: hidden; }
+.st-hl { font-size: 10px; color: var(--pl-dim); text-align: center; line-height: 14px; white-space: nowrap; }
 
 /* most liked */
-.st-heart { color: #e0245e; }
+.st-heart { color: #d01c55; }
 .st-liked { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
 .st-lk { display: block; border-radius: 10px; overflow: hidden; border: 1px solid var(--pl-line); color: inherit; text-decoration: none; }
 .st-lk img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; background: var(--pl-img, #111); }
 .st-lk-meta { display: flex; justify-content: space-between; gap: 6px; padding: 4px 8px; font-size: .78rem; }
-.st-lk-meta b { color: #e0245e; white-space: nowrap; }
+.st-lk-meta b { color: #d01c55; white-space: nowrap; }
+html[data-theme="dark"] .st-lk-meta b { color: #ff6f96; }
 
 @media (max-width: 575.98px) {
   .st-sat { grid-template-columns: 60px 1fr; }

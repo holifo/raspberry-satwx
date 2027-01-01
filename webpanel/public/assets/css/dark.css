@@ -51,7 +51,7 @@ html[data-theme="dark"] {
   --m24: #4fd1c5; --m24-bg: rgba(79,209,197,0.16); --m24-text: #4fd1c5;
   --accent: #a78bfa;
   --geo: #60a5fa; --geo-bg: rgba(96,165,250,0.15); --geo-text: #93c5fd;
-  --pl-line: #1f2d40; --pl-dim: #8fa3b8; --pl-faint: #5f7187; --pl-track: #1c2a3d;
+  --pl-line: #1f2d40; --pl-dim: #8fa3b8; --pl-faint: #8795a8; --pl-track: #1c2a3d;
   --pl-low: #4a5d74; --pl-hover: #131f30; --pl-card: #0e1826; --rec: #ff6b6b;
   --brand: #5b9cf5; --brand-soft: rgba(91,156,245,0.16); --shadow: none;
 }
@@ -107,13 +107,16 @@ html[data-theme="dark"] .lang-menu .dropdown-item.active { background: #2f80ed; 
 #theme-toggle { line-height: 1; padding: 0.3rem 0.5rem; }
 
 /* footer logo: its lettering follows the text colour */
+html[data-theme="dark"] .cx-tag-c { fill: #e09a5c; }
+html[data-theme="dark"] code { color: #f08cb8; }
+html[data-theme="dark"] .cx-tag-b { fill: #a3b0be; }
 html[data-theme="dark"] footer .rd-logo { color: #dbe4ee; }
-html[data-theme="dark"] footer .footer-credit, html[data-theme="dark"] footer .footer-credit a { color: #5f7187; }
+html[data-theme="dark"] footer .footer-credit, html[data-theme="dark"] footer .footer-credit a { color: #8fa3b8; }
 
 /* small phones: the navbar has no room for the timezone next to the toggle */
 @media (max-width: 575.98px) {
   header span.navbar-text.timezone { display: none; }
-  #theme-toggle { margin-right: 0 !important; }
+  #theme-menu { margin-right: 0 !important; }
 }
 html[data-theme="dark"] .sat-info dd.si-good { color: #5fd38a; }
 html[data-theme="dark"] .sat-info dd.si-warn { color: #f2b33d; }
@@ -136,3 +139,11 @@ html[data-theme="dark"] .ch-list .ch-ir { background: #4a1f18; color: #ff9f8a; }
 
 /* geostationary dish (v2.21.0) */
 html[data-theme="dark"] .geo-status.gs-bad { background: rgba(248,113,113,0.15); color: #fca5a5; }
+html[data-theme="dark"]:not([data-palette]) .btn-primary { background-color: #2563c9; border-color: #2563c9; color: #fff; }
+html[data-theme="dark"]:not([data-palette]) .btn-primary:hover { background-color: #3273dc; border-color: #3273dc; }
+html[data-theme="dark"]:not([data-palette]) .pv-btn.is-on { background: #2563c9; color: #fff; }
+html[data-theme="dark"]:not([data-palette]) .btn-outline-secondary { color: #b4c2d2; border-color: #4a5d74; }
+html[data-theme="dark"]:not([data-palette]) .btn-outline-danger, html[data-theme="dark"]:not([data-palette]) .btn-link.text-danger { color: #ff7b7b !important; border-color: #ff7b7b; }
+html[data-theme="dark"]:not([data-palette]) .cap-likes { color: #ff6f96; }
+html[data-theme="dark"]:not([data-palette]) .rx-ok, html[data-theme="dark"]:not([data-palette]) .rx-r-ok .rx-res, html[data-theme="dark"]:not([data-palette]) .hm-kp-tag { color: #4cd38a; }
+html[data-theme="dark"]:not([data-palette]) .rx-r-warn .rx-res, html[data-theme="dark"]:not([data-palette]) .kp-active .hm-kp-tag, html[data-theme="dark"]:not([data-palette]) .set-badge.install { color: #f2c14e; }

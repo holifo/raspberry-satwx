@@ -122,7 +122,7 @@ html[data-theme="dark"] .st-planned.mi-st { color: #7fb8ec; border-color: #7fb8e
 .cl-rel[open] > summary::before { transform: rotate(90deg); }
 .cl-ver { font-weight: 600; font-variant-numeric: tabular-nums; }
 .cl-date { color: var(--pl-dim); font-size: .9rem; font-variant-numeric: tabular-nums; }
-.cl-tag { margin-left: auto; font-size: .78rem; padding: 1px 8px; border-radius: 999px; background: #2f9e5b; color: #fff; }
+.cl-tag { margin-left: auto; font-size: .78rem; padding: 1px 8px; border-radius: 999px; background: #1f7d45; color: #fff; }
 .cl-rel.is-installed { border-color: #2f9e5b; }
 .cl-body { padding: 0 14px 12px 30px; line-height: 1.5; font-size: .93rem; overflow-wrap: anywhere; }
 .cl-body ul { margin: 0 0 6px; padding-left: 18px; }

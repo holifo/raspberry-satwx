@@ -3,9 +3,10 @@ footer {
   padding-bottom: 18px;
 }
 
+.rd-logo-2 { fill: #a86a00; } html[data-theme="dark"] .rd-logo-2 { fill: #f2b33d; }
 /* Raspberry-SatWX logo (Views/logo.html, inline SVG): text parts use currentColor */
 footer .rd-logo { display: block; margin: 0 auto; width: 330px; max-width: 84vw; height: auto; color: #1d2733; }
-footer .footer-credit { margin-top: 4px; font-size: 0.75rem; color: #7f8b99; }
+footer .footer-credit { margin-top: 4px; font-size: 0.75rem; color: #5c6876; }
 footer .footer-version { white-space: nowrap; }
 footer .footer-credit a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 footer .footer-credit a.footer-update, html[data-theme="dark"] footer .footer-credit a.footer-update { white-space: nowrap; margin-left: 6px; color: #d98a1c; font-weight: 600; text-decoration: none; }

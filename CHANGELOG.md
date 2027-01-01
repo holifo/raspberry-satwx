@@ -2,6 +2,28 @@
 
 All notable changes to Raspberry-SatWX. Releases are `## Raspberry-SatWX vX (date)`.
 
+## Raspberry-SatWX v1.18.0 (2027-01-01)
+
+### Added
+- **Five colour themes:** Solarized Light, Nord, Dracula, Gruvbox and **Neon**, which is true black for OLED screens
+  with glowing neon lines. They are in the new palette menu at the top right, beside Light, Dark and "As the device"
+  (the look so far, and still the default). Each browser remembers its own choice; the live map follows it too.
+
+### Changed
+- Small text everywhere is easier to read: every page was measured in every theme, on phone, tablet and computer
+  sizes, and faint greys, the menu's words, the log's times and some buttons got more contrast.
+
+### Fixed
+- **Translations:** 113 texts had been English in the other eight languages since v1.1.0 (the Passes page, the live log, the
+  map's buttons, the picture viewer). They are back, and a test now keeps them.
+- Admin > Settings on a phone: the install command ran off the edge of its box. It now shows in full, and one tap
+  selects all of it. The message after saving a single setting reads right.
+- On a phone: dates over the elevation in Admin > Captures, chart and drawing labels too small to read, the map's legend
+  under its buttons, tables wider than the screen in Admin > Reception and Security.
+- On a tablet, the Admin tabs made the page wider than the screen.
+- In Arabic: the last menu icon was cut, and the switches in Admin > Settings were hard to tap.
+- A page opened while a pass was being written could show "database is locked".
+
 ## Raspberry-SatWX v1.17.0 (2027-01-01)
 
 ### Added

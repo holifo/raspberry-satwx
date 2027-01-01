@@ -48,6 +48,7 @@ abstract class Controller {
   # establishes connection with database
   private function connectToDB() {
     $this->db_conn = new \SQLite3(Config::DB_FILE);
+    $this->db_conn->busyTimeout(5000);   // a pass writes now and then: wait for it
   }
 }
 

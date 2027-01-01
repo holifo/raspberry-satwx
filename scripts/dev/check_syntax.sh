@@ -49,6 +49,7 @@ scripts/dev/test_station_update.sh || fail "station-update"
 scripts/dev/test_sudo_password.sh || fail "scripts/dev/test_sudo_password.sh"
 scripts/dev/test_locale.sh || fail "scripts/dev/test_locale.sh"
 python3 scripts/dev/test_rotator.py || fail "scripts/dev/test_rotator.py"
+python3 -I scripts/dev/test_lang.py || fail "texts missing in a language"
 scripts/dev/lint_js.sh || fail "undefined names in scripts"
 [ $bad -eq 0 ] && echo "All syntax checks passed"
 exit $bad

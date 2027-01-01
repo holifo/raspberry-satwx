@@ -25,6 +25,8 @@
     2. a browser cache of the last CelesTrak download (max 12 hours old)
     3. a fresh download from CelesTrak
 -->
+<script src="/assets/js/themes.js" data-key="sw1-theme"></script>
+<link rel="stylesheet" href="/assets/css/themes.css">
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: #0a1220;
     font: 13px/1.4 -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: #dbe4ee; }
@@ -59,7 +61,9 @@
     @keyframes pulse { from { transform: scale(1); opacity: 0.8; } to { transform: scale(3.2); opacity: 0; } }
   }
   #legend { position: absolute; left: 8px; top: 8px; background: rgba(10,18,32,0.82);
-    border: 1px solid #22344d; border-radius: 8px; padding: 6px 10px; }
+    border: 1px solid #22344d; border-radius: 8px; padding: 6px 10px; box-sizing: border-box; max-width: calc(100% - 62px); }
+  @media (max-width: 480px) { #legend { font-size: 11px; padding: 4px 7px; } #legend .row + .row { margin-top: 1px; }
+    #legend .row .name { flex: none; } #legend .row .info { overflow: hidden; text-overflow: ellipsis; } }
   .row { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
   .row + .row { margin-top: 3px; }
   .sw { width: 16px; height: 3px; border-radius: 2px; flex: none; }
@@ -80,6 +84,13 @@
   #zoom button:hover { background: #16263b; }
   #zoom button:disabled { color: #4a5a6e; cursor: default; background: transparent; }
   #zoom button svg { width: 16px; height: 16px; vertical-align: middle; }
+  /* in the site's colour theme (themes.css); always a dark map */
+  html[data-palette], html[data-palette] body { background: var(--t-ins); color: #dbe4ee; }
+  html[data-palette] .ocean { fill: var(--t-ins); }
+  html[data-palette] .land { fill: color-mix(in srgb, var(--t-ins) 78%, var(--t-c3)); stroke: color-mix(in srgb, var(--t-ins) 45%, var(--t-c3)); }
+  html[data-palette] .grat { stroke: color-mix(in srgb, var(--t-ins) 84%, var(--t-c3)); }
+  html[data-palette="neon"] .land { fill: #06060c; stroke: var(--t-accent); stroke-opacity: .75; }
+  html[data-palette="neon"] .grat { stroke: #0b3a44; }
 </style>
 </head>
 <body>

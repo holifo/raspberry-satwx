@@ -92,6 +92,15 @@ elevation), a sky track and an elevation/azimuth graph.
 ## What is new
 
 <details open>
+<summary><b>1.18: five colour themes</b></summary>
+
+- Solarized Light, Nord, Dracula, Gruvbox and Neon (true black for OLED screens, with neon lines), beside Light and Dark.
+- Every page measured in every theme, from phone to computer: easier small text, no more cut-off parts.
+- Texts that had fallen back to English are translated again in all nine languages.
+
+</details>
+
+<details>
 <summary><b>1.17: weak passes get a second try</b></summary>
 
 - The station can keep the raw recordings of the last passes and decode a weak one again with its

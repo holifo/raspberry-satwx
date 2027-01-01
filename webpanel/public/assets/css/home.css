@@ -99,8 +99,8 @@
   background-image: linear-gradient(90deg, #e8e2c8 var(--lit), transparent var(--lit)); }
 .hm-moon[data-wax="1"] { transform: scaleX(-1); }
 .hm-kp { font-size: 1.6rem !important; line-height: 1.1; }
-.hm-kp-tag { font-size: .82rem; font-weight: 600; color: #2f9e57; }
-.kp-active .hm-kp-tag { color: #d18f00; }
+.hm-kp-tag { font-size: .82rem; font-weight: 600; color: #17784a; }
+.kp-active .hm-kp-tag { color: #8f5c0c; }
 .kp-storm .hm-kp-tag, .kp-storm .hm-kp { color: var(--rec); }
 .hm-note-s { color: var(--pl-dim); font-size: .8rem; margin: 10px 0 0; }
 

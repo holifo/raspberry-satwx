@@ -103,7 +103,7 @@ html[data-theme="dark"] .ant-exp { color: #f2c46d; border-color: #f2b33d; }
 .pat-ring { fill: none; stroke: var(--pl-line); }
 .pat-spoke { stroke: var(--pl-line); stroke-dasharray: 2 4; }
 .pat-ground { stroke: var(--pl-low); stroke-width: 1.5; stroke-dasharray: 6 4; }
-.pat-tick { fill: var(--pl-faint); font-size: 10px; }
+.pat-tick { fill: var(--pl-faint); font-size: 12px; }
 .pat-tot { fill: rgba(124, 92, 214, .10); stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 5 4; }
 .pat-rh { fill: rgba(34, 169, 156, .22); stroke: var(--m24); stroke-width: 2.5; }
 .pat-legend { font-size: .76rem; color: var(--pl-dim); text-align: center; }
@@ -128,8 +128,8 @@ html[data-theme="dark"] .ant-exp { color: #f2c46d; border-color: #f2b33d; }
 .cx-centre { stroke: #c27a3a; stroke-width: 4; stroke-linecap: round; }
 .cx-lead-c { fill: none; stroke: #c27a3a; stroke-width: 3; }
 .cx-lead-b { fill: none; stroke: #8a96a3; stroke-width: 3; stroke-dasharray: 5 3; }
-.cx-tag-c { fill: #c27a3a; font-size: 13px; font-weight: 700; }
-.cx-tag-b { fill: #8a96a3; font-size: 13px; font-weight: 700; }
+.cx-tag-c { fill: #a35a1c; font-size: 13px; font-weight: 700; }
+.cx-tag-b { fill: #5f6b78; font-size: 13px; font-weight: 700; }
 .cx-block { fill: var(--pl-hover); stroke: var(--pl-low); }
 .cx-plate, .cx-socket { fill: var(--pl-low); stroke: var(--pl-dim); }
 .cx-ferrite { fill: #3b3f45; stroke: #111; }
@@ -219,7 +219,7 @@ html[data-theme="dark"] .ant-exp { color: #f2c46d; border-color: #f2b33d; }
 .ant-vtabs { display: inline-flex; gap: 4px; margin-top: 10px; padding: 3px; border-radius: 10px;
   background: var(--pl-bg2, rgba(127,127,127,.12)); }
 .ant-vtabs button { border: 0; background: transparent; color: inherit; font-size: .85rem; font-weight: 600;
-  padding: 5px 12px; border-radius: 8px; opacity: .7; }
+  padding: 5px 12px; border-radius: 8px; opacity: .85; }
 .ant-vtabs button.active { background: #0b1220; color: #e8eef8; opacity: 1; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
 .ant-3d { margin-top: 8px; }
 .a3-stage { position: relative; height: 520px; border-radius: 12px; overflow: hidden; background: #0b1220;
@@ -284,3 +284,4 @@ html[data-theme="dark"] .ant-exp { color: #f2c46d; border-color: #f2b33d; }
 @media (max-width: 991.98px) { .ant-wide { display: none; } }
 @media print { .ant-hw { display: none; } }
 @media print { .ap-hw { font-size: 9pt; list-style: none; padding: 0; margin: 0; } .ap-hw li { margin: 2px 0; } }
+@media (max-width: 575.98px) { .cx-tag-c, .cx-tag-b { font-size: 17.5px; } .ant-draw .ad-cap { font-size: 15px; } .ant-draw .ad-cap:first-of-type { font-size: 12px; } .ant-draw .cx-jacket ~ .ad-cap { font-size: 17.5px; } }   /* drawings are half as big on a phone */

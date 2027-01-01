@@ -1,8 +1,9 @@
 /* The antenna rotator: the live box on the Passes page (always dark, like the live cards) and
    Admin > Rotator. The same file in Raspberry-SatWX and Raspberry-Downlink (rotator.js). */
-.rot-live { margin: 0 0 16px; border-radius: 12px; background: #0f1828; color: #dbe5ef; padding: 12px 14px;
+.rot-live { margin: 12px 0 16px; border-radius: 12px; background: #0f1828; color: #dbe5ef; padding: 12px 14px;
   border: 1px solid #1f2d42; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
 .rot-live[hidden] { display: none; }
+.rot-live .rot-card { font-size: 15px; }
 .rot-live .rot-sky { width: 150px; height: 150px; flex: 0 0 auto; }
 .rot-live-text { flex: 1 1 200px; min-width: 0; }
 .rot-head { display: flex; align-items: center; gap: 8px; font-weight: 700; margin-bottom: 4px; }
@@ -48,8 +49,8 @@
 .rot-form input[type=number] { width: 7em; padding: 6px 8px; font: inherit; }
 .rot-form button { padding: 7px 14px; font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid var(--pl-line, #ccd);
   background: var(--pl-card, #fff); color: inherit; }
-.rot-form .rot-go { background: var(--accent, #3b6fd8); border-color: var(--accent, #3b6fd8); color: #fff; }
-.rot-form .rot-stop { border-color: #d64545; color: #d64545; }
+.rot-form .rot-go { background: #2563c9; border-color: #2563c9; color: #fff; }
+.rot-form .rot-stop { border-color: var(--rec, #cf2f35); color: var(--rec, #cf2f35); }
 .rot-form.is-busy .rot-go, .rot-form.is-busy .rot-park { opacity: .45; }
 .rot-msg { min-height: 1.2em; font-size: .9rem; }
 .rot-msg.is-ok { color: #2e9d5b; }
@@ -59,8 +60,9 @@
 .rot-passes { width: 100%; border-collapse: collapse; font-size: .9rem; }
 .rot-passes th, .rot-passes td { text-align: start; padding: 5px 8px; border-bottom: 1px solid var(--pl-line, #e3e6ea); }
 .rot-passes td.num { font-variant-numeric: tabular-nums; }
-.rot-use-track { color: #2e9d5b; font-weight: 600; }
+.rot-use-track { color: #17784a; font-weight: 600; }
 .rot-use-clash { color: var(--pl-dim, #667); }
 .rot-proj { font-size: .78rem; padding: 1px 6px; border-radius: 6px; background: var(--pl-hover, #eef1f5); white-space: nowrap; }
 .rot-h2 { font-size: 1.05rem; margin: 10px 0 4px; }
 @media (max-width: 480px) { .rot-passes { font-size: .82rem; } .rot-passes th, .rot-passes td { padding: 4px 5px; } }
+html[data-theme="dark"]:not([data-palette]) .rot-use-track { color: #4cd38a; }

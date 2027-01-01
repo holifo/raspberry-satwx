@@ -74,7 +74,7 @@
 
   {% if result %}
     {% set msg = {
-         'saved': lang['set_saved']|default('{n} settings saved.')|replace({'{n}': saved_n}),
+         'saved': saved_n == 1 ? lang['set_saved_one']|default('1 setting saved.') : lang['set_saved']|default('{n} settings saved.')|replace({'{n}': saved_n}),
          'none': lang['set_none']|default('Nothing changed.'),
          'busy': lang['set_busy']|default('A pass is being recorded. Try again when it ends.'),
          'invalid': lang['set_invalid']|default('Nothing was saved: check the settings marked in red.'),
@@ -82,7 +82,8 @@
     <div class="alert {{ result == 'saved' ? 'alert-success' : (result in ['none', 'busy'] ? 'alert-info' : 'alert-danger') }} alert-dismissible fade show" role="alert">
       {{ msg[result] }}
       {% if result == 'saved' and resched %} {{ lang['set_saved_sched']|default('The passes are being scheduled again; they appear in a minute or two.') }}{% endif %}
-      {% if result == 'saved' and install_n > 0 %} {{ lang['set_saved_install']|default('Some of them are applied by the install: run it on the station when convenient.') }}{% endif %}
+      {% if result == 'saved' and install_n > 0 and saved_n == 1 %} {{ lang['set_saved_install_one']|default('The install applies it: run it on the station when convenient.') }}
+      {% elseif result == 'saved' and install_n > 0 %} {{ lang['set_saved_install']|default('Some of them are applied by the install: run it on the station when convenient.') }}{% endif %}
       <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
     </div>
   {% endif %}

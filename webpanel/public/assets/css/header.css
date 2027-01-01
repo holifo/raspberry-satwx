@@ -20,7 +20,7 @@ header ul.navbar-nav li.active a {
 header .clocks { display: flex; flex-direction: column; align-items: flex-end; margin-right: 0.9rem;
   font-size: 0.78rem; line-height: 1.05rem; color: rgba(255,255,255,0.75); }
 header .clock { display: flex; gap: 0.4rem; }
-header .clock-label { opacity: 0.7; }
+header .clock-label { color: #b9c3cf; }
 header .clock-time { font-variant-numeric: tabular-nums; font-weight: 600; color: #fff; min-width: 4.1em; text-align: right; }
 
 /* language menu: flag and name, a list of languages with flags */
@@ -36,7 +36,7 @@ header #lang-btn { display: flex; align-items: center; gap: 0.4rem; font-size: 0
 /* right-to-left languages (Arabic): mirror the spacing; maps, logs and numbers stay left to right */
 html[dir="rtl"] header ul.navbar-nav li a { margin-right: 0; margin-left: 1.25rem; }
 html[dir="rtl"] header .clocks { margin-right: 0; margin-left: 0.9rem; align-items: flex-start; }
-html[dir="rtl"] header #theme-toggle { margin-right: 0 !important; margin-left: 1rem !important; }
+html[dir="rtl"] header #theme-menu { margin-right: 0 !important; margin-left: 1rem !important; }
 html[dir="rtl"] #meteor-map, html[dir="rtl"] .sl-log, html[dir="rtl"] .clock-time { direction: ltr; }
 
 /* menu icons: beside the label on wide screens, alone on phones (the label is the link's title
@@ -70,12 +70,12 @@ header ul.navbar-nav li a { white-space: nowrap; }
   header #lang-btn .lang-name { display: none; }
   html[dir="rtl"] header ul.navbar-nav li a { margin-left: 0.6rem; }
   html[dir="rtl"] header .clocks { margin-left: 0.5rem; }
-  html[dir="rtl"] header #theme-toggle { margin-left: 0 !important; }
+  html[dir="rtl"] header #theme-menu { margin-left: 0 !important; }
   header .nav-long { display: none; }
   header .nav-ic { margin-inline-end: 0; font-size: 1.2rem; }
   header ul.navbar-nav li a { padding-left: 0.3rem; padding-right: 0.3rem; margin-right: 0.8rem; }
   html[dir="rtl"] header ul.navbar-nav li a { margin-left: 0.8rem; }
-  header #theme-toggle { margin-right: 0 !important; }
+  header #theme-menu { margin-right: 0 !important; }
 }
 /* narrow phones: the clocks drop their labels (UTC on top, local below) and their seconds
    (.clock-sec hidden, so hh:mm always shows whole), and the links sit closer, so the seven menu
@@ -95,3 +95,8 @@ header ul.navbar-nav li a { white-space: nowrap; }
 header { position: sticky; top: 0; z-index: 1020; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25); }
 /* links to a spot on the page land below the menu, not under it */
 html { scroll-padding-top: 4rem; }
+/* the menu's words: readable on the dark bar (v1.18.0; Bootstrap's own is half see-through) */
+header .navbar-dark .navbar-nav .nav-link, header.navbar-dark .navbar-nav .nav-link, .navbar-dark .navbar-nav .nav-link { color: rgba(255, 255, 255, .72); }
+.navbar-dark .navbar-nav .nav-link:hover, .navbar-dark .navbar-nav .active > .nav-link { color: #fff; }
+/* a list has its own padding on the right in Arabic: the last icon was cut */
+html[dir="rtl"] header .navbar-nav { padding-right: 0; }

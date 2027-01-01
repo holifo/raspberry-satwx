@@ -169,9 +169,8 @@
 /* what the pass records (v2.13.0): frequency + mode, RTL-SDR */
 .t-plan { display: flex; flex-wrap: wrap; gap: 0 .6em; font-size: 0.74rem; color: var(--pl-faint); line-height: 1.35; }
 .t-plan i { font-size: 0.66rem; opacity: .75; }
-.t-plan .tp-m { opacity: .85; }
 .c-time { min-width: 0; }
-.t-plan > span { min-width: 0; overflow-wrap: anywhere; }
+.t-plan > span { min-width: 0; overflow-wrap: anywhere; white-space: normal; }
 /* phones: the frequency, receiver and gain only; the mode is in the pass details */
 @media (max-width: 575.98px) { .t-plan .tp-m { display: none; } }
 .health-warn { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 12px; padding: 10px 14px;
@@ -190,7 +189,7 @@
 .pv-btn { border: 0; background: var(--pl-card); color: var(--pl-dim); padding: 4px 12px; font-size: .85rem; font-weight: 600; }
 .pv-btn + .pv-btn { border-inline-start: 1px solid var(--pl-line); }
 .pv-btn:hover { background: var(--pl-hover); }
-.pv-btn.is-on { background: var(--brand); color: #fff; }
+.pv-btn.is-on { background: var(--brand); color: var(--on-btn, #fff); }
 .pass-list.tl-on .pass-day { display: none; }
 
 .pass-tl { --tl-day: #fdf3d8; --tl-tw: #c9d6ea; --tl-night: #263449; --tl-lab: 92px;
