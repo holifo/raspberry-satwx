@@ -330,7 +330,7 @@ CADU_FILE="$WORK_DIR/meteor_m2-x_lrpt${mode}.cadu"
 cadu_bytes=$(stat -c %s "$CADU_FILE" 2>/dev/null || echo 0)   # before the recording is moved away
 
 # the pass's signal numbers (written by spectrogram.py render): quality, peak / mean SNR, lock time
-q_quality=NULL; q_snr_peak=NULL; q_snr_avg=NULL; q_locked=NULL; q_offset=NULL; q_sky=NULL; q_spurs=NULL
+q_quality=NULL; q_snr_peak=NULL; q_snr_avg=NULL; q_locked=NULL; q_offset=NULL; q_sky=NULL; q_spurs=NULL; q_carrier=NULL
 SPECTRO_STATS="${SPECTRO_DATA%.npz}.json"
 if [ -s "$SPECTRO_STATS" ]; then
   read -r q_quality q_snr_peak q_snr_avg q_locked q_offset < <(python3 -c '
@@ -354,6 +354,13 @@ print("\x27" + t + "\x27" if re.fullmatch(r"[\[\]0-9.,-]+", t) else "NULL")' "$S
 import json, sys
 s = json.load(open(sys.argv[1])).get("spurs") or []
 print("; ".join("%.3f MHz +%.0f dB%s" % (m, db, " (inside the signal)" if inside else "") for m, db, pct, inside in s[:6]))' "$SPECTRO_STATS" 2>/dev/null)
+  # the satellite's own fault (v1.16.0, spectrogram.py satellite_carrier): a bare carrier, no data
+  q_carrier=$(python3 -c '
+import json, sys
+c = json.load(open(sys.argv[1])).get("carrier_s")
+print("NULL" if c is None else int(c))' "$SPECTRO_STATS" 2>/dev/null || echo NULL)
+  [ "$q_carrier" != NULL ] && [ "$q_carrier" -gt 0 ] &&
+    log "${SAT_NAME} sent a bare carrier without data for ${q_carrier} s of this pass: a fault of the satellite, not of the station" "WARN"
   [ -n "$spur_text" ] && log "Steady lines (interference) during the pass: $spur_text" "WARN"
 fi
 
@@ -567,8 +574,8 @@ if [ -n "$(find "$(dirname "$IMAGE_FILE_BASE")" -maxdepth 1 -type f -name "${FIL
 
   # insert or replace in case there was already an insert due to the spectrogram creation
   img_count=$(find "$(dirname "$IMAGE_FILE_BASE")" -maxdepth 1 -type f -name "${FILENAME_BASE}-*.jpg" ! -name "*-polar-*" ! -name "*-spectrogram*" | wc -l)
-  $SQLITE3 $DB_FILE "INSERT OR REPLACE INTO decoded_passes (pass_start, file_path, daylight_pass, sat_type, img_count, decoded, has_spectrogram, has_polar_az_el, has_polar_direction, gain, quality, snr_peak, snr_avg, locked_s, freq_offset, ppm, sky, spurs) \
-                                      VALUES ($EPOCH_START, \"$PASS_REL\", $daylight, 0, $img_count, 1, $spectrogram, $polar_az_el, $polar_direction, $GAIN, $q_quality, $q_snr_peak, $q_snr_avg, $q_locked, $q_offset, ${FREQ_OFFSET:-0}, $q_sky, $q_spurs);" >> $SATWX_LOG 2>&1
+  $SQLITE3 $DB_FILE "INSERT OR REPLACE INTO decoded_passes (pass_start, file_path, daylight_pass, sat_type, img_count, decoded, has_spectrogram, has_polar_az_el, has_polar_direction, gain, quality, snr_peak, snr_avg, locked_s, freq_offset, ppm, sky, spurs, carrier_s) \
+                                      VALUES ($EPOCH_START, \"$PASS_REL\", $daylight, 0, $img_count, 1, $spectrogram, $polar_az_el, $polar_direction, $GAIN, $q_quality, $q_snr_peak, $q_snr_avg, $q_locked, $q_offset, ${FREQ_OFFSET:-0}, $q_sky, $q_spurs, $q_carrier);" >> $SATWX_LOG 2>&1
 
   pass_id=$($SQLITE3 $DB_FILE "SELECT id FROM decoded_passes ORDER BY id DESC LIMIT 1;")
   $SQLITE3 $DB_FILE "UPDATE predict_passes \
@@ -599,7 +606,7 @@ else
     recorded=none
     log "The SDR sent no samples during the pass (flat spectrum, no frames). Unplug and replug it, or reboot; check that no kernel DVB driver holds it (lsmod | grep rtl28)" "WARN"
   fi
-  reason=$(pass_fail_reason "$q_snr_peak" "$q_locked" "$satdump_ran" "$CAPTURE_TIME" "$recorded")
+  reason=$(pass_fail_reason "$q_snr_peak" "$q_locked" "$satdump_ran" "$CAPTURE_TIME" "$recorded" "$q_carrier")
   # a night pass that decoded fine but whose satellite sends only sunlight channels (1-3; M2-3 since
   # 04/12/2026): nothing to see in the dark, not a reception problem
   if [ "$daylight" == "0" ] && [ -n "$channels_sent" ] && [[ "$channels_sent" != *[456]* ]]; then
@@ -615,8 +622,8 @@ else
   if [ -f "${IMAGE_FILE_BASE}-spectrogram.png" ]; then
     polar_graphs
     "${IMAGE_PROC_DIR}/thumbnail.sh" 300 "${IMAGE_FILE_BASE}-spectrogram.png" "${IMAGE_THUMB_BASE}-website-thumbnail.jpg" >> $SATWX_LOG 2>&1
-    $SQLITE3 $DB_FILE "INSERT OR REPLACE INTO decoded_passes (pass_start, file_path, daylight_pass, sat_type, img_count, decoded, has_spectrogram, has_polar_az_el, has_polar_direction, gain, quality, snr_peak, snr_avg, locked_s, freq_offset, ppm, sky, spurs) \
-                       VALUES ($EPOCH_START, \"$PASS_REL\", $daylight, 0, 0, 0, 1, $polar_az_el, $polar_direction, $GAIN, $q_quality, $q_snr_peak, $q_snr_avg, $q_locked, $q_offset, ${FREQ_OFFSET:-0}, $q_sky, $q_spurs);" >> $SATWX_LOG 2>&1
+    $SQLITE3 $DB_FILE "INSERT OR REPLACE INTO decoded_passes (pass_start, file_path, daylight_pass, sat_type, img_count, decoded, has_spectrogram, has_polar_az_el, has_polar_direction, gain, quality, snr_peak, snr_avg, locked_s, freq_offset, ppm, sky, spurs, carrier_s) \
+                       VALUES ($EPOCH_START, \"$PASS_REL\", $daylight, 0, 0, 0, 1, $polar_az_el, $polar_direction, $GAIN, $q_quality, $q_snr_peak, $q_snr_avg, $q_locked, $q_offset, ${FREQ_OFFSET:-0}, $q_sky, $q_spurs, $q_carrier);" >> $SATWX_LOG 2>&1
     log "Pass kept on the site with its spectrogram (no images)" "INFO"
   fi
 fi

@@ -145,6 +145,7 @@ version, linked to the project on GitHub, and says "vX available" when an update
   | Reason | What it means | What to check |
   |---|---|---|
   | No signal heard | Peak SNR under 3 dB | Antenna, cable, connectors, LNA / bias tee; a very low pass |
+  | The satellite sent no data | A bare carrier without data for 2 minutes or more | Nothing: the satellite's fault. It isn't counted in Statistics or the expected quality |
   | Signal too weak to decode | A signal, but the decoder never locked | Gain, interference, a low pass |
   | Decoded too briefly for a picture | Locked only for a moment | A low pass, or obstructions |
   | Receiver problem | SatDump stopped long before the pass ended | Is the SDR plugged in? Is something else using it? The Live log |

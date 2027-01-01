@@ -98,7 +98,7 @@
   <script>
     window.SW1_PASSES = {{ (pass_info ?: {})|json_encode(constant('JSON_HEX_TAG') b-or constant('JSON_HEX_AMP') b-or constant('JSON_FORCE_OBJECT'))|raw }};
     window.SW1_FAIL_TEXT = {
-      {% for k in ['receiver', 'no_samples', 'no_signal', 'no_lock', 'too_short', 'daylight_only', 'no_images'] %}
+      {% for k in ['receiver', 'no_samples', 'no_signal', 'no_lock', 'too_short', 'sat_fault', 'daylight_only', 'no_images'] %}
       {{ k|json_encode|raw }}: {{ (lang['fail_' ~ k]|default(k))|json_encode|raw }}{% if not loop.last %},{% endif %}
       {% endfor %}
     };

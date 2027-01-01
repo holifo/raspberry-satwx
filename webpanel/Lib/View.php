@@ -5,6 +5,12 @@ namespace Lib;
 use Config\Config;
 
 class View {
+  # an address that doesn't exist, or a pass that was deleted (v1.16.0): a page that says so, with 404
+  public static function notFound() {
+    http_response_code(404);
+    self::renderTemplate('notfound.html', array('page' => 'notfound'));
+  }
+
   # render a template using twig
   public static function renderTemplate($template, $args = []) {
     static $twig = null;

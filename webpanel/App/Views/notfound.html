@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{# an address or a pass that isn't there (v1.16.0, Lib\View::notFound) #}
+{% block body %}
+<div class="page-head">
+  <h1 class="page-title"><i class="fas fa-satellite-dish" aria-hidden="true"></i> {{ lang['nf_title']|default('Not found') }}</h1>
+  <span class="page-sub">404</span>
+</div>
+<p>{{ lang['nf_text']|default('There is no such page here. A pass may have been deleted since the link was made.') }}</p>
+<p><a href="/captures">{{ lang['captures']|default('Captures') }} ›</a></p>
+{% endblock %}

@@ -38,7 +38,7 @@ def failed_passes():
         db = sqlite3.connect('file:%s?mode=ro' % E.get('DB_FILE', os.path.join(HOME, 'db/panel.db')), uri=True, timeout=10)
         rows = db.execute("""SELECT p.sat_name, p.pass_start, p.fail_reason, d.id, IFNULL(d.decoded, 1)
             FROM predict_passes p LEFT JOIN decoded_passes d ON p.pass_start = d.pass_start
-            WHERE p.sat_name LIKE 'METEOR%' AND p.pass_end < ? AND IFNULL(p.fail_reason, '') != 'daylight_only'
+            WHERE p.sat_name LIKE 'METEOR%' AND p.pass_end < ? AND IFNULL(p.fail_reason, '') NOT IN ('daylight_only', 'sat_fault')
               AND (p.is_active = 1 OR d.id IS NOT NULL)
             ORDER BY p.pass_start DESC LIMIT 3""", (NOW - 1200,)).fetchall()
     except sqlite3.Error:

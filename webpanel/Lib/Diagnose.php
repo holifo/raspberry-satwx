@@ -34,6 +34,11 @@ class Diagnose {
       return ['kind' => 'bad', 'key' => 'dg_receiver', 'vars' => []];
     }
     if ($fail === 'daylight_only') return ['kind' => 'info', 'key' => 'dg_daylight', 'vars' => []];
+    # the satellite sent a bare carrier without data (v1.16.0): its own fault
+    $bare = intval($i['carrier_s'] ?? 0);
+    if ($fail === 'sat_fault' || ($bare >= 30 && !$good)) {
+      return ['kind' => 'info', 'key' => 'dg_satfault', 'vars' => ['{m}' => max(1, (int) round($bare / 60))]];
+    }
     if ($inside && !$good) {
       return ['kind' => 'bad', 'key' => 'dg_spur',
               'vars' => ['{f}' => sprintf('%.3f', $inside[0]['mhz']), '{db}' => round($inside[0]['db'])]];

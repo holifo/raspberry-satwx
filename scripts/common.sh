@@ -4,6 +4,15 @@
 #          within this framework. Handles things such as a start date/time,
 #          logging, and other various "common" functionality.
 
+# Numbers with a decimal point and English dates for the programs, whatever the system's language
+# (v1.16.0, as Raspberry-Downlink v1.21.0): with German or Czech formats awk writes 49,6, which SQLite
+# refuses, and atq's dates can't be read back. LC_ALL would win over both, so it becomes LANG.
+if [ -n "${LC_ALL:-}" ]; then
+  export LANG="$LC_ALL"
+  unset LC_ALL
+fi
+export LC_NUMERIC=C LC_TIME=C
+
 declare -A levels=([DEBUG]=0 [INFO]=1 [WARN]=2 [ERROR]=3)
 log_level=${LOG_LEVEL}
 
@@ -523,21 +532,24 @@ capitals_map() {
   return 0
 }
 
-# pass_fail_reason SNR_PEAK LOCKED_S RAN_S CAPTURE_TIME: why a Meteor pass gave no images, as one
+# pass_fail_reason SNR_PEAK LOCKED_S RAN_S CAPTURE_TIME [RECORDED] [CARRIER_S]: why a Meteor pass gave no images, as one
 # word for the Passes page (the numbers come from the spectrogram recorder; NULL when it didn't run):
 #   receiver   SatDump stopped long before the pass ended (receiver missing or busy, a crash)
 #   no_signal  no signal above the noise (peak SNR under 3 dB): antenna, cable, LNA or a low pass
 #   no_lock    a signal, but the decoder never locked on to it (too weak or interference)
 #   too_short  the decoder locked, but not long enough for a picture
+#   sat_fault  the satellite sent a bare carrier without data for 2 minutes or more: its own fault
 #   no_images  none of the above fits (no signal numbers, e.g. spectrogram off)
 pass_fail_reason() {
-  local snr=$1 locked=$2 ran=$3 capture=$4 recorded=${5:-}
+  local snr=$1 locked=$2 ran=$3 capture=$4 recorded=${5:-} carrier=${6:-0}
   if [ "$recorded" = "none" ]; then
     # SatDump ran but the spectrum never changed (spectrogram.py got no rows) and no frame came:
     # the SDR sent no samples (stuck dongle, or a kernel DVB driver holding it)
     echo no_samples
   elif [ -n "$ran" ] && [ -n "$capture" ] && [ "$capture" -gt 0 ] && [ "$ran" -lt $((capture / 2)) ]; then
     echo receiver
+  elif [[ "$carrier" =~ ^[0-9]+$ ]] && [ "$carrier" -ge 120 ]; then
+    echo sat_fault
   elif [ "$locked" = "NULL" ] || [ -z "$locked" ]; then
     echo no_images
   elif [ "$locked" -gt 0 ]; then

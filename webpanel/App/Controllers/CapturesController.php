@@ -70,7 +70,13 @@ class CapturesController extends \Lib\Controller {
 
   public function listImagesAction($args) {
     $capture = $this->loadModel('Capture');
-    if (array_key_exists('pass_id', $args) and $args['pass_id'] > 0) $pass_id = $args['pass_id'];
+    $pass_id = is_scalar($args['pass_id'] ?? null) ? (int) $args['pass_id'] : 0;
+    # a pass that isn't there (v1.16.0): PHP's warnings about it filled the reply's header, which nginx
+    # answered with a 502
+    if ($pass_id <= 0 || !$this->db_conn->querySingle('SELECT id FROM decoded_passes WHERE id = ' . $pass_id)) {
+      View::notFound();
+      return;
+    }
 
     $capture->getEnhancements($pass_id);
     $capture->getImagePath($pass_id);

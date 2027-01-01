@@ -27,7 +27,7 @@ class HomeController extends \Lib\Controller {
     $today = array('done' => 0, 'ok' => 0);
     foreach ($db->finishedSince($day0) as $r) {
       if (strncmp((string) $r['sat_name'], 'METEOR', 6) !== 0) continue;
-      if (($r['fail_reason'] ?? '') === 'daylight_only') continue;   # nothing to receive, not a failure
+      if (in_array($r['fail_reason'] ?? '', array('daylight_only', 'sat_fault'), true)) continue;   # nothing to receive, not a failure
       $today['done']++;
       if (!empty($r['id']) && intval($r['decoded'] ?? 1) === 1) $today['ok']++;
     }
@@ -56,6 +56,10 @@ class HomeController extends \Lib\Controller {
     if ($geo && (($geo['state'] ?? '') === 'error' || ($geo['state'] ?? '') === 'stopped')) {
       $notes[] = array('kind' => 'danger', 'key' => 'home_n_geo', 'sat' => $geo['sat'],
                        'detail' => (string) ($geo['why'] ?? ''), 'link' => '/captures');
+    }
+    # a Meteor whose newest pass was a bare carrier without data (v1.16.0): the satellite's fault
+    foreach ($db->faultySats() as $sat) {
+      $notes[] = array('kind' => 'info', 'key' => 'home_n_satfault', 'sat' => $sat, 'link' => '/captures');
     }
     foreach ($cap->meteorChannels() as $sat => $ch) {
       if ($ch !== '' && !preg_match('/[456]/', $ch)) {

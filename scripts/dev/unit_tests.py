@@ -227,6 +227,40 @@ def test_spurs():
     check(inside and inside[0][3], 'find_spurs: the line 30 kHz off is not marked inside the signal')
 
 
+def test_satellite_carrier():
+    """spectrogram.py satellite_carrier: a bare carrier that slides with the Doppler shift, not the DC
+    spike, a steady line or a healthy LRPT signal."""
+    try:
+        import numpy as np
+    except ImportError:
+        return
+    import spectrogram as S
+    rng = np.random.default_rng(2)
+    rows, n, fs = 1600, 4096, 1.024e6
+    hz = (np.arange(n) - n // 2) * fs / n
+    dop = -3200 * np.tanh(np.linspace(-2, 2, rows))
+    base = rng.normal(-80, 1.5, (rows, n)).astype(np.float32)
+    base[:, abs(hz) < 50e3] += 8                       # a healthy pass
+    base[:, n // 2] += 25
+    base[:, np.argmin(abs(hz - 1500))] += 20           # steady line
+    check(not S.satellite_carrier(base, fs, dop).any(), 'satellite_carrier: found in a healthy pass')
+    bad = base.copy()
+    for r in range(600, 760):
+        bad[r, np.argmin(abs(hz - dop[r] + 2250))] += 20
+    m = S.satellite_carrier(bad, fs, dop)
+    check(140 <= m.sum() <= 200 and m[620:740].all() and not m[:560].any(), f'satellite_carrier: 160 rows of carrier gave {m.sum()}')
+    check(not S.satellite_carrier(bad, fs, None).any(), 'satellite_carrier without orbits')
+
+
+def test_fail_reason():
+    src = open(os.path.join(ROOT, 'scripts', 'common.sh')).read()
+    fn = re.search(r'^pass_fail_reason\(\) \{.*?^\}', src, re.M | re.S).group(0)
+    for args, want in (('6.4 0 900 900 "" 860', 'sat_fault'), ('6.4 0 900 900 "" 0', 'no_lock'), ('1 0 900 900', 'no_signal'),
+                       ('6.4 0 900 900 "" NULL', 'no_lock'), ('6.4 40 900 900 "" 60', 'too_short'), ('6 0 100 900 "" 860', 'receiver')):
+        got = subprocess.run(['bash', '-c', fn + '\npass_fail_reason ' + args], capture_output=True, text=True, timeout=10).stdout.strip()
+        check(got == want, f'pass_fail_reason {args}: {got}, expected {want}')
+
+
 def test_diagnose():
     php = shutil.which('php')
     if not php:
@@ -234,6 +268,9 @@ def test_diagnose():
     cases = [
         ({'fail_reason': 'no_sdr'}, 'dg_receiver'),
         ({'quality': 90, 'snr_peak': 9, 'max_elev': 60}, 'dg_good'),
+        ({'quality': 0, 'snr_peak': 6, 'max_elev': 49, 'carrier_s': 790, 'fail_reason': 'sat_fault'}, 'dg_satfault'),
+        ({'quality': 60, 'snr_peak': 11, 'max_elev': 52, 'carrier_s': 60}, 'dg_satfault'),
+        ({'quality': 90, 'snr_peak': 11, 'max_elev': 52, 'carrier_s': 60}, 'dg_good'),
         ({'quality': 20, 'snr_peak': 1.5, 'max_elev': 70}, 'dg_antenna'),
         ({'quality': 30, 'snr_peak': 5, 'max_elev': 18}, 'dg_low'),
         ({'quality': 50, 'snr_peak': 5, 'max_elev': 50,
@@ -341,7 +378,7 @@ def test_expect():
     require 'webpanel/App/Models/Stats.php';
     $db = new SQLite3(':memory:');
     $db->exec("CREATE TABLE predict_passes (sat_name text, pass_start int, pass_end int, max_elev int, is_active int, fail_reason text)");
-    $db->exec("CREATE TABLE decoded_passes (id integer primary key, pass_start int, file_path text, quality int, img_count int, decoded int, daylight_pass int, sat_type int, spurs text)");
+    $db->exec("CREATE TABLE decoded_passes (id integer primary key, pass_start int, file_path text, quality int, img_count int, decoded int, daylight_pass int, sat_type int, spurs text, carrier_s int)");
     $t = time() - 30 * 86400; $i = 0;
     $add = function ($sat, $elev, $q, $pics, $fail = null, $row = true) use ($db, &$t, &$i) {
       $t += 3600; $i++;
@@ -412,7 +449,7 @@ def test_elevation_advice():
     function run($plan, $min) {
       $db = new SQLite3(':memory:');
       $db->exec("CREATE TABLE predict_passes (sat_name text, pass_start int, pass_end int, max_elev int, is_active int, fail_reason text)");
-      $db->exec("CREATE TABLE decoded_passes (id integer primary key, pass_start int, file_path text, quality int, img_count int, decoded int, daylight_pass int, sat_type int, spurs text)");
+      $db->exec("CREATE TABLE decoded_passes (id integer primary key, pass_start int, file_path text, quality int, img_count int, decoded int, daylight_pass int, sat_type int, spurs text, carrier_s int)");
       $t = time() - 30 * 86400; $i = 0;
       foreach ($plan as list($elev, $count, $pics)) {
         for ($k = 0; $k < $count; $k++) {
@@ -468,6 +505,8 @@ if __name__ == '__main__':
     test_form_coverage()
     test_changelog()
     test_spurs()
+    test_satellite_carrier()
+    test_fail_reason()
     test_diagnose()
     test_expect()
     test_aerolink_handover()

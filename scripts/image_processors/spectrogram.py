@@ -277,13 +277,18 @@ def render(data_file, out_file, sat_name, tle_file, lat, lon, min_elev):
   else:
     fig.patch.set_facecolor(BG)
 
-  locked = int(dlock.sum())
+  # minutes in which the satellite itself sent a bare carrier (a fault of its transmitter)
+  dop = doppler(tle_file, sat_name, lat, lon, t, fmhz * 1e6)
+  bare = satellite_carrier(fft, fs, dop)
+  shown_snr = np.where(bare, np.nan, snr) if 0 < bare.mean() < 0.5 else snr     # a carrier's "SNR" is no LRPT SNR
+  row_s = float(np.median(np.diff(t))) if len(t) > 1 else 1.0                  # a row is about half a second
+  locked = int(round(dlock.sum() * row_s))
   fig.text(0.06, 0.972, sat_name, fontsize=15, fontweight='bold', color=colour, va='top')
   fig.text(0.94, 0.972, 'Spectrogram', fontsize=10, color=DIM, va='top', ha='right')
   fig.text(0.06, 0.937, '{}  ·  {}–{}  ·  {:.1f} MHz'.format(start.strftime('%a %d/%m/%Y'),
            start.strftime('%H:%M'), end.strftime('%H:%M %Z'), fmhz), fontsize=10, color=TEXT, va='top')
   fig.text(0.06, 0.910, 'peak SNR {:.1f} dB  ·  decoder locked {:d} min {:02d} s'.format(
-           np.nanmax(snr) if len(snr) else 0, locked // 60, locked % 60), fontsize=9.5, color=DIM, va='top')
+           np.nanmax(shown_snr) if len(snr) else 0, locked // 60, locked % 60), fontsize=9.5, color=DIM, va='top')
 
   # waterfall
   ax = fig.add_axes([0.13, 0.36, 0.80, 0.52])
@@ -314,10 +319,10 @@ def render(data_file, out_file, sat_name, tle_file, lat, lon, min_elev):
   bx.set_xlim(local[0], local[-1])
   bx.xaxis.set_major_formatter(mdates.DateFormatter('%H:%M', tz=tz))
   el = elevation(tle_file, sat_name, lat, lon, t)
-  write_stats(data_file, t, snr, dlock, el, min_elev,
+  write_stats(data_file, t, shown_snr, dlock, el, min_elev,
               freq_offset(tle_file, sat_name, lat, lon, t, pll, dlock, fmhz),
               sky_track(tle_file, sat_name, lat, lon, t, snr, dlock),
-              find_spurs(fft, fs, fmhz))
+              find_spurs(fft, fs, fmhz), int(round(bare.sum() * row_s)))
   if el is not None:
     ex = bx.twinx()
     ex.plot(local, el, color='#9fd3ff', linewidth=1, linestyle=(0, (2, 2)), alpha=0.8)
@@ -457,7 +462,49 @@ def find_spurs(fft, fs, fmhz, max_n=12):
     return []
 
 
-def write_stats(data_file, t, snr, dlock, el, min_elev, offset_hz=None, sky=None, spurs=None):
+def satellite_carrier(fft, fs, dop):
+  """The rows (a mask) in which the satellite sent a bare carrier (v1.16.0): a narrow line that slides
+  with its Doppler shift, in the middle of its signal. A healthy LRPT signal has none. METEOR-M2 3 did
+  it on 26-28/12/2026 (ten passes, nothing decoded) and for a minute on 01/01/2027: a fault of its
+  transmitter, which the SNR alone reads as a strong signal. dop: the Doppler shift per row in Hz."""
+  none = np.zeros(len(fft), dtype=bool)
+  try:
+    fft = np.asarray(fft, dtype=np.float32)
+    block = 20                                            # rows averaged together, about 10 s
+    nb = len(fft) // block
+    if dop is None or nb < 6 or fft.ndim != 2:
+      return none
+    nbin = fft.shape[1]
+    hz = fs / nbin
+    reach = int(18e3 / hz)                                # looked at: +/-18 kHz around the satellite
+    wide = reach + int(8e3 / hz)
+    mid = fft[:, nbin // 2 - wide:nbin // 2 + wide + 1]
+    med = np.median(mid, axis=0)                          # steady lines (interference, the DC spike) go
+    w = max(5, int(3e3 / hz)) | 1
+    pad = np.pad(med, w, mode='edge')
+    mid = mid - np.maximum(med - np.array([np.median(pad[i:i + 2 * w + 1]) for i in range(len(med))]), 0)
+    at = np.arange(-reach, reach + 1)
+    rows = np.stack([mid[r, np.clip(wide + int(round(dop[r] / hz)) + at, 0, mid.shape[1] - 1)]
+                     for r in range(nb * block)]).reshape(nb, block, -1).mean(axis=1)
+    near, far = max(2, int(750 / hz)), max(6, int(3e3 / hz))
+    excess = np.stack([rows[:, j] - np.median(np.concatenate(
+                         [rows[:, max(0, j - far):max(0, j - near)], rows[:, j + near + 1:j + far + 1]], axis=1), axis=1)
+                       for j in range(near + 1, len(at) - near - 1)], axis=1)
+    offs = at[near + 1:len(at) - near - 1] * hz
+    excess = excess[:, np.abs(offs) <= 6000]              # the receiver's own error: one offset all pass
+    j = int(np.argmax(np.clip(excess, 0, 15).mean(axis=0)))
+    hit = excess[:, max(0, j - 2):j + 3].max(axis=1) >= 8
+    mask = none.copy()
+    for a, b in runs(hit):
+      if b - a >= 2:                                      # 30 s or more
+        mask[a * block:(b + 1) * block] = True
+    return mask
+  except Exception as e:                                  # never stop the picture for it
+    print('Carrier not looked for: %s' % e)
+    return none
+
+
+def write_stats(data_file, t, snr, dlock, el, min_elev, offset_hz=None, sky=None, spurs=None, carrier_s=None):
   """The pass's numbers for the web panel, next to the data file (<data>.json): seconds recorded,
   seconds the decoder was locked, peak SNR, mean SNR while locked, and the quality: the share of
   the time the satellite was above the minimum elevation that the decoder was locked (0-100).
@@ -487,6 +534,8 @@ def write_stats(data_file, t, snr, dlock, el, min_elev, offset_hz=None, sky=None
       stats['sky'] = sky
     if spurs is not None:
       stats['spurs'] = spurs
+    if carrier_s is not None:
+      stats['carrier_s'] = carrier_s
     with open(data_file[:-4] + '.json' if data_file.endswith('.npz') else data_file + '.json', 'w') as f:
       json.dump(stats, f)
   except Exception as e:                                # the picture matters more

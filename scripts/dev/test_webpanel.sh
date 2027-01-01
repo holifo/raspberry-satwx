@@ -705,6 +705,16 @@ else
   printf "  \033[31mFAIL\033[0m  %-36s %s\n" "/meteor -> /about" "$loc"; FAILED=1
 fi
 
+# an address or a pass that isn't there: the page that says so, with 404 and no PHP warnings (v1.16.0)
+for page in /nope /home/nope /home/__construct /captures/listImages "/captures/listImages?pass_id=999999" "/captures/listImages?pass_id[]=1"; do
+  code=$(curl -s -g -o "$WORK/page.html" -w '%{http_code}' "http://127.0.0.1:$PORT$page")
+  if [ "$code" == "404" ] && grep -q '</html>' "$WORK/page.html" && ! sed 's/<[^>]*>//g' "$WORK/page.html" | grep -q -E '(Warning|Deprecated|Fatal error)'; then
+    printf "  \033[32mPASS\033[0m  %-36s\n" "$page -> 404"
+  else
+    printf "  \033[31mFAIL\033[0m  %-36s HTTP %s\n" "$page" "$code"; FAILED=1
+  fi
+done
+
 # script errors in a real browser (a page can render and still have a script that throws)
 python3 "$REPO/scripts/dev/js_errors.py" "http://127.0.0.1:$PORT" "$CHROME" $PAGES
 case $? in

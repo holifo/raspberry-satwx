@@ -221,7 +221,7 @@
                 <strong>{{ space.forecast }}{% if space.forecast_level and space.forecast_level[0] != 'quiet' %} · {{ lang['home_kp_' ~ space.forecast_level[0]]|default(space.forecast_level[0]) }}{% if space.forecast_level[1] %} {{ space.forecast_level[1] }}{% endif %}{% endif %}</strong>{% endif %}
             </div>
           </div>
-          <p class="hm-note-s">{{ lang['home_kp_note']|default('A geomagnetic storm can make signals fade for a while; Meteor at 137 MHz is rarely affected, 70 cm a little more.') }}
+          <p class="hm-note-s">{{ lang['home_kp_note']|default('A geomagnetic storm can make signals fade for a while; Meteor at 137 MHz is rarely affected, the dish\'s L-band hardly at all.') }}
             {% if space.stale %}<br>{{ lang['home_kp_stale']|default('Last fetched {t}')|replace({'{t}': space.made|date('d/m ' ~ tf)}) }}{% endif %}</p>
         {% endif %}
       </section>

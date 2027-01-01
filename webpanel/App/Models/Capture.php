@@ -301,6 +301,7 @@ class Capture extends \Lib\Model {
                                              decoded_passes.channels,
                                              decoded_passes.gain,
                                              decoded_passes.spurs,
+                                             decoded_passes.carrier_s,
                                              decoded_passes.file_path,
                                              decoded_passes.sat_type,
                                              IFNULL(decoded_passes.decoded, 1) AS decoded,

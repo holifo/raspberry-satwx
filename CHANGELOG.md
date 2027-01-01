@@ -2,6 +2,23 @@
 
 All notable changes to Raspberry-SatWX. Releases are `## Raspberry-SatWX vX (date)`.
 
+## Raspberry-SatWX v1.16.0 (2027-01-01)
+
+### Added
+- **The satellite's own faults are told apart from the station's.** METEOR-M2 3 sent a bare carrier without
+  any data on its passes of 26 to 28 December, and the site called it *Signal too weak*. Each pass's spectrum
+  is now checked for it: the Captures and Passes pages say *The satellite sent no data*, Home has a note while
+  it lasts, and such a pass no longer counts in Statistics, the expected quality or the alerts. The update
+  looks through the weak passes of the last 60 days once.
+- An address or a pass that isn't there gets a page that says so, in the visitor's language, with the right
+  status (404). `robots.txt` keeps search engines out of Admin and the log.
+
+### Fixed
+- The link to a pass that was deleted gave *502 Bad Gateway*.
+- The spectrogram's *decoder locked* time was twice the real one.
+- On a system set to German, Czech or another language with a decimal comma, numbers such as a gain of 49,6
+  could not be saved, and the list of scheduled passes could not be read back (found in Raspberry-Downlink by Boubik).
+
 ## Raspberry-SatWX v1.15.1 (2026-12-31)
 
 ### Fixed

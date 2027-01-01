@@ -8,13 +8,14 @@ namespace App\Models;
 # A finished Meteor pass counts when the station tried it: it made a capture or has a failure
 # reason. Its outcome is the capture's quality (0 for a capture without pictures or a pass that
 # failed). A pass with neither was not recorded (the station was off or busy) and says nothing
-# about the antenna or the sky, so it is left out, like night passes of a satellite sending only daylight channels (fail_reason daylight_only) and
+# about the antenna or the sky, so it is left out, like night passes of a satellite sending only daylight channels (fail_reason daylight_only), passes the satellite itself spoiled (sat_fault) and
 # passes the station couldn't record (no_sdr, sdr_busy): they say nothing about the sky.
 class Stats extends \Lib\Model {
   const EXPECT_DAYS = 60;           # history the expected quality is learned from
   const EXPECT_MIN = 4;             # passes an elevation band needs before it gives an expectation
   const BANDS = [[15, 25], [25, 35], [35, 50], [50, 70], [70, 91]];   # max elevation bands (°)
-  const SKIP = ['daylight_only', 'no_sdr', 'sdr_busy'];
+  const SKIP = ['daylight_only', 'sat_fault', 'no_sdr', 'sdr_busy'];
+  const CARRIER = 120;              # s of bare carrier (the satellite's fault, v1.16.0) that spoil a pass
   const PROCESSED = 1200;           # a pass is processed within about 20 minutes of its end
 
   private $expectCache = null;
@@ -33,6 +34,7 @@ class Stats extends \Lib\Model {
                                 WHERE p.sat_name LIKE 'METEOR%' AND p.pass_start >= $since AND p.pass_end < $cut
                                   AND (d.id IS NOT NULL OR IFNULL(p.fail_reason, '') != '')
                                   AND IFNULL(p.fail_reason, '') NOT IN ($skip)
+                                  AND NOT (IFNULL(d.carrier_s, 0) >= " . self::CARRIER . " AND IFNULL(d.quality, 0) < 70)
                                 ORDER BY p.pass_start ASC");
     $out = [];
     while ($q && ($r = $q->fetchArray(SQLITE3_ASSOC))) {

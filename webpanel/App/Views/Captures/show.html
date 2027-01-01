@@ -80,6 +80,7 @@
   'dg_daylight': lang['dg_daylight']|default('Nothing wrong with the reception: at night the satellite\'s daylight channels are dark.'),
   'dg_spur': lang['dg_spur']|default('A steady line at {f} MHz (+{db} dB) sits inside the signal: interference made near the station, which spoils the decoding. Admin > Band scan helps find where it comes from.'),
   'dg_overload': lang['dg_overload']|default('{n} steady lines at gain {g} dB: the dongle may be overloaded. Try a lower gain (Admin > Reception, gain sweep).'),
+  'dg_satfault': lang['dg_satfault']|default('The satellite\'s own fault, not the station\'s: for about {m} min it sent a bare carrier without any data.'),
   'dg_low': lang['dg_low']|default('A low pass ({el}°): a weak result is normal.'),
   'dg_antenna': lang['dg_antenna']|default('Nothing heard on a {el}° pass: check the antenna, the cable and its connectors.'),
   'dg_weak': lang['dg_weak']|default('A weak signal (peak SNR {snr} dB): an LNA at the antenna, or a place with a clearer view of the sky, would help.'),
@@ -112,6 +113,7 @@
   'no_signal': lang['fail_no_signal']|default('No signal heard'),
   'no_lock': lang['fail_no_lock']|default('Signal too weak to decode'),
   'too_short': lang['fail_too_short']|default('Decoded too briefly for a picture'),
+  'sat_fault': lang['fail_sat_fault']|default('The satellite sent no data: a fault of its transmitter'),
   'daylight_only': lang['fail_daylight_only']|default('Night pass: the satellite sends only daylight channels'),
   'no_images': lang['fail_no_images']|default('No images made'),
 } %}

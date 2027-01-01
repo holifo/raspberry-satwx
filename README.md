@@ -92,6 +92,15 @@ elevation), a sky track and an elevation/azimuth graph.
 ## What is new
 
 <details open>
+<summary><b>1.16: the satellite's own faults</b></summary>
+
+- A pass on which the satellite sent a bare carrier without data says so, and no longer counts against the
+  station in Statistics, the expected quality and the alerts.
+- A proper page for an address or a pass that isn't there, and the right lock time on the spectrogram.
+
+</details>
+
+<details>
 <summary><b>1.15: the dish through rtl_tcp</b></summary>
 
 - The install works where sudo asks for a password, as on a Debian PC (1.15.1).

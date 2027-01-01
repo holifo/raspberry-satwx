@@ -51,13 +51,26 @@ class Pass extends \Lib\Model {
                                      LEFT JOIN decoded_passes ON predict_passes.pass_start = decoded_passes.pass_start
                                      WHERE predict_passes.sat_name LIKE 'METEOR%'
                                        AND predict_passes.pass_end < $cutoff
-                                       AND IFNULL(predict_passes.fail_reason, '') != 'daylight_only'
+                                       AND IFNULL(predict_passes.fail_reason, '') NOT IN ('daylight_only', 'sat_fault')
                                        AND (predict_passes.is_active = 1 OR decoded_passes.id IS NOT NULL)
                                      ORDER BY predict_passes.pass_start DESC
                                      LIMIT " . intval($count) . ";");
     $out = [];
     while ($result && ($row = $result->fetchArray(SQLITE3_ASSOC))) {
       $out[] = $row;
+    }
+    return $out;
+  }
+
+  # the Meteors whose newest recorded pass failed by the satellite's own fault (v1.16.0), last 2 days
+  public function faultySats() {
+    $out = [];
+    foreach (['METEOR-M2 3', 'METEOR-M2 4'] as $sat) {
+      $why = $this->db_conn->querySingle("SELECT IFNULL(p.fail_reason, '') FROM predict_passes p
+                                          JOIN decoded_passes d ON d.pass_start = p.pass_start
+                                          WHERE p.sat_name = '$sat' AND p.pass_start > " . (time() - 172800) . "
+                                          ORDER BY p.pass_start DESC LIMIT 1");
+      if ($why === 'sat_fault') { $out[] = $sat; }
     }
     return $out;
   }

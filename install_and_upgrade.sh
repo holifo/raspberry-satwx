@@ -210,6 +210,15 @@ if repaired=$(python3 "$SATWX_HOME/scripts/tools/repair_meteor_rows.py" "$IMAGE_
 else
   echo "  WARN: checking the Meteor captures failed: $repaired"
 fi
+# v1.16.0: earlier passes that the satellite itself spoiled (looked at once each)
+if [ -f "$SATWX_HOME/tmp/orbit.tle" ]; then
+  if spoiled=$(timeout 600 nice python3 "$SATWX_HOME/scripts/tools/carrier_backfill.py" "$IMAGE_OUTPUT" "$DB_FILE" \
+                 "$SATWX_HOME/tmp/orbit.tle" "$LAT" "$LON" 2>&1); then
+    ok "Weak passes checked: $spoiled"
+  else
+    echo "  WARN: checking the weak passes failed: $spoiled"
+  fi
+fi
 
 step "Updating the web panel"
 # mirror webpanel/ into the web root; keep the generated Config.php, the composer
