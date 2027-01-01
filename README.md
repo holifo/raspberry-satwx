@@ -1,8 +1,4 @@
 <p align="center">
-  If you like this project, please give it a <a href="https://github.com/holifo/raspberry-satwx">⭐ on GitHub</a>. It helps other people find it.
-</p>
-
-<p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/raspberry-satwx-dark.svg">
     <img src="assets/raspberry-satwx-light.svg" alt="Raspberry-SatWX" width="560">
@@ -15,6 +11,10 @@
   <b>Turn a Raspberry Pi and an SDR into a weather-satellite ground station.</b><br>
   METEOR-M2 3 and M2 4 pictures (LRPT, 137.9 MHz), and on a dish a geostationary weather satellite (LRIT / HRIT).<br>
   Free and open source. Raspberry Pi OS Bookworm or Trixie, 64-bit.
+</p>
+
+<p align="center">
+  ⭐ Do you like Raspberry-SatWX? <a href="https://github.com/holifo/raspberry-satwx"><b>Give it a star</b></a>: it costs nothing and helps other people find it.
 </p>
 
 <p align="center">
