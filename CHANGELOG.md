@@ -2,6 +2,12 @@
 
 All notable changes to Raspberry-SatWX. Releases are `## Raspberry-SatWX vX (date)`.
 
+## Raspberry-SatWX v1.19.1 (2027-01-01)
+
+- Fixed: when CelesTrak can't be reached, a backup source could send an orbit dated days ahead, and no passes were
+  scheduled from it. Such an orbit is now skipped and the next source is asked. One saved earlier is downloaded again.
+- With HRPT on, a backup source that lacks one of its satellites no longer stops the search at the first source.
+
 ## Raspberry-SatWX v1.19.0 (2027-01-01)
 
 ### Added

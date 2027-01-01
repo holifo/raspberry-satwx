@@ -104,15 +104,24 @@ if [ "${update_tle}" == "1" ]; then
     # with HRPT on, its satellites too; one of them missing at a source doesn't stop the Meteors'
     hrpt_norads=()
     [ -n "${HRPT_SATS:-}" ] && mapfile -t hrpt_norads < <(python3 "$SATWX_HOME/scripts/tools/hrpt.py" norads "$HRPT_SATS" | grep -v METEOR)
+    partial=""   # the first source with both Meteors but not every HRPT satellite: used if none has them all
     for src in tleapi amsat satnogs; do
-      if python3 "$SATWX_HOME/scripts/tools/backup_tle.py" $src "$tle_tmp" 57166="METEOR-M2 3" 59051="METEOR-M2 4" "${hrpt_norads[@]}" >> $SATWX_LOG 2>&1 ||
-         [ ${#hrpt_norads[@]} -gt 0 ] && tle_file_ok "$tle_tmp"; then
+      if python3 "$SATWX_HOME/scripts/tools/backup_tle.py" $src "$tle_tmp" 57166="METEOR-M2 3" 59051="METEOR-M2 4" "${hrpt_norads[@]}" >> $SATWX_LOG 2>&1 && tle_file_ok "$tle_tmp"; then
         got_tle=1
         log "CelesTrak failed - TLEs from $(tle_source_name $src) instead" "WARN"
         break
       fi
+      if [ -z "$partial" ] && [ ${#hrpt_norads[@]} -gt 0 ] && tle_file_ok "$tle_tmp"; then
+        partial=$src; cp "$tle_tmp" "$tle_tmp.partial"
+      fi
+      : > "$tle_tmp"   # so the next source's answer isn't mistaken for this one's
       log "TLE backup $(tle_source_name $src) failed" "WARN"
     done
+    if [ "$got_tle" = 0 ] && [ -n "$partial" ]; then
+      mv "$tle_tmp.partial" "$tle_tmp"; got_tle=1
+      log "CelesTrak failed - TLEs from $(tle_source_name $partial) instead, without some HRPT satellites" "WARN"
+    fi
+    rm -f "$tle_tmp.partial"
   fi
 
   if [ "$got_tle" = 1 ]; then

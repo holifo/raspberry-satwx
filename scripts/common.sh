@@ -283,8 +283,8 @@ tle_source_name() {
   case "$1" in tleapi) echo "the TLE API" ;; amsat) echo "AMSAT" ;; satnogs) echo "the SatNOGS DB" ;; *) echo "$1" ;; esac
 }
 
-tle_file_ok() {
-  [ -s "$1" ] && grep -A1 '^METEOR-M2 3' "$1" | grep -q '^1 57166' && grep -A1 '^METEOR-M2 4' "$1" | grep -q '^1 59051'
+tle_file_ok() {   # both Meteors are in it, and neither orbit is dated later than tomorrow
+  [ -s "$1" ] && awk -v last="$(date -u -d '+1 day' +%y%j)" '/^1 (57166|59051)/ && substr($0, 19, 5) + 0 > last + 0 { bad = 1 } END { exit bad }' "$1" && grep -A1 '^METEOR-M2 3' "$1" | grep -q '^1 57166' && grep -A1 '^METEOR-M2 4' "$1" | grep -q '^1 59051'
 }
 
 # save_daily_product DIR BASE EPOCH: keep a pass's SatDump product (product.cbor and the raw

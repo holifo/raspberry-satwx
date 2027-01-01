@@ -14,9 +14,11 @@ SOURCE
 
 Writes OUT as a 3-line TLE file with the given name lines (e.g. 57166="METEOR-M2 3", so it reads
 like CelesTrak's file) and exits 0 only when every satellite was found. Each pair of lines must
-carry the asked NORAD number and pass the TLE checksum, whatever the source sends back.
+carry the asked NORAD number, pass the TLE checksum and not be dated ahead, whatever the source
+sends back (the TLE API once sent an orbit dated 11 days ahead: predict finds no passes with it).
 '''
 
+import datetime
 import json
 import os
 import sys
@@ -48,10 +50,22 @@ def tle_id(norad):
     return '%05d' % n if n < 100000 else 'ABCDEFGHJKLMNPQRSTUVWXYZ'[n // 10000 - 10] + '%04d' % (n % 10000)
 
 
+def ahead(line1, now=None):
+    """True when the orbit's date (the TLE's epoch, YYDDD.ddd) is later than tomorrow (UTC)."""
+    now = now or datetime.datetime.now(datetime.timezone.utc)
+    try:
+        return int(line1[18:23]) > int((now + datetime.timedelta(days=1)).strftime('%y%j'))
+    except ValueError:
+        return True
+
+
 def valid(norad, l1, l2):
     l1, l2 = (l1 or '').strip(), (l2 or '').strip()
     tid = tle_id(norad)
     if l1.startswith('1 ' + tid) and l2.startswith('2 ' + tid) and checksum_ok(l1) and checksum_ok(l2):
+        if ahead(l1):
+            print('{}: orbit dated ahead ({}), not used'.format(norad, l1[18:32].strip()), file=sys.stderr)
+            return None
         return l1, l2
     return None
 

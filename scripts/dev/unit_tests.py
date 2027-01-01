@@ -558,6 +558,31 @@ def test_geo_tcp():
     check(not geo_sats.plan('GK-2A', 'hrit', 'rtltcp')['ok'], 'GK-2A HRIT is too wide for rtl_tcp')
 
 
+def test_tle_ahead():
+    import datetime, subprocess, tempfile
+    import backup_tle as b
+    now = datetime.datetime.now(datetime.timezone.utc)
+
+    def pair(norad, days):
+        t = now + datetime.timedelta(days=days)
+        out = []
+        for s in ('1 %sU 23091A   %s.50000000  .00000100  00000-0  50000-4 0  999' % (norad, t.strftime('%y%j')),
+                  '2 %s  98.6000 100.0000 0005000 100.0000 260.0000 14.2400000012345' % norad):
+            s = s.ljust(68)[:68]
+            out.append(s + str(sum(int(c) if c.isdigit() else c == '-' for c in s) % 10))
+        return out
+    check(b.valid('57166', *pair(57166, -1)) is not None, 'TLE of yesterday is used')
+    check(b.valid('57166', *pair(57166, 11)) is None, 'TLE dated 11 days ahead is refused')
+    eve = datetime.datetime(2026, 12, 31, 12, tzinfo=datetime.timezone.utc)
+    check(not b.ahead('1 57166U 23091A   27001.5', eve) and b.ahead('1 57166U 23091A   27012.5', eve), 'new year: tomorrow is fine, later is not')
+    for days, want in ((-1, 0), (11, 1)):
+        with tempfile.NamedTemporaryFile('w', suffix='.tle') as f:
+            f.write('\n'.join(['METEOR-M2 3'] + pair(57166, -1) + ['METEOR-M2 4'] + pair(59051, days)) + '\n'); f.flush()
+            fn = subprocess.run(['sed', '-n', '/^tle_file_ok()/,/^}/p', os.path.join(ROOT, 'scripts/common.sh')], capture_output=True, text=True).stdout
+            r = subprocess.run(['bash', '-c', fn + 'tle_file_ok "$1"', 'x', f.name]).returncode
+            check((r != 0) == bool(want), 'tle_file_ok, orbit %+d days' % days)
+
+
 def test_hrpt():
     # HRPT with the tracking dish (v1.19.0): receivers, the rotator's list, the folders, whose receiver
     import hrpt
@@ -607,6 +632,7 @@ if __name__ == '__main__':
     test_zipout()
     test_elevation_advice()
     test_geo_tcp()
+    test_tle_ahead()
     test_hrpt()
     print(f'unit tests: {n} rtlsdr_list.py calls checked, {len(FAILS)} failures')
     sys.exit(1 if FAILS else 0)

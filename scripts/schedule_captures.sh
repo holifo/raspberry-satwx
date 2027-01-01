@@ -39,7 +39,7 @@ azimuth_at_max=$($PREDICT   -t $TLE_FILE -p "${OBJ_NAME}" "${START_TIME_MS}" | a
 end_epoch_time=$(echo "${predict_end}" | cut -d " " -f 1)
 starting_azimuth=$(echo "${predict_start}" | awk '{print $6}')
 if ! [[ "$end_epoch_time" =~ ^[0-9]+$ ]]; then   # no orbit for it in the TLE file
-  log "No orbit for ${OBJ_NAME} in ${TLE_FILE} - nothing scheduled for it" "WARN"
+  log "No orbit for ${OBJ_NAME} that predict can use in ${TLE_FILE} (missing, or its date is wrong) - nothing scheduled for it" "WARN"
   exit 0
 fi
 
