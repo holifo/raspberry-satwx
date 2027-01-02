@@ -606,6 +606,7 @@ pass_fail_reason() {
 SHARED_DIR="${HOME}/.ground-station"
 [ -d "$SHARED_DIR/holds" ] || mkdir -p "$SHARED_DIR/holds" 2>/dev/null
 PROJECT=satwx
+. "$SATWX_HOME/scripts/recording_note.sh"     # recording/<project>-<pid>.json, site-<project>.json
 
 # own_jobs [--lines]: this project's `at` job numbers (or atq's lines), told apart by the path
 # of the script each job runs

@@ -96,6 +96,14 @@ elevation), a sky track and an elevation/azimuth graph.
 ## What is new
 
 <details open>
+<summary><b>1.22: the recording button opens the pass</b></summary>
+
+- Home names the satellite being recorded, and the button opens its live view.
+- With Raspberry-Downlink on the same computer, its running passes are shown and linked too.
+
+</details>
+
+<details>
 <summary><b>1.21: the station at a glance in Admin</b></summary>
 
 - Admin opens with a green, orange or red line, the receiver, the last signal, the disk space and the next pass, and what needs attention.

@@ -3,7 +3,7 @@
 {% set icons = {'ok': 'fa-check-circle', 'warn': 'fa-exclamation-triangle', 'bad': 'fa-times-circle', 'off': 'fa-pause-circle', 'info': 'fa-info-circle'} %}
 {% set heads = {'ok': lang['ov_ok']|default('All is well'), 'warn': lang['ov_warn']|default('Working, but something needs a look'),
                 'bad': lang['ov_bad']|default('Something is wrong'), 'off': lang['ov_off']|default('Meteor captures are off')} %}
-<section class="as as-{{ st.level }}" aria-label="{{ lang['ov_title']|default('Station status') }}">
+<section class="as as-{{ st.level }}" aria-label="{{ lang['ov_status']|default('Station status') }}">
   <div class="as-head"><i class="fas {{ icons[st.level] }}" aria-hidden="true"></i> {{ heads[st.level] }}</div>
   <div class="as-tiles">
     <div class="as-tile as-{{ st.receiver.state }}">
@@ -26,7 +26,7 @@
     <div class="as-tile as-none">
       <span class="as-label"><i class="fas fa-satellite" aria-hidden="true"></i> {{ lang['ov_next']|default('Next pass') }}</span>
       {% if st.next %}
-        <strong>{% if st.under_way %}{{ lang['ov_now']|default('Now') }}{% else %}{% if st.next.pass_start|date('Y-m-d') != 'now'|date('Y-m-d') %}<small>{{ st.next.pass_start|weekday }}</small> {% endif %}{{ st.next.pass_start|date('H:i') }}{% endif %}</strong>
+        <strong>{% if st.under_way %}<a href="/passes#live">{{ lang['ov_now']|default('Now') }}</a>{% else %}{% if st.next.pass_start|date('Y-m-d') != 'now'|date('Y-m-d') %}<small>{{ st.next.pass_start|weekday }}</small> {% endif %}{{ st.next.pass_start|date('H:i') }}{% endif %}</strong>
         <span class="as-sub">{{ st.next.sat_name|replace({'METEOR-': ''}) }} · {{ st.next.max_elev }}&deg;</span>
       {% else %}
         <strong>&ndash;</strong><span class="as-sub">{{ lang['no_passes']|default('No passes scheduled') }}</span>

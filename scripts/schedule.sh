@@ -162,6 +162,7 @@ fi
 sdr_roles > "${STATUS_DIR}/sdr.json.tmp" 2>/dev/null && mv "${STATUS_DIR}/sdr.json.tmp" "${STATUS_DIR}/sdr.json"
 # this project's dongles for Raspberry-Downlink on the same Pi (shared_claims, common.sh)
 shared_claims
+note_site Raspberry-SatWX
 
 # section to remove all existing scheduled jobs/captures and clear
 # all future database captures, making room for a brand new schedule

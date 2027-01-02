@@ -169,7 +169,9 @@
   }
   function show(d) {
     last = d;
+    var first = card.hidden;
     card.hidden = false;
+    if (first && location.hash === '#live') { card.scrollIntoView({ block: 'start' }); }   // from a "recording" link
     showMap(d);
     showPicture(d);
     var chip = $('live-sat');

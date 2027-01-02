@@ -20,7 +20,11 @@ for f in [*(APP / 'public' / 'assets' / 'js').glob('*.js'), *(APP / 'App').rglob
         used.setdefault(k[0] or k[1], f.relative_to(APP))
 bad = 0
 for lang in sorted((APP / 'App' / 'Lang').glob('*.php')):
-    have = set(re.findall(r'''^\s*["'](\w+)["']\s*=>''', lang.read_text(encoding='utf-8'), re.M))
+    names = re.findall(r'''^\s*["'](\w+)["']\s*=>''', lang.read_text(encoding='utf-8'), re.M)
+    have = set(names)
+    for k in sorted({k for k in names if names.count(k) > 1}):      # PHP would keep the last one only
+        print('%s: "%s" is there twice' % (lang.name, k))
+        bad += 1
     if lang.name == 'en.php':       # English may be in the page itself: lang['key']|default('...')
         have |= defaults
     for k in sorted(set(used) - have):

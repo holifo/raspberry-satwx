@@ -245,7 +245,7 @@ cd "$WORK_DIR" || { log "Can't use the working folder $WORK_DIR" "ERROR"; exit 1
 LIVE_FILE="${STATUS_DIR}/live.json"
 PREVIEW_FILES="${STATUS_DIR}/live-preview.jpg ${STATUS_DIR}/live-preview.json"
 preview_pid=""
-trap 'cd "$SATWX_HOME"; [ -n "$preview_pid" ] && kill "$preview_pid" 2>/dev/null; rm -rf "$WORK_DIR"; rm -f "$LIVE_FILE" "$SHARED_DIR/satwx-live.json" $PREVIEW_FILES' EXIT
+trap 'cd "$SATWX_HOME"; [ -n "$preview_pid" ] && kill "$preview_pid" 2>/dev/null; rm -rf "$WORK_DIR"; rm -f "$LIVE_FILE" "$SHARED_DIR/satwx-live.json" $PREVIEW_FILES; recording_done' EXIT
 audio_temporary_storage_directory="$WORK_DIR"
 # spectrogram: SatDump has no recording to analyse afterwards, so its built-in web server
 # serves the live spectrum and spectrogram.py samples it once a second during the pass
@@ -266,6 +266,9 @@ chmod 644 "$LIVE_FILE" 2>/dev/null
 # for the other projects on the same Pi: this dongle is busy until "end"
 printf '{"index":"%s","start":%s,"end":%s}\n' "${METEOR_IDX:--}" "$(date +%s)" "$(( $(date +%s) + CAPTURE_TIME ))" \
   > "$SHARED_DIR/satwx-live.json" 2>/dev/null
+# for the "recording" links of both projects' web panels
+recording_note "$SAT_NAME" "$EPOCH_START" "$((EPOCH_START + CAPTURE_TIME))" "${SAT_MAX_ELEVATION:-0}" \
+  "$([ "$receiver" == "rtlsdr" ] && dongle_serial "${METEOR_IDX:--}" "$STATUS_DIR/sdr.json")" "/passes#live"
 # live preview (live_preview): a small picture of the frames decoded so far, for the live panel
 rm -f $PREVIEW_FILES
 if [[ "${LIVE_PREVIEW}" == "true" ]]; then
@@ -328,6 +331,7 @@ while [ "$receiver" == "sdrplay" ] && [ "$tries" -lt 2 ] && [ $(( $(date +%s) - 
 done
 satdump_ran=$(( $(date +%s) - satdump_started ))
 rm -f "$LIVE_FILE"
+recording_done
 [ -n "$preview_pid" ] && { kill "$preview_pid" 2>/dev/null; wait "$preview_pid" 2>/dev/null; preview_pid=""; }
 [ -n "$spectro_pid" ] && wait "$spectro_pid"
 

@@ -127,7 +127,7 @@ return array(
   "si_sso" => "sun-synchronous",
   "nav_about" => "About",
   "nav_admin" => "Admin",
-  "ov_title" => "Station status",
+  "ov_status" => "Station status",
   "ov_ok" => "All is well",
   "ov_warn" => "Working, but something needs a look",
   "ov_bad" => "Something is wrong",

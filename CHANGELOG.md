@@ -2,6 +2,12 @@
 
 All notable changes to Raspberry-SatWX. Releases are `## Raspberry-SatWX vX (date)`.
 
+## Raspberry-SatWX v1.22.0 (2027-01-02)
+
+- **The recording button opens the pass.** During a pass, Home names the satellite being recorded and the button opens its live view.
+  With Raspberry-Downlink on the same computer, a pass it records has a button too, which opens it on that project's web panel.
+  The Live log's "Recording" label and the "Now" in Admin link the same way ([how](docs/two_projects.md)).
+
 ## Raspberry-SatWX v1.21.0 (2027-01-02)
 
 - **The station at a glance in Admin:** a strip at the top of its first page says in green, orange or red whether the station is

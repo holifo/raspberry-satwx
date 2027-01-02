@@ -37,7 +37,10 @@
 .hm-status.is-warn { border-color: #f0d08a; } .hm-status.is-warn .hm-status-ic { color: #d18f00; }
 .hm-status.is-bad { border-color: #f1b3b3; } .hm-status.is-bad .hm-status-ic { color: var(--rec); }
 .hm-status.is-rec .hm-status-ic { color: var(--rec); animation: hm-pulse 1.4s ease-in-out infinite; }
-.hm-status.is-rec .hm-pill { background: var(--rec); border-color: var(--rec); color: #fff; }
+.hm-pills { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; max-width: 55%; }
+.hm-pills .hm-pill { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.hm-pills [hidden] { display: none; }
+.hm-status .hm-rec, .hm-status.is-rec .hm-pill { background: var(--rec); border-color: var(--rec); color: #fff; }
 @keyframes hm-pulse { 50% { opacity: .35; } }
 @media (prefers-reduced-motion: reduce) { .hm-status.is-rec .hm-status-ic { animation: none; } }
 
@@ -113,7 +116,7 @@ html[data-theme="dark"] .hm a.hm-pic { color: #fff; }
 html[data-theme="dark"] .hm a.hm-next, html[data-theme="dark"] .hm .hm-list a, html[data-theme="dark"] .hm .hm-best a,
 html[data-theme="dark"] .hm a.hm-pill { color: inherit; }
 html[data-theme="dark"] .hm .hm-card-head a, html[data-theme="dark"] .hm .hm-note > a { color: var(--pl-dim); }
-html[data-theme="dark"] .hm .hm-status.is-rec a.hm-pill { color: #fff; }
+html[data-theme="dark"] .hm .hm-status a.hm-rec, html[data-theme="dark"] .hm .hm-status.is-rec a.hm-pill { color: #fff; }
 @media (max-width: 479.98px) {
   .hm-next { grid-template-columns: minmax(0, 1fr); }
   .hm-count { grid-row: auto; }

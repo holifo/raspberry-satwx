@@ -59,6 +59,10 @@ Both projects run as the same user and meet in `~/.ground-station`:
 - `holds/<pid>`: a Raspberry-Downlink recording (or Raspberry-AeroLink's decoder) on
   Raspberry-SatWX's dongle.
 - `downlink-passes.json`: Raspberry-Downlink's scheduled passes, which reboots and updates wait for.
+- `recording/<project>-<pid>.json`: a pass being recorded now, and `site-<project>.json`: each web panel's address.
+  From them each web panel's Home and Live log show the other's running recording and link to it. From home the link
+  uses the same address with the other's port; from outside it uses the other's `web_server_name` or Cloudflare hostname, so set
+  that in its settings. Without one the recording is shown without a link.
 - `satwx-scan.json`: a band scan, self-test or gain sweep using a dongle now.
 - `installed-<project>`: the version each install last finished, for `station-update`.
 

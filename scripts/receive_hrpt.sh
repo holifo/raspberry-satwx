@@ -85,13 +85,15 @@ pass_dirs "$PASS_REL"
 WORK_DIR=$(WORK_RAM_MB=3000 work_dir "hrpt-$BASE")
 cd "$WORK_DIR" || { log "HRPT: can't use the working folder $WORK_DIR" "ERROR"; exit 1; }
 watch_pid=""; sd_pid=""
-trap 'cd "$SATWX_HOME"; [ -n "$watch_pid" ] && kill "$watch_pid" 2>/dev/null; [ -n "$sd_pid" ] && kill "$sd_pid" 2>/dev/null; rm -rf "$WORK_DIR"; rm -f "$STATUS"' EXIT
+trap 'cd "$SATWX_HOME"; [ -n "$watch_pid" ] && kill "$watch_pid" 2>/dev/null; [ -n "$sd_pid" ] && kill "$sd_pid" 2>/dev/null; rm -rf "$WORK_DIR"; rm -f "$STATUS"; recording_done' EXIT
 trap 'exit 1' TERM INT
 
 log "HRPT: recording $SAT_NAME at $mhz MHz for $seconds s ($source at $((rate / 1000)) kS/s, gain $gain${bias:+, bias tee}; max ${SAT_MAX_ELEVATION}°)" "INFO"
 python3 "$TOOL" watch "$PORT" "$STATUS" "$WORK_DIR/stats.json" "$EPOCH_END" "sat=$SAT_NAME" "mhz=$mhz" \
   "start=$EPOCH_START" "max_elev=$SAT_MAX_ELEVATION" 9>&- 2>> "$SATWX_LOG" &
 watch_pid=$!
+recording_note "$SAT_NAME" "$EPOCH_START" "$EPOCH_END" "$SAT_MAX_ELEVATION" \
+  "$([ "$source" == "rtlsdr" ] && [ "$sdr_id" != "-" ] && echo "$sdr_id")" "/passes#live"     # the "recording" links
 started=$(date +%s)
 $SATDUMP live "$pipeline" "$WORK_DIR" "${src_args[@]}" --samplerate "$rate" --frequency "${mhz}e6" \
   --timeout "$seconds" --http_server "127.0.0.1:$PORT" > "$WORK_DIR/satdump.log" 2>&1 9>&- &
@@ -100,6 +102,7 @@ wait "$sd_pid"; sd_pid=""
 ran=$(($(date +%s) - started))
 kill "$watch_pid" 2>/dev/null; wait "$watch_pid" 2>/dev/null; watch_pid=""
 rm -f "$STATUS"
+recording_done
 flock -u 9                             # the receiver is free for the next pass
 
 CADU="$WORK_DIR/$pipeline.cadu"
