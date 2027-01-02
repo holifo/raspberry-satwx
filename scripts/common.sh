@@ -452,6 +452,16 @@ drop_dark_images() {
   return 0
 }
 
+# enhance_images DIR PLAIN_DIR: setting enhance_images (v1.20.0, enhance_images.py); before the steps that draw legends
+enhance_images() {
+  [ "${ENHANCE_IMAGES:-true}" == "true" ] || return 0
+  local line
+  while IFS= read -r line; do
+    [ -n "$line" ] && log "$line" "INFO"
+  done < <(python3 "$SATWX_HOME/scripts/image_processors/enhance_images.py" "$1" "$2" 2>&1)
+  return 0
+}
+
 # rain_images DIR DAYLIGHT [FLIP]: setting rain_images (FLIP true: a northbound pass that is turned
 # 180° afterwards, so the legend is drawn upside down to end up upright). Night passes get the relative "Coldest cloud tops"
 # image from channel 4 (cold_tops.py; the satellites send no calibration now, so no temperatures).

@@ -96,6 +96,15 @@ elevation), a sky track and an elevation/azimuth graph.
 ## What is new
 
 <details open>
+<summary><b>1.20: clearer pictures</b></summary>
+
+- Thick cloud shows its shape instead of plain white, and dark land is easier to see, in the MSA picture.
+- Parts of a pass that were not received stay dark. They used to look like thick cloud or clear sky.
+- Colour pictures are lightly sharpened. One setting turns it all off ([how](docs/picture_enhancements.md)).
+
+</details>
+
+<details>
 <summary><b>1.19: HRPT with a tracking dish</b></summary>
 
 - MetOp-B, MetOp-C and METEOR-M2 4 in full resolution on 1.7 GHz, with a dish on the antenna rotator and its own
@@ -492,7 +501,7 @@ cd ~/raspberry-satwx && ./scripts/reprocess_all.sh
 |---|---|
 | **Start here** | [User guide](docs/USER_GUIDE.md) · [two projects](docs/two_projects.md) · [troubleshooting](docs/troubleshooting.md) · [screenshots](docs/webpanel_screenshots.md) · [changelog](CHANGELOG.md) |
 | **Station** | [hardware](docs/hardware.md) · [antenna rotator](docs/rotator.md) · [HRPT with a dish](docs/hrpt.md) · [receivers](docs/receivers.md) · [two RTL-SDRs](docs/two_rtlsdrs.md) · [gain](docs/gain.md) · [Trixie](docs/trixie.md) · [what the install changes](docs/install_changes.md) · [where the files are](docs/folders.md) · [upgrading from raspberry-noaa-v2](docs/upgrade_from_noaa_v2.md) |
-| **Satellites** | [METEOR-M2 LRPT](docs/meteor.md) · [decoding a pass again](docs/raw_recordings.md) · [geostationary](docs/geostationary.md) |
+| **Satellites** | [METEOR-M2 LRPT](docs/meteor.md) · [decoding a pass again](docs/raw_recordings.md) · [picture enhancements](docs/picture_enhancements.md) · [geostationary](docs/geostationary.md) |
 | **Web panel and images** | [Admin settings](docs/admin_settings.md) · [band scan](docs/band_scan.md) · [the image label](docs/annotation.md) · [posting to Discord](docs/discord.md) |
 | **Upkeep** | [backups](docs/backups.md) · [pruning](docs/pruning.md) · [HTTPS](docs/tls_webserver.md) · [Cloudflare Tunnel](docs/cloudflare_tunnel.md) |
 

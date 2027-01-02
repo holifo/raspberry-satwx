@@ -407,6 +407,9 @@
     "ground_station_location": {
       "type": "string"
     },
+    "enhance_images": {
+      "type": "boolean"
+    },
     "drop_dark_images": {
       "type": "boolean"
     },
@@ -775,6 +778,7 @@
     "meteor_m2_4_80k_interleaving",
     "antenna_information",
     "drop_dark_images",
+    "enhance_images",
     "rain_images",
     "channel_products",
     "capitals_map",

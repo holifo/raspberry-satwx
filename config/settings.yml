@@ -302,6 +302,10 @@ flip_meteor_image: true
 # (reflected sunlight) are empty, so MSA, AVHRR 221, Natural Color, ... come out white or yellow.
 # The pictures are checked, so a dawn or dusk pass with some sunlight keeps them.
 drop_dark_images: true
+# the last touches to a Meteor pass's pictures (v1.20.0, docs/picture_enhancements.md): cloud detail and lifted
+# dark land in MSA, parts that were not received left dark instead of looking like cloud, light sharpening.
+# The single-channel pictures keep their received values
+enhance_images: true
 # rain images: SatDump "Rain Likelihood" composites from cloud-top temperature (made only when the
 # satellite sends calibration, which the METEORs do not at the moment), and for night passes a
 # relative "Coldest cloud tops" image from channel 4 (not a rain measurement)

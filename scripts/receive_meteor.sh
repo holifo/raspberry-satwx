@@ -389,6 +389,8 @@ channels_sent=$(channels_in "MSU-MR (Filled)" "MSU-MR")
 save_daily_product . "$FILENAME_BASE" "$EPOCH_START"
 # night passes: no images from the channels that need sunlight (before the raw channels go)
 drop_dark_images "MSU-MR (Filled)"
+# cloud detail, missing parts left dark, light sharpening
+enhance_images "MSU-MR (Filled)" "MSU-MR"
 # coldest cloud tops at night; the 3.7 um rain composite only at night
 rain_images "MSU-MR (Filled)" "$daylight" "$([ -n "$FLIP" ] && echo true || echo false)"
 # snow and ice, cloud phase, vegetation and a sharper natural colour from the channels sent

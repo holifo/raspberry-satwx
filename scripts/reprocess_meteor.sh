@@ -136,6 +136,7 @@ process() {
   local chans; chans=$(channels_in "$dir" "$work/MSU-MR")
   save_daily_product "$work" "$base" "$epoch_start"
   drop_dark_images "$dir"
+  enhance_images "$dir" "$work/MSU-MR"
   local flip=false
   [ "$PASS_DIRECTION" == "Northbound" ] && [ "$FLIP_METEOR_IMG" == "true" ] && flip=true
   rain_images "$dir" "$daylight" "$flip"

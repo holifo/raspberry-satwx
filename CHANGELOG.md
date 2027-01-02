@@ -2,6 +2,14 @@
 
 All notable changes to Raspberry-SatWX. Releases are `## Raspberry-SatWX vX (date)`.
 
+## Raspberry-SatWX v1.20.0 (2027-01-02)
+
+- **Clearer pictures** (`enhance_images`, on; docs/picture_enhancements.md). In MSA, thick cloud shows its shape again, taken
+  from channels 1 and 2, where it used to be plain white; large dark land areas are brighter.
+- **Missing data no longer looks like weather.** Parts of a pass that were not received are left dark in the colour and infrared
+  pictures; MCIR and 3.9 um showed them as thick cloud, MSA as clear sky. An end of a pass with hardly anything received is cut off.
+- Colour pictures are lightly sharpened. The single-channel pictures keep their received values.
+
 ## Raspberry-SatWX v1.19.1 (2027-01-01)
 
 - Fixed: when CelesTrak can't be reached, a backup source could send an orbit dated days ahead, and no passes were

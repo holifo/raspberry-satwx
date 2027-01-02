@@ -583,6 +583,34 @@ def test_tle_ahead():
             check((r != 0) == bool(want), 'tle_file_ok, orbit %+d days' % days)
 
 
+def test_enhance():
+    """enhance_images.py: long gaps are missing, short ones and dark pixels aren't; the poor end is cut; values of channels stay."""
+    import subprocess, tempfile
+    import numpy as np
+    from PIL import Image
+    import enhance_images as e
+    a = np.full((1000, 400), 90, np.uint8)
+    a[300:320] = 0; a[500:600, 100:200] = 0; a[10, 10] = 0
+    m = e.lost(a)
+    check(not m[310, 50] and not m[10, 10] and m[550, 150] and not m[550, 50], 'enhance: what counts as missing')
+    check(e.span([0] * 600 + [1] * 200 + [.3] * 50) == (0, 600), 'enhance: the poor end is cut')
+    check(e.span([.5] * 100 + [1] * 200) == (0, 300), 'enhance: a pass too short to cut stays whole')
+    a[800:] = 0
+    with tempfile.TemporaryDirectory() as d:
+        rgb = np.repeat(a[..., None], 3, 2); rgb[a == 0] = 230                      # missing drawn as cloud
+        for n in (1, 2, 4):
+            Image.fromarray(a).save(f'{d}/msu_mr_MSU-MR_Channel_{n}_corrected.png')
+        line = rgb.copy(); line[:, 250] = (255, 255, 0)
+        for name in ('MSA', 'MCIR'):
+            Image.fromarray(rgb).save(f'{d}/msu_mr_rgb_{name}_corrected.png'); Image.fromarray(line).save(f'{d}/msu_mr_rgb_{name}_corrected_map.png')
+        out = subprocess.run([sys.executable, e.__file__, d, d], capture_output=True, text=True).stdout
+        g = lambda n: np.asarray(Image.open(f'{d}/msu_mr_{n}.png'))
+        check('2 pictures' in out and (g('MSU-MR_Channel_1_corrected') == a[:800]).all(), f'enhance: channels keep their values: {out}')
+        for name in ('MSA', 'MCIR'):
+            p = g(f'rgb_{name}_corrected_map')
+            check(p.shape == (800, 400, 3) and tuple(p[550, 150]) == e.DARK and tuple(p[550, 250]) == (255, 255, 0), f'enhance: {name}: dark gap, map line kept')
+
+
 def test_hrpt():
     # HRPT with the tracking dish (v1.19.0): receivers, the rotator's list, the folders, whose receiver
     import hrpt
@@ -633,6 +661,7 @@ if __name__ == '__main__':
     test_elevation_advice()
     test_geo_tcp()
     test_tle_ahead()
+    test_enhance()
     test_hrpt()
     print(f'unit tests: {n} rtlsdr_list.py calls checked, {len(FAILS)} failures')
     sys.exit(1 if FAILS else 0)

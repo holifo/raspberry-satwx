@@ -101,6 +101,7 @@ FORM = [
     ('meteor_nighttime_thumbnail', '', 'Night-time thumbnail', 'Image names tried in order for a night-time capture\'s card.'),
     ('channel_products', '', 'Channel images', 'A sharper natural colour, snow and ice, cloud phase and vegetation greenness from the channels a pass sends (they need channel 3, 1.7 um). Relative to each pass, not calibrated.'),
     ('rain_images', 'i', 'Rain images', 'Rain likelihood from cloud-top temperature when the satellite sends calibration (it doesn\'t at the moment), and for night passes a relative "Coldest cloud tops" image. Estimates, not measurements.'),
+    ('enhance_images', '', 'Enhance the pictures', 'Brings back the detail in thick cloud, leaves parts that were not received dark instead of cloud-like, brightens dark land and sharpens lightly. The single-channel pictures stay as received. For new passes.'),
     ('drop_dark_images', '', 'Drop images without a picture', 'Delete the images made from an empty channel: at night the sunlight channels 1-3 make white or yellow images. The pictures are checked, so dawn and dusk passes keep theirs.'),
     ('flip_meteor_image', '', 'Turn northbound passes', 'Rotate the images of northbound passes so north is up.'),
     ('meteor_jpg_image_quality', '', 'JPEG quality', '0-100.'),

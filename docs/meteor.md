@@ -43,7 +43,7 @@ satellite sends only daylight channels" instead of a failure.
 
 **Every image the channels allow is made by itself.** SatDump makes each of its composites whose
 channels the pass sent, and images from a channel that is black (a daylight channel at night) are
-deleted (`drop_dark_images`). Then `scripts/image_processors/channel_products.py`
+deleted (`drop_dark_images`), and the pictures get their [last touches](picture_enhancements.md) (`enhance_images`). Then `scripts/image_processors/channel_products.py`
 (`channel_products`, on by default) looks at which channels were sent and which carry a picture,
 and makes every one of its own images those channels allow. The log says what it found, e.g.
 "channels sent 1,2,4, with a picture 1,2,4; made: day cloud phase (3.7 um)", and which images
