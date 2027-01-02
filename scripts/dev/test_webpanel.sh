@@ -537,6 +537,8 @@ if os.environ.get('TEST_ALERTS') == '1':
               open(os.path.join(srv, 'images', 'live', 'alerts.json'), 'w'))
     json.dump({'made': now - 3 * 3600, 'ok': False, 'text': '/media/usb is not there (is the USB stick or share mounted?)',
                'file': '', 'size': 0, 'dir': '/media/usb'}, open(os.path.join(srv, 'images', 'live', 'backup.json'), 'w'))
+else:
+    json.dump({'made': now - 60, 'alerts': []}, open(os.path.join(srv, 'images', 'live', 'alerts.json'), 'w'))
 db.commit()
 
 # band scans (Admin > Band scan): two finished scans drawn from made-up rtl_power sweeps

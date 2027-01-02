@@ -83,6 +83,8 @@ class AdminController extends \Lib\Controller {
     }
     $args = array_merge($args, array('pass' => $pass,
                                      'sw' => $sw,
+                                     'st' => \Lib\AdminStatus::build($pass->upcoming(1)[0] ?? null,
+                                                                     $this->loadModel('Reception')->lastSignal()),
                                      'admin_action' => 'passes'));
     View::renderTemplate('Admin/passes.html', $args);
   }

@@ -2,6 +2,12 @@
 
 All notable changes to Raspberry-SatWX. Releases are `## Raspberry-SatWX vX (date)`.
 
+## Raspberry-SatWX v1.21.0 (2027-01-02)
+
+- **The station at a glance in Admin:** a strip at the top of its first page says in green, orange or red whether the station is
+  fine, with the receiver, the last signal, the disk space and the next pass, and lists what needs attention with a link to it.
+- **A way to the admin panel from every page:** a small "Admin" link in the footer opens it, or its sign-in page when you are signed out.
+
 ## Raspberry-SatWX v1.20.0 (2027-01-02)
 
 - **Clearer pictures** (`enhance_images`, on; docs/picture_enhancements.md). In MSA, thick cloud shows its shape again, taken

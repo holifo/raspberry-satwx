@@ -96,6 +96,14 @@ elevation), a sky track and an elevation/azimuth graph.
 ## What is new
 
 <details open>
+<summary><b>1.21: the station at a glance in Admin</b></summary>
+
+- Admin opens with a green, orange or red line, the receiver, the last signal, the disk space and the next pass, and what needs attention.
+- A small "Admin" link in the page footer opens it.
+
+</details>
+
+<details>
 <summary><b>1.20: clearer pictures</b></summary>
 
 - Thick cloud shows its shape instead of plain white, and dark land is easier to see, in the MSA picture.

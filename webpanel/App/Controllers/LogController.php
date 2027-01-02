@@ -109,6 +109,21 @@ class LogController extends \Lib\Controller {
     return isset(self::SDR_USB[$r]) ? $r : 'rtlsdr';
   }
 
+  # the name of the station's receiver when it is on USB, else false
+  public static function sdrOnUsb() {
+    foreach (glob('/sys/bus/usb/devices/*/idVendor') ?: array() as $vf) {
+      $dir = dirname($vf);
+      $vendor = strtolower(trim(@file_get_contents($vf)));
+      $product = strtolower(trim(@file_get_contents($dir . '/idProduct')));
+      foreach (self::SDR_USB[self::receiver()] as $id) {
+        if ($vendor == $id[0] && ($id[1] === null || in_array($product, $id[1]))) {
+          return trim(@file_get_contents($dir . '/product')) ?: $id[2];
+        }
+      }
+    }
+    return false;
+  }
+
   private function dropNoise($text) {
     $lines = explode("\n", $text);
     $last = array_pop($lines);
@@ -167,18 +182,7 @@ class LogController extends \Lib\Controller {
     $s['host'] = gethostname();
 
     # SDR: the station's own receiver on USB (receiver_type), and whether a capture is running
-    $s['sdr'] = false;
-    foreach (glob('/sys/bus/usb/devices/*/idVendor') ?: array() as $vf) {
-      $dir = dirname($vf);
-      $vendor = strtolower(trim(@file_get_contents($vf)));
-      $product = strtolower(trim(@file_get_contents($dir . '/idProduct')));
-      foreach (self::SDR_USB[self::receiver()] as $id) {
-        if ($vendor == $id[0] && ($id[1] === null || in_array($product, $id[1]))) {
-          $s['sdr'] = trim(@file_get_contents($dir . '/product')) ?: $id[2];
-          break 2;
-        }
-      }
-    }
+    $s['sdr'] = self::sdrOnUsb();
     $s['capturing'] = false;
     $busy = array('satdump' => false, 'rtl_fm' => false, 'rtl_sdr' => false, 'geo' => false);
     foreach (glob('/proc/[0-9]*/comm') ?: array() as $cf) {

@@ -2,6 +2,7 @@
 
 {% block stylesheets %}
   <link rel="stylesheet" type="text/css" href="{{ asset('/assets/css/admin.css') }}">
+  <link rel="stylesheet" type="text/css" href="{{ asset('/assets/css/admin-status.css') }}">
 {% endblock %}
 
 {% block body %}
@@ -32,6 +33,7 @@
   {% endif %}
 
   {% include('Admin/nav.html') %}
+  {% include('Admin/status.html') %}
 
   {# the Meteor switch: POST to /admin/switch, which runs scripts/switch.sh --web meteor on|off;
      the geostationary dish is set in Admin > Settings (Weather satellites) #}

@@ -16,6 +16,16 @@ class Reception extends \Lib\Model {
   const EL_EDGES = [0, 10, 20, 30, 45, 60, 90];
   const MIN_N = 3;
 
+  # Admin's status strip (v1.21.0): the newest measured Meteor pass's peak SNR and the average of 30 days
+  public function lastSignal() {
+    $from = "FROM decoded_passes d JOIN predict_passes p ON p.pass_start = d.pass_start
+             WHERE p.sat_name LIKE 'METEOR%' AND d.snr_peak IS NOT NULL AND IFNULL(p.fail_reason, '') != 'sat_fault'";
+    $last = $this->db_conn->querySingle("SELECT d.snr_peak $from ORDER BY d.pass_start DESC LIMIT 1");
+    if ($last === null || $last === false) { return null; }
+    $avg = $this->db_conn->querySingle("SELECT AVG(d.snr_peak) $from AND d.pass_start > " . (time() - 30 * 86400));
+    return array('last' => (float) $last, 'avg' => $avg === null ? null : (float) $avg);
+  }
+
   private static function median($a) {
     $a = array_values(array_filter($a, function ($v) { return $v !== null; }));
     $n = count($a);
